@@ -1,0 +1,18 @@
+# Deploy: `npx netlify deploy --prod` (first time: `npx netlify init` or `--site <id>`).
+# Static site from Vite + the live departures proxy as a Netlify Function at /api/departures.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Camera / motion / location need a secure context; Netlify serves HTTPS by default.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Permissions-Policy = "camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self)"

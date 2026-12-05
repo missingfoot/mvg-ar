@@ -10,7 +10,9 @@ Running notes, updated after each step. Newest facts win; dates are when they we
 | OSM stations | ✅ works | 100 subway stations, all linked to stop positions via `stop_area` relations |
 | GTFS timetable | ✅ works | MVV Gesamt feed; all 14,632 U-Bahn trips routed onto OSM track, 0 unmatched stops |
 | Station depths | ⚠️ placeholders | 100/100 placeholders, waiting for real figures |
-| Live departures | ✅ endpoint verified | see Step 4 |
+| Live departures | ✅ works | MVG endpoint verified, proxy caches 30 s, ~20 % of U-Bahn departures carry realtime data |
+| AR view (iPhone, portrait) | ⚠️ built, **not yet tested on a real phone** | Verified in an emulated iPhone viewport with fake camera + fake GPS |
+| API-down fallback | ✅ works | Badge switches to "simulated", trains keep running on the schedule |
 
 ---
 
@@ -163,3 +165,83 @@ so no line has more than 4 consecutive unpolled stations. This is generated once
   doesn't churn requests.
 - AR needs about 4–6 stations instead of the 22-station network list. The 22-station list is only for the desktop
   "whole network" mode.
+
+---
+
+## Step 4: Live proxy (2026-12-05)
+
+- **Endpoint** (from `mondbaron/mvg` source, `src/mvg/mvgapi.py`): `https://www.mvg.de/api/bgw-pt/v3/departures`
+  with params `globalId`, `limit`, `offsetInMinutes`, `transportTypes=UBAHN`. Verified with real requests; the sample
+  is saved as `test/fixtures/mvg-departures-hauptbahnhof.json`. An unknown station returns `200 []`, not an error.
+- **Response fields used:** `plannedDepartureTime`, `realtimeDepartureTime` (epoch ms, minute resolution), `realtime`,
+  `delayInMinutes` (**only present when realtime is true**), `label` (U1…), `destination`, `cancelled`, `platform`.
+  There's also a `tripCode`, which might allow exact trip matching in future; it's not in GTFS, so it's unused.
+- **Realtime coverage:** Saturday late morning, 2–5 of ~20 U-Bahn departures per station had `realtime: true`
+  (one AOI session: 159 matched, 24 realtime). Without realtime data, MVG just echoes the plan, so those trains stay
+  "simulated". Cancellations do appear (a U6 to Alte Heide was `cancelled: true`).
+- **Proxy** (`src/live/proxy-core.ts`, the same code for Vite dev middleware and the Netlify function):
+  `GET /api/departures?station=<globalId>` → `{station, fetchedAt, ageMs, departures:[{line, destination, plannedMs,
+  realtimeMs, delaySec, cancelled, realtime, platform}]}`. It caches each station for 30 s with in-flight de-duplication,
+  allows at most 60 upstream calls per minute, serves stale data if upstream fails, and sends an identifying User-Agent.
+- **Netlify caveat:** the cache lives per warm function instance, so cold starts re-fetch. That's acceptable at
+  prototype volume; a shared cache would need Netlify Blobs or similar.
+- **Client** polls at most one station per second, each station at most every 30 s, and drops data older than 3 min.
+
+## Step 5: Desktop debug view
+
+This is a developer tool only: it shows the whole network at depth, a time scrubber, the train list and click
+inspection, plus the interest grid overlay with polled stations. **The product target is the phone AR view.**
+Train size comes from the [Siemens C2 datasheet](https://assets.new.siemens.com/siemens/assets/api/uuid:600d2131-91e7-4826-acf9-8d437a5b53c9/siemens-mobility-metro-munich-datasheet-en.pdf):
+length over couplers **115.06 m**, car width **2.90 m**. Height is **not in the datasheet**; 3.5 m is an assumption.
+All trains are drawn as C2 sets, although older A/B/C1 stock also runs.
+
+## Step 6–7: AR view, primary target iPhone Safari in portrait (2026-12-05)
+
+**Status: built and checked in an emulated iPhone 14 viewport (Chromium, fake camera stream, fake GPS). Not yet run on
+a real iPhone.** The first real-device test should check heading accuracy, FOV and permission prompts.
+
+- **One tap, three permissions:** the Start button calls `DeviceOrientationEvent.requestPermission()` synchronously
+  in the tap (iOS requirement), then constructs LocAR's `App`, which requests the camera, then starts GPS.
+  LocAR's built-in permission dialog is disabled.
+- **Heading on iOS** comes from `webkitCompassHeading` (LocAR handles this). Android uses `deviceorientationabsolute`.
+  Phone compasses are typically off by 5–15° near steel and concrete, which is why there's a heading slider
+  (±30°, stored in localStorage).
+- **Projection:** LocAR gets our local projection instead of spherical Mercator (see Step 2), so AR and desktop share
+  one frame. Scene content is offset so Marienplatz lands where LocAR expects it.
+- **Calibration rotates the scene, not the camera.** LocAR smooths the camera quaternion with slerp each frame, so
+  writing a heading offset into it would accumulate drift. Instead the content group is rotated around the camera.
+- **FOV:** default horizontal FOV is 53° in portrait. That's an **assumption** for the iPhone main camera's short
+  sensor side (26 mm-equivalent, 4:3), and LocAR then corrects for `object-fit: cover` cropping. There's a FOV slider
+  (35–80°) because this varies by model and isn't verified yet.
+- **Range:** tunnels are built in 150 m chunks; only chunks and trains within 500 m are shown.
+- **Depth lines** run from each train up to ground level. There's also a faint ground grid that follows the user.
+- **Live polling in AR** uses the grid/cone area of interest: 5 stations, plus up to 3 sticky. In tests it picked
+  Marienplatz, Odeonsplatz, Karlsplatz, Lehel and similar when standing at Marienplatz.
+- **Fake GPS:** Marienplatz, Odeonsplatz, Sendlinger Tor, Münchner Freiheit (coordinates from the OSM station nodes),
+  selectable on the start screen or in Calibrate. `?fake=Odeonsplatz` preselects one.
+- **Drag-to-look** only activates when no orientation events with values arrive. It exists so the view can be
+  checked headlessly; it never triggers on a phone.
+- **Bug found while testing:** `#start { display:flex }` overrode the `hidden` attribute, so the start screen would
+  never have gone away on the phone. Fixed with a global `[hidden]{display:none!important}`.
+
+### Running on the iPhone
+
+- **Dev server:** `npm run dev` serves HTTPS on all interfaces (self-signed). On the iPhone, open
+  `https://<laptop-ip>:5173/ar.html` (same Wi-Fi). Safari shows a certificate warning: Show Details → visit this website.
+  Camera and motion should then work. **Not verified on a device**; if Safari refuses the sensors with the self-signed
+  cert, use Netlify.
+- **Netlify (recommended for the phone):** `npx netlify deploy --prod` (after `npx netlify login` / `init`).
+  `netlify.toml` builds the site and deploys `/api/departures` as a function, served over real HTTPS.
+
+### Accuracy expectations (to be measured)
+
+- GPS in Munich's street canyons is typically 5–20 m. At 12 m depth, horizontal GPS error will dominate how well a
+  tunnel lines up with the street above it. "Lock position" freezes GPS while standing still.
+- Station depths are all placeholders (12 m), so vertical placement is not meaningful yet.
+
+## Open questions / next steps
+
+1. **Real-device test on iPhone:** heading offset needed, FOV, jitter, and whether the self-signed dev cert is enough.
+2. **Real station depths:** you're filling these in. The pipeline never overwrites them.
+3. Terrain: depth below **ground** needs ground elevation (it varies by ~20 m across the city). A DEM could fix this.
+4. Consider using MVG's `tripCode` for exact live matching if GTFS ever exposes the same ID.

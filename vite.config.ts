@@ -31,6 +31,7 @@ export default defineConfig(({ command }) => ({
   preview: { host: true },
   build: {
     target: 'es2022',
+    chunkSizeWarningLimit: 800, // three.js alone is ~540 kB
     rollupOptions: { input: { main: 'index.html', ar: 'ar.html' } },
   },
 }));

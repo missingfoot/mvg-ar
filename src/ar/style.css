@@ -1,0 +1,32 @@
+[hidden] { display: none !important; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: #fff;
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; touch-action: none; overscroll-behavior: none; }
+body.desktop { background: #223; }
+canvas { position: fixed !important; inset: 0; }
+#start { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); background: #0b0e14; }
+.card { max-width: 420px; width: 100%; }
+.card h1 { margin: 0 0 8px; font-size: 28px; }
+.card label { display: block; margin: 16px 0; }
+.card select { width: 100%; margin-top: 6px; }
+select, button { font: inherit; color: #fff; background: #1f2737; border: 1px solid #39445c; border-radius: 10px; padding: 10px 12px; }
+#startBtn { width: 100%; font-size: 20px; font-weight: 700; padding: 16px; background: #2f6fde; border: none; border-radius: 14px; }
+.small { font-size: 13px; color: #aab3c5; } .small a { color: #8fb3ff; }
+.err { color: #ff8a8a; white-space: pre-wrap; }
+#top { position: fixed; z-index: 1500; top: calc(env(safe-area-inset-top) + 8px); left: 0; right: 0; display: flex;
+  justify-content: space-between; padding: 0 12px; pointer-events: none; }
+.badge, .pill { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.55); }
+.badge.live { background: #1f9d55; } .badge.partial { background: #b7791f; } .badge.sim { background: rgba(74,85,104,.85); }
+#hud { position: fixed; z-index: 1500; top: calc(env(safe-area-inset-top) + 44px); left: 8px; right: 8px; margin: 0;
+  font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 10px; pointer-events: none; }
+#msg { position: fixed; z-index: 1600; left: 12px; right: 12px; top: 40%; text-align: center; background: rgba(0,0,0,.7); padding: 12px; border-radius: 12px; }
+#sheet { position: fixed; z-index: 1500; left: 0; right: 0; bottom: 0; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px);
+  background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.35)); }
+.bar { display: flex; gap: 8px; } .bar button { flex: 1; min-height: 46px; padding: 8px 6px; font-size: 14px; }
+.bar button.on { background: #2f6fde; border-color: #2f6fde; }
+#cal label { display: flex; align-items: center; gap: 10px; margin: 10px 2px; font-size: 14px; }
+#cal input[type=range] { flex: 1; height: 32px; }
+#cal output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+#cal select { flex: 1; padding: 8px; } #resetCal { width: 100%; margin-top: 4px; }
+.attr { font-size: 10px; color: #c8d0e0; opacity: .8; margin-top: 6px; text-align: center; }
