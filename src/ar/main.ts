@@ -10,15 +10,21 @@
 import * as LocAR from 'locar';
 import * as THREE from 'three';
 import { Engine, loadData, type AppData } from '../app/engine.ts';
-import { localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
+import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { nearestTrack, pointAt } from '../core/network.ts';
-import { alignToTrack, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
+import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
+import { BoardLayer, EntranceLayer } from '../render/entrances.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
+const ENTRANCE_RANGE_M = 300;
+const BOARD_RANGE_M = 700;
+/** stations within this angle of the view direction get a countdown board */
+const BOARD_CONE_DEG = 30;
+const MAX_BOARDS = 2;
 const EYE_HEIGHT = 1.6;
 /** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
 const PLATFORM_ABOVE_RAIL = 1.1;
@@ -106,7 +112,40 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const stations = buildStations(engine.net, { opacity: 0.6 });
   const trains = new TrainLayer(() => engine.net);
   trains.depthLines = true;
-  content.add(tunnels.group, stations.group, trains.group);
+  trains.labels = true;
+  const camWorld = new THREE.Vector3();
+  trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
+  const entrances = new EntranceLayer(engine.net, data.entrances);
+  const colourOf = (line: string) => engine.net.lines.get(line)?.colour ?? '#888888';
+  const boards = new BoardLayer(colourOf);
+  const stationById = new Map(data.stations.map((st) => [st.id, st]));
+  const stationInfo = (id: string) => {
+    const st = stationById.get(id);
+    return { name: st?.name ?? '', lines: st?.lines ?? [] };
+  };
+  // Station complexes: OSM often maps each platform level as its own station node (Odeonsplatz
+  // U3/U6 and U4/U5); one countdown board per station name covers all of them.
+  interface Complex {
+    name: string;
+    ids: string[];
+    /** each member node's position */
+    parts: { east: number; north: number }[];
+    east: number;
+    north: number;
+  }
+  const complexes: Complex[] = [];
+  const complexOf = new Map<string, Complex>();
+  for (const st of data.stations) {
+    const l = geoToLocal(st.lat, st.lon);
+    let c = complexes.find((x) => x.name === st.name && Math.hypot(x.east - l.east, x.north - l.north) < 400);
+    if (!c) complexes.push((c = { name: st.name, ids: [], parts: [], east: 0, north: 0 }));
+    c.ids.push(st.id);
+    c.parts.push({ east: l.east, north: l.north });
+    c.east += (l.east - c.east) / c.ids.length; // running centroid
+    c.north += (l.north - c.north) / c.ids.length;
+    complexOf.set(st.id, c);
+  }
+  content.add(tunnels.group, stations.group, trains.group, entrances.group, boards.group);
 
   const grid = new THREE.GridHelper(200, 20, 0x88aaff, 0x88aaff);
   (grid.material as THREE.Material).transparent = true;
@@ -316,6 +355,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('cal').hidden = !$('cal').hidden;
     $('calBtn').classList.toggle('on', !$('cal').hidden);
   });
+  $('timesBtn').addEventListener('click', () => {
+    boards.group.visible = !boards.group.visible;
+    $('timesBtn').classList.toggle('on', boards.group.visible);
+  });
   $('hudBtn').addEventListener('click', () => {
     $('hud').hidden = !$('hud').hidden;
     $('hudBtn').classList.toggle('on', !$('hud').hidden);
@@ -340,6 +383,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let originWorld: [number, number] | null = null;
   const camLocal = { east: 0, north: 0 };
   const tmp = new THREE.Vector3();
+  const camContent = new THREE.Vector3();
   let current: Train[] = [];
   let inRange = 0;
   let lastSlow = 0;
@@ -387,6 +431,14 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // content is rotated clockwise by cal.heading, so in the content frame we look cal.heading less
     headingDeg = (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) - cal.heading + 360) % 360;
 
+    // camera in world and content frames (for label sizing)
+    camera.getWorldPosition(camWorld);
+    trains.view!.vFov = camera.fov;
+    content.updateMatrixWorld(true);
+    content.worldToLocal(camContent.copy(camWorld));
+    entrances.update(camContent, ENTRANCE_RANGE_M, camera.fov, stationInfo);
+    boards.rescale(camContent, camera.fov);
+
     // trains within range
     current = engine.update();
     inRange = 0;
@@ -431,6 +483,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
+    if (boards.group.visible) updateBoards();
+
     const dataMode = engine.mode;
     $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;
     $('badge').textContent = dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'live · no realtime' : 'simulated';
@@ -463,6 +517,56 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         .filter(Boolean)
         .join('\n');
     }
+  }
+
+  /** Countdown boards for the stations you're looking at (and your own platform in platform mode). */
+  function updateBoards() {
+    const wanted: Parameters<BoardLayer['update']>[0] = [];
+    const now = engine.clock.now();
+    const h = THREE.MathUtils.degToRad(headingDeg);
+    /** 15 m in front of you, bottom edge a little below eye level (your own station) */
+    const inFront = () => new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 1.2, camContent.z - Math.cos(h) * 15);
+    const arrivalsAt = (c: Complex) =>
+      c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
+    let here: Complex | null = posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;
+    if (!here) {
+      // standing at (or on top of) a station
+      let best = 60;
+      for (const c of complexes) {
+        const d = Math.min(...c.parts.map((p) => Math.hypot(p.east - camLocal.east, p.north - camLocal.north)));
+        if (d < best) [best, here] = [d, c];
+      }
+    }
+    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here) });
+    const cands: { c: Complex; angle: number; d: number }[] = [];
+    for (const c of complexes) {
+      if (c === here) continue;
+      const de = c.east - camLocal.east;
+      const dn = c.north - camLocal.north;
+      const d = Math.hypot(de, dn);
+      if (d > BOARD_RANGE_M) continue;
+      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(de, dn)) + 360) % 360;
+      const angle = angleDiff(bearing, headingDeg);
+      if (Math.abs(angle) <= BOARD_CONE_DEG) cands.push({ c, angle, d });
+    }
+    cands.sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle) || a.d - b.d);
+    // standing at a station: just that board. Otherwise up to MAX_BOARDS that don't overlap.
+    const picked: typeof cands = [];
+    for (const c of cands) {
+      if (wanted.length + picked.length >= (here ? 1 : MAX_BOARDS)) break;
+      if (picked.some((p) => Math.abs(p.angle - c.angle) < 15)) continue;
+      picked.push(c);
+    }
+    for (const { c, d } of picked) {
+      wanted.push({
+        id: c.name,
+        name: c.name,
+        // a few degrees above the horizon, so it's in view when looking towards the station
+        pos: new THREE.Vector3(c.east, Math.min(40, 3 + d * 0.1), -c.north),
+        groups: arrivalsAt(c),
+      });
+    }
+    boards.update(wanted, camContent, camera.fov, now);
   }
 
   function localDistanceTo(t: Train) {

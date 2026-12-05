@@ -3,6 +3,8 @@ import { berlinTime, gtfsToEpoch, shiftDate } from '../src/core/clock.ts';
 import { pointAt } from '../src/core/network.ts';
 import {
   activeTrips,
+  countdown,
+  nextArrivals,
   matchDepartures,
   separateTrains,
   trainPositions,
@@ -244,5 +246,62 @@ describe('pointAt', () => {
     const n = { ...net, options: { ...net.options, trackOffset: 2 } };
     expect(pointAt(n, 'U9', 0, 1500).z).toBeCloseTo(2); // eastbound, right = south = +z
     expect(pointAt(n, 'U9', 1, 1500).z).toBeCloseTo(-2);
+  });
+});
+
+describe('station countdowns', () => {
+  const sched = schedule([
+    [0, H(10), 'daily', 'E1'],
+    [0, H(10, 10), 'daily', 'E2'],
+    [0, H(10, 20), 'daily', 'E3'],
+    [1, H(10, 5), 'daily', 'W1'],
+  ]);
+  const now = at(H(10));
+  const trips = activeTrips(sched, now - 60_000, now + 40 * 60_000);
+
+  it('groups the next two trains per line and direction', () => {
+    const g = nextArrivals(trips, [], 'st/B', now);
+    expect(g.map((x) => `${x.line}/${x.dir}`)).toEqual(['U9/0', 'U9/1']);
+    expect(g[0].arrivals.map((a) => (a.arrMs - now) / 1000)).toEqual([90, 690]);
+    expect(g[0].arrivals[0].headsign).toBe('Delta');
+    expect(g[1].arrivals.map((a) => (a.arrMs - now) / 1000)).toEqual([510]); // 10:05 + 210 s
+  });
+
+  it('skips trips that end at the station and respects the horizon', () => {
+    const atD = nextArrivals(trips, [], 'st/D', now);
+    expect(atD.map((x) => x.dir)).toEqual([1]); // eastbound trains terminate at Delta
+    expect(nextArrivals(trips, [], 'st/B', now, 5 * 60_000)[0].arrivals).toHaveLength(1);
+  });
+
+  it('keeps a train that is standing in the station, then drops it after departure', () => {
+    const inStation = nextArrivals(trips, [], 'st/B', at(H(10) + 100))[0].arrivals[0];
+    expect(inStation.tripKey).toContain('E1');
+    expect(countdown(inStation, at(H(10) + 100))).toBe('now');
+    expect(nextArrivals(trips, [], 'st/B', at(H(10) + 121))[0].arrivals[0].tripKey).toContain('E2');
+  });
+
+  it('applies live delays and marks the arrival live', () => {
+    const live: LiveDeparture = {
+      stationGlobalId: 'de:test:0',
+      line: 'U9',
+      destination: 'Delta',
+      plannedMs: at(H(10)),
+      realtimeMs: at(H(10) + 120),
+      delaySec: 120,
+      cancelled: false,
+      realtime: true,
+    };
+    const { corrections } = matchDepartures(trips, [live], globalIdOf);
+    const a = nextArrivals(trips, corrections, 'st/B', now)[0].arrivals[0];
+    expect((a.arrMs - now) / 1000).toBe(210);
+    expect(a.isLive).toBe(true);
+  });
+
+  it('formats countdowns', () => {
+    const c = (sec: number) => countdown({ arrMs: now + sec * 1000, depMs: now + sec * 1000 + 30_000 }, now);
+    expect(c(0)).toBe('now');
+    expect(c(75)).toBe('1:15');
+    expect(c(599)).toBe('9:59');
+    expect(c(900)).toBe('15 min');
   });
 });

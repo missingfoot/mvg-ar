@@ -352,3 +352,86 @@ export function separateTrains(trains: Train[], minGap: number): Train[] {
   }
   return trains;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Station countdowns
+
+export interface Arrival {
+  line: string;
+  /** pattern direction relative to the line's own polyline (0 = increasing s) */
+  dir: 0 | 1;
+  headsign: string;
+  /** delay-adjusted arrival at the station, epoch ms */
+  arrMs: number;
+  /** delay-adjusted departure, epoch ms (arrMs <= now <= depMs: train is in the station) */
+  depMs: number;
+  delaySec: number;
+  isLive: boolean;
+  tripKey: string;
+}
+
+export interface ArrivalGroup {
+  line: string;
+  dir: 0 | 1;
+  /** next trains this way, soonest first (at most `perGroup`) */
+  arrivals: Arrival[];
+}
+
+/**
+ * Next trains calling at a station within `horizonMs`, grouped by line and direction ("each way").
+ * Trips ending at this station are skipped (you can't board them). Cancelled trips are skipped.
+ */
+export function nextArrivals(
+  trips: TripInstance[],
+  corrections: Correction[],
+  stationId: string,
+  nowMs: number,
+  horizonMs = 30 * 60_000,
+  perGroup = 2,
+): ArrivalGroup[] {
+  const byTrip = new Map<string, Correction[]>();
+  for (const c of corrections) {
+    const l = byTrip.get(c.tripKey);
+    if (l) l.push(c);
+    else byTrip.set(c.tripKey, [c]);
+  }
+  const groups = new Map<string, ArrivalGroup>();
+  for (const trip of trips) {
+    const p = trip.pattern;
+    const i = p.stations.indexOf(stationId);
+    if (i < 0 || i === p.stations.length - 1) continue;
+    // quick reject on the timetable before the (more expensive) delay calculation
+    if (trip.startMs + p.arr[i] * 1000 > nowMs + horizonMs + 3_600_000) continue;
+    const corr = byTrip.get(trip.key) ?? [];
+    if (corr.some((c) => c.cancelled)) continue;
+    const t = tripTimes(trip, corr);
+    if (t.dep[i] < nowMs || t.arr[i] > nowMs + horizonMs) continue;
+    const key = `${p.line}|${p.dir}`;
+    let g = groups.get(key);
+    if (!g) groups.set(key, (g = { line: p.line, dir: p.dir, arrivals: [] }));
+    g.arrivals.push({
+      line: p.line,
+      dir: p.dir,
+      headsign: p.headsign,
+      arrMs: t.arr[i],
+      depMs: t.dep[i],
+      delaySec: t.delay[i],
+      isLive: corr.some((c) => c.realtime),
+      tripKey: trip.key,
+    });
+  }
+  const out = [...groups.values()];
+  for (const g of out) {
+    g.arrivals.sort((a, b) => a.arrMs - b.arrMs);
+    g.arrivals.length = Math.min(g.arrivals.length, perGroup);
+  }
+  return out.sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
+}
+
+/** Countdown text: "now" while in the station, "m:ss" under 10 minutes, "N min" beyond. */
+export function countdown(a: Pick<Arrival, 'arrMs' | 'depMs'>, nowMs: number): string {
+  if (nowMs >= a.arrMs) return 'now';
+  const s = Math.ceil((a.arrMs - nowMs) / 1000);
+  if (s < 600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return `${Math.round(s / 60)} min`;
+}

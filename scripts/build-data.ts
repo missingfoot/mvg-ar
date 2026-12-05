@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { StationDepths } from '../src/core/types.ts';
 import { buildGtfs } from './gtfs.ts';
 import { buildOsm } from './osm.ts';
+import { buildEntrances } from './entrances.ts';
 
 const RAW = 'data/raw';
 const BUILD = 'data/build';
@@ -27,6 +28,10 @@ async function main() {
   const osm = await buildOsm(RAW, refresh);
   warnings.push(...osm.warnings);
 
+  console.log('1a2. Station entrances and lifts (Overpass)');
+  const ent = await buildEntrances(RAW, refresh, osm.stations);
+  warnings.push(...ent.warnings);
+
   console.log('1b. GTFS timetable');
   const gtfs = await buildGtfs(RAW, refresh, osm.lines, osm.stations);
   warnings.push(...gtfs.warnings);
@@ -40,6 +45,7 @@ async function main() {
 
   write(`${BUILD}/lines.json`, { generated: new Date().toISOString(), osmTimestamp: osm.osmTimestamp, lines: osm.lines }, false);
   write(`${BUILD}/stations.json`, { generated: new Date().toISOString(), stations: osm.stations });
+  write(`${BUILD}/entrances.json`, { generated: new Date().toISOString(), source: 'OpenStreetMap (ODbL)', entrances: ent.entrances });
   write(`${BUILD}/segments.json`, gtfs.segments);
   write(`${BUILD}/schedule.json`, gtfs.schedule, false);
   write(`${BUILD}/unmatched-stops.json`, gtfs.unmatched);

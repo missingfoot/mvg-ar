@@ -5,6 +5,7 @@
 import linesUrl from '../../data/build/lines.json?url';
 import scheduleUrl from '../../data/build/schedule.json?url';
 import stationsUrl from '../../data/build/stations.json?url';
+import entrancesUrl from '../../data/build/entrances.json?url';
 import depthsUrl from '../../data/manual/station-depths.json?url';
 import pollUrl from '../../data/manual/live-poll-stations.json?url';
 import { buildNetwork, type Network, type NetworkOptions } from '../core/network.ts';
@@ -14,15 +15,18 @@ import {
   trainPositions,
   type Correction,
   type LiveDeparture,
+  nextArrivals,
+  type ArrivalGroup,
   type Train,
   type TripInstance,
 } from '../core/trains.ts';
-import type { LineData, ScheduleFile, StationData, StationDepths } from '../core/types.ts';
+import type { EntranceData, LineData, ScheduleFile, StationData, StationDepths } from '../core/types.ts';
 import { LiveFeed } from '../live/client.ts';
 
 export interface AppData {
   lines: LineData[];
   stations: StationData[];
+  entrances: EntranceData[];
   depths: StationDepths;
   schedule: ScheduleFile;
   pollStations: { globalId: string; name: string; lines: string[] }[];
@@ -34,14 +38,15 @@ export async function loadData(): Promise<AppData> {
     if (!r.ok) throw new Error(`failed to load ${u}: HTTP ${r.status}`);
     return (await r.json()) as T;
   };
-  const [lines, stations, depths, schedule, poll] = await Promise.all([
+  const [lines, stations, entrances, depths, schedule, poll] = await Promise.all([
     get<{ lines: LineData[] }>(linesUrl),
     get<{ stations: StationData[] }>(stationsUrl),
+    get<{ entrances: EntranceData[] }>(entrancesUrl),
     get<StationDepths>(depthsUrl),
     get<ScheduleFile>(scheduleUrl),
     get<{ stations: AppData['pollStations'] }>(pollUrl),
   ]);
-  return { lines: lines.lines, stations: stations.stations, depths, schedule, pollStations: poll.stations };
+  return { lines: lines.lines, stations: stations.stations, entrances: entrances.entrances, depths, schedule, pollStations: poll.stations };
 }
 
 /** Simulated clock: real time by default; can be offset and sped up for the time scrubber. */
@@ -69,6 +74,9 @@ export class SimClock {
     return Math.abs(this.now() - Date.now()) < toleranceMs && this.rate === 1;
   }
 }
+
+/** how far ahead station countdowns look */
+const LOOKAHEAD_MS = 30 * 60_000;
 
 export type DataMode = 'live' | 'partial' | 'simulated';
 
@@ -99,9 +107,10 @@ export class Engine {
 
   private ensureTrips(now: number) {
     const [a, b] = this.tripWindow;
-    if (now >= a && now <= b) return;
-    // load a window of +-10 minutes around now (the selector itself adds slack for running trips)
-    this.tripWindow = [now - 5 * 60_000, now + 5 * 60_000];
+    // keep at least LOOKAHEAD_MS of upcoming trips loaded (station countdowns need them)
+    if (now >= a && now <= b - LOOKAHEAD_MS) return;
+    // the selector itself adds slack for trips already running
+    this.tripWindow = [now - 5 * 60_000, now + LOOKAHEAD_MS + 10 * 60_000];
     this.trips = activeTrips(this.data.schedule, this.tripWindow[0], this.tripWindow[1]);
     this.rematch();
   }
@@ -123,6 +132,13 @@ export class Engine {
     this.ensureTrips(now);
     if (!this.clock.isRealtime() && this.corrections.length) this.rematch();
     return trainPositions(this.trips, this.corrections, this.net, now);
+  }
+
+  /** Next trains at a station, per line and direction, at the simulated time. */
+  arrivals(stationId: string, horizonMs = LOOKAHEAD_MS): ArrivalGroup[] {
+    const now = this.clock.now();
+    this.ensureTrips(now);
+    return nextArrivals(this.trips, this.corrections, stationId, now, horizonMs);
   }
 
   get mode(): DataMode {

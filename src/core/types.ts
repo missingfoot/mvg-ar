@@ -40,6 +40,23 @@ export interface StationData {
   structure: Structure;
 }
 
+/** A street-level way into a U-Bahn station (OSM railway=subway_entrance) or a station lift (highway=elevator). */
+export interface EntranceData {
+  id: string; // "node/123"
+  kind: 'entrance' | 'lift';
+  stationId: string;
+  lat: number;
+  lon: number;
+  /** OSM name/description, e.g. "Rathaus"; often missing */
+  name?: string;
+  /** OSM ref, e.g. "A1"; often missing */
+  ref?: string;
+  /** step-free: wheelchair=yes, or a lift */
+  wheelchair?: boolean;
+  /** entrance=exit in OSM */
+  exitOnly?: boolean;
+}
+
 export interface StationDepth {
   name: string;
   /** metres below ground level. 0 = at grade, negative = elevated. */

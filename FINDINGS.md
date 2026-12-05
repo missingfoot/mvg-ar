@@ -9,6 +9,7 @@ Running notes, updated after each step. Newest facts win; dates are when they we
 | OSM track geometry | ✅ works | All 8 lines stitched with zero gaps from PTv2 route relations |
 | OSM stations | ✅ works | 100 subway stations, all linked to stop positions via `stop_area` relations |
 | GTFS timetable | ✅ works | MVV Gesamt feed; all 14,632 U-Bahn trips routed onto OSM track, 0 unmatched stops |
+| Station entrances | ✅ works | 633 entrances + 50 lifts from OSM, all 100 stations covered, 678/683 linked via stop_area |
 | Station depths | ⚠️ placeholders | 100/100 placeholders, waiting for real figures |
 | Live departures | ✅ works | MVG endpoint verified, proxy caches 30 s, ~20 % of U-Bahn departures carry realtime data |
 | AR view (iPhone, portrait) | ⚠️ works outdoors, **broke underground** | First real test at Alte Heide (U6): roughly right outside; underground GPS + compass failed. Fixes in Step 8, not yet re-tested |
@@ -300,6 +301,55 @@ Old `/ar.html` links redirect to `/` on Netlify.
    use Exit.
 4. **Depth cues outdoors:** the tube reads as lying on the grass. Ideas: occlude it with a ground plane, shaft lines
    down to the tunnel, a dimmer/fogged tunnel by depth.
+
+## Step 9: Entrances, clearer trains, station countdowns (2026-12-05)
+
+### Entrances and lifts
+
+Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in station stop_areas
+(`scripts/entrances.ts`, output `data/build/entrances.json`).
+
+- **633 entrances and 50 lifts.** All 100 stations have at least one.
+- **Linking to a station:** 678 are linked through the station's `public_transport=stop_area` relation. 5 use the
+  nearest station within 250 m. 6 are more than 250 m from any station and are dropped.
+- **Tags:**
+  - 420 have an exit letter (`ref`, e.g. "B"), and 270 are tagged step-free.
+  - `name` is often a list of lines ("U3,U6,S1,…") rather than a name, so the label uses the station name.
+  - No entrance is tagged exit-only (`entrance=exit`).
+- **In AR (within 300 m):**
+  - A pole with the standard German U-Bahn sign (white U on blue), or a blue lift sign.
+  - A label within 150 m: station, "Exit B · step-free", and the lines.
+  - A **dashed line from the foot of the pole down to the nearest point on the platform** (within a generic ±55 m
+    platform), so you can see which end of the platform each entrance leads to.
+  - The line ends at the placeholder platform depth.
+- **Signs stay readable:** they keep their real size up close and grow with distance (at least ~3.5 % of the view
+  height).
+
+### Trains
+
+- **Before:** about 80 % of trains have no realtime data, and those were thin wireframes in the line colour, which
+  disappeared against the tube of the same colour.
+- **Now every train is solid signal yellow (#ffd400).** No line uses yellow (lines are green, red, orange, teal,
+  brown, dark blue). Each train has black edges and line-coloured ends.
+  - Live trains are opaque; timetable-only trains are 60 % opaque.
+- **In AR, a label floats above each train within 400 m:** "U3 → Moosach" plus "live" or "timetable".
+
+### Station countdowns
+
+- `nextArrivals()` in `src/core/trains.ts` is pure and tested.
+  - It returns the next two trains per line and direction, using live delays where matched.
+  - Trips ending at the station are skipped, since you can't board them.
+  - The engine now keeps 30+ minutes of upcoming trips loaded.
+- **Boards:**
+  - **At a station** (within 60 m, or in platform mode): its board floats 15 m in front of you.
+  - **Elsewhere:** up to 2 boards for stations within 700 m and 30° of your view direction, floating a few degrees
+    above the horizon over the station.
+  - The countdown shows `m:ss` under 10 minutes, `N min` beyond, and **now** while the train is in the station.
+    Green means live data.
+  - **Times** button hides the boards.
+- **Merged stations:** OSM maps some interchanges as separate station nodes per platform level (Odeonsplatz U3/U6 and
+  U4/U5, Sendlinger Tor). Stations with the same name within 400 m share one board, e.g. Odeonsplatz shows all
+  8 directions.
 
 ## Open questions / next steps
 

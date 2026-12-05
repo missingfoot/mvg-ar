@@ -1,0 +1,6167 @@
+{
+ "generated": "2026-12-05T13:19:02.331Z",
+ "source": "OpenStreetMap (ODbL)",
+ "entrances": [
+  {
+   "id": "node/30945855",
+   "kind": "entrance",
+   "stationId": "node/2650093415",
+   "lat": 48.0975711,
+   "lon": 11.5161384,
+   "name": "Helfenriederstraße, Schertlinstraße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/101385255",
+   "kind": "entrance",
+   "stationId": "node/2650093427",
+   "lat": 48.0981855,
+   "lon": 11.5337388,
+   "name": "Baierbrunner Straße",
+   "wheelchair": false
+  },
+  {
+   "id": "node/104386348",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0974368,
+   "lon": 11.5264899,
+   "name": "Hofmannstraße"
+  },
+  {
+   "id": "node/104391614",
+   "kind": "entrance",
+   "stationId": "node/2650093415",
+   "lat": 48.0971433,
+   "lon": 11.5138102,
+   "name": "Machtlfinger Straße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/104393310",
+   "kind": "entrance",
+   "stationId": "node/2650093427",
+   "lat": 48.098635,
+   "lon": 11.5378937,
+   "name": "Tölzer Straße, Bus",
+   "wheelchair": true
+  },
+  {
+   "id": "node/104395553",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1010593,
+   "lon": 11.5469461,
+   "wheelchair": true
+  },
+  {
+   "id": "node/104395562",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1016201,
+   "lon": 11.5468922,
+   "wheelchair": true
+  },
+  {
+   "id": "node/120033253",
+   "kind": "entrance",
+   "stationId": "node/2568050650",
+   "lat": 48.1010334,
+   "lon": 11.6470592,
+   "name": "Neuperlach Zentrum",
+   "wheelchair": true
+  },
+  {
+   "id": "node/120033257",
+   "kind": "entrance",
+   "stationId": "node/2568050650",
+   "lat": 48.1011884,
+   "lon": 11.6455388,
+   "name": "Neuperlach Zentrum",
+   "wheelchair": false
+  },
+  {
+   "id": "node/120038288",
+   "kind": "entrance",
+   "stationId": "node/2660339824",
+   "lat": 48.0955131,
+   "lon": 11.6431329,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/120038294",
+   "kind": "entrance",
+   "stationId": "node/2660339824",
+   "lat": 48.0936903,
+   "lon": 11.6421723,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/120039510",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0895583,
+   "lon": 11.6441252,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/120039520",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0896754,
+   "lon": 11.6444735,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/124296018",
+   "kind": "entrance",
+   "stationId": "node/2660339818",
+   "lat": 48.1396354,
+   "lon": 11.5887714,
+   "name": "Lehel",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/132971685",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0882658,
+   "lon": 11.6459679,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/206267931",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.108942,
+   "lon": 11.6466465,
+   "name": "Quiddestraße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/206322777",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.1072606,
+   "lon": 11.6461682,
+   "name": "Quiddestraße",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/224115397",
+   "kind": "entrance",
+   "stationId": "node/2644689596",
+   "lat": 48.2127062,
+   "lon": 11.6169023,
+   "name": "U-Bahnhof Fröttmaning, Eingang A",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/224115466",
+   "kind": "entrance",
+   "stationId": "node/2644689596",
+   "lat": 48.2111563,
+   "lon": 11.6159914,
+   "name": "U-Bahnhof Fröttmaning, Eingang C",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/246566411",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1167489,
+   "lon": 11.5362207,
+   "name": "U Harras",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/246566412",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1171209,
+   "lon": 11.5360764,
+   "name": "U+S Harras",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/247675586",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1632245,
+   "lon": 11.568867,
+   "wheelchair": false
+  },
+  {
+   "id": "node/247675590",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1609864,
+   "lon": 11.568832,
+   "wheelchair": false
+  },
+  {
+   "id": "node/266578277",
+   "kind": "entrance",
+   "stationId": "node/2660347912",
+   "lat": 48.1361932,
+   "lon": 11.5532788,
+   "name": "Theresienwiese",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/266578436",
+   "kind": "entrance",
+   "stationId": "node/2660347912",
+   "lat": 48.1349503,
+   "lon": 11.5512854,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/266578465",
+   "kind": "entrance",
+   "stationId": "node/2660347912",
+   "lat": 48.1366164,
+   "lon": 11.5532925,
+   "name": "Theresienwiese",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/266579967",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.139122,
+   "lon": 11.5583058,
+   "name": "Hauptbahnhof",
+   "ref": "L",
+   "wheelchair": false
+  },
+  {
+   "id": "node/267644052",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1160833,
+   "lon": 11.5012395,
+   "wheelchair": false
+  },
+  {
+   "id": "node/269050129",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1876974,
+   "lon": 11.5730319,
+   "wheelchair": false
+  },
+  {
+   "id": "node/274389075",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1332049,
+   "lon": 11.5305005,
+   "name": "U Heimeranplatz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/274389080",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1335507,
+   "lon": 11.5316518,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/275059055",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0980372,
+   "lon": 11.5235124,
+   "wheelchair": false
+  },
+  {
+   "id": "node/278093149",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1168902,
+   "lon": 11.5397596,
+   "name": "U Harras",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/278093267",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1172529,
+   "lon": 11.5404476,
+   "name": "U Harras",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/281145918",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1335556,
+   "lon": 11.5341876,
+   "name": "U Heimeranplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/288676926",
+   "kind": "entrance",
+   "stationId": "node/2644689645",
+   "lat": 48.151139,
+   "lon": 11.5819034,
+   "name": "U-Bahnhof Universität",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/288677130",
+   "kind": "entrance",
+   "stationId": "node/2644689645",
+   "lat": 48.1491977,
+   "lon": 11.5804597,
+   "name": "U-Bahnhof Universität",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/288888500",
+   "kind": "entrance",
+   "stationId": "node/3189921161",
+   "lat": 48.2137959,
+   "lon": 11.5404892,
+   "wheelchair": true
+  },
+  {
+   "id": "node/288890412",
+   "kind": "entrance",
+   "stationId": "node/3189921161",
+   "lat": 48.2137804,
+   "lon": 11.5424084,
+   "wheelchair": true
+  },
+  {
+   "id": "node/291421889",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.1075054,
+   "lon": 11.6467793,
+   "name": "Quiddestraße",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/291642179",
+   "kind": "entrance",
+   "stationId": "node/2660339818",
+   "lat": 48.1397245,
+   "lon": 11.5869362,
+   "name": "Lehel",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/291642182",
+   "kind": "entrance",
+   "stationId": "node/2660339818",
+   "lat": 48.1400856,
+   "lon": 11.5866098,
+   "name": "Lehel",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/295524706",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1175774,
+   "lon": 11.5172415,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/296011958",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1618718,
+   "lon": 11.5293868,
+   "name": "Gern",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/296264933",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1864486,
+   "lon": 11.5457564,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/296265005",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1862427,
+   "lon": 11.5491807,
+   "ref": "A"
+  },
+  {
+   "id": "node/296937496",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1183497,
+   "lon": 11.6101733,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/302807864",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1211516,
+   "lon": 11.5483071,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/302807898",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1210939,
+   "lon": 11.5485867,
+   "ref": "B"
+  },
+  {
+   "id": "node/302807982",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1193686,
+   "lon": 11.5480097,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/302808049",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1193886,
+   "lon": 11.5487383,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/305449497",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1339384,
+   "lon": 11.5656657,
+   "ref": "G",
+   "wheelchair": true
+  },
+  {
+   "id": "node/318625562",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0965247,
+   "lon": 11.5780199,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/319139294",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1191491,
+   "lon": 11.548207,
+   "ref": "E"
+  },
+  {
+   "id": "node/319139295",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1191765,
+   "lon": 11.5484535,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/319236654",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1125616,
+   "lon": 11.5491393,
+   "name": "Ausgang Richtung Thalkirchner Straße Nord",
+   "wheelchair": false
+  },
+  {
+   "id": "node/319236716",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1124038,
+   "lon": 11.5485001,
+   "name": "Ausgang Richtung Brudermühlstraße Nord",
+   "wheelchair": false
+  },
+  {
+   "id": "node/324692745",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1335557,
+   "lon": 11.5440297,
+   "name": "Schwanthalerhöhe",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876287",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1336103,
+   "lon": 11.5419625,
+   "name": "Schwanthalerhöhe",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876301",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.133814,
+   "lon": 11.5424675,
+   "name": "Schwanthalerhöhe",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876315",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1341175,
+   "lon": 11.5399759,
+   "name": "Schwanthalerhöhe",
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876322",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.133563,
+   "lon": 11.5399248,
+   "name": "Schwanthalerhöhe",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876329",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1340897,
+   "lon": 11.5396249,
+   "name": "Schwanthalerhöhe",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/325876338",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1335978,
+   "lon": 11.5395234,
+   "name": "Schwanthalerhöhe",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/329222166",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1535649,
+   "lon": 11.6235141,
+   "name": "Arabellapark",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/329222176",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1539674,
+   "lon": 11.6236513,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/329357584",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1165791,
+   "lon": 11.5391959,
+   "name": "U Harras",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/330078816",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2119975,
+   "lon": 11.5645405,
+   "wheelchair": true
+  },
+  {
+   "id": "node/332544456",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.141391,
+   "lon": 11.5609904,
+   "name": "Hauptbahnhof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/334645264",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.212811,
+   "lon": 11.562891,
+   "wheelchair": false
+  },
+  {
+   "id": "node/334645267",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2121483,
+   "lon": 11.5629835,
+   "wheelchair": false
+  },
+  {
+   "id": "node/334645268",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2123876,
+   "lon": 11.5622403,
+   "wheelchair": true
+  },
+  {
+   "id": "node/334645305",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2134079,
+   "lon": 11.5566606,
+   "wheelchair": false
+  },
+  {
+   "id": "node/334645309",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2134072,
+   "lon": 11.555893,
+   "wheelchair": true
+  },
+  {
+   "id": "node/335754645",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.153971,
+   "lon": 11.6227894,
+   "name": "Arabellapark",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/335754648",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1534809,
+   "lon": 11.6206585,
+   "name": "Arabellapark",
+   "wheelchair": false
+  },
+  {
+   "id": "node/337817239",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1441707,
+   "lon": 11.563109,
+   "name": "Königsplatz",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/339957782",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.137484,
+   "lon": 11.5750674,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/339957783",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1372605,
+   "lon": 11.5759678,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/339957784",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1370892,
+   "lon": 11.5765257,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/339957785",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1370067,
+   "lon": 11.5755249,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/339957880",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1377153,
+   "lon": 11.5728702,
+   "name": "Marienplatz",
+   "wheelchair": true
+  },
+  {
+   "id": "node/339959678",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2135096,
+   "lon": 11.5535752,
+   "wheelchair": false
+  },
+  {
+   "id": "node/339959679",
+   "kind": "entrance",
+   "stationId": "node/3189921161",
+   "lat": 48.2138979,
+   "lon": 11.5392846,
+   "name": "Feldmoching",
+   "wheelchair": true
+  },
+  {
+   "id": "node/340081204",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1368802,
+   "lon": 11.5763926,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/340090292",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1336077,
+   "lon": 11.56635,
+   "ref": "J",
+   "wheelchair": false
+  },
+  {
+   "id": "node/341285709",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1334078,
+   "lon": 11.5677567,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/342221384",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.133554,
+   "lon": 11.5662311,
+   "ref": "I",
+   "wheelchair": true
+  },
+  {
+   "id": "node/342978137",
+   "kind": "entrance",
+   "stationId": "node/73800960",
+   "lat": 48.1047972,
+   "lon": 11.5810218,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/343077505",
+   "kind": "entrance",
+   "stationId": "node/2650093438",
+   "lat": 48.180016,
+   "lon": 11.5553902,
+   "wheelchair": true
+  },
+  {
+   "id": "node/343077645",
+   "kind": "entrance",
+   "stationId": "node/2650093438",
+   "lat": 48.1786245,
+   "lon": 11.5563157,
+   "wheelchair": false
+  },
+  {
+   "id": "node/343160708",
+   "kind": "entrance",
+   "stationId": "node/3500554803",
+   "lat": 48.1835744,
+   "lon": 11.5308508,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/343161333",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1818227,
+   "lon": 11.5297713,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/344736442",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2130224,
+   "lon": 11.5561535,
+   "wheelchair": false
+  },
+  {
+   "id": "node/364823622",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1153767,
+   "lon": 11.4776994,
+   "name": "Großhadern (D)",
+   "wheelchair": true
+  },
+  {
+   "id": "node/364823625",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1153973,
+   "lon": 11.4767316,
+   "name": "Großhadern (A)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/365499646",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1181027,
+   "lon": 11.609699,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/368981852",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1206418,
+   "lon": 11.6207072,
+   "name": "Innsbrucker Ring",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/368981854",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1201028,
+   "lon": 11.6213542,
+   "name": "Innsbrucker Ring",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/370433790",
+   "kind": "entrance",
+   "stationId": "node/1927202338",
+   "lat": 48.1837786,
+   "lon": 11.6081061,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/372365710",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.1137343,
+   "lon": 11.5722248,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372372029",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.1118554,
+   "lon": 11.5711902,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372375051",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1153434,
+   "lon": 11.579524,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372375057",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1153256,
+   "lon": 11.57971,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372375071",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1152532,
+   "lon": 11.5798641,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372375077",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.114482,
+   "lon": 11.5824107,
+   "name": "Silberhornstraße (G)",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372375086",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1142812,
+   "lon": 11.5822795,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/372518873",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1150718,
+   "lon": 11.5795841,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/374379677",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1111458,
+   "lon": 11.5948184,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/390366615",
+   "kind": "entrance",
+   "stationId": "node/1927202338",
+   "lat": 48.1832945,
+   "lon": 11.6082874,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/391042342",
+   "kind": "entrance",
+   "stationId": "node/2644689645",
+   "lat": 48.1512576,
+   "lon": 11.5812934,
+   "name": "U-Bahnhof Universität",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/391042343",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1667403,
+   "lon": 11.5906226,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/392068583",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1857551,
+   "lon": 11.5464281,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/409039739",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1256711,
+   "lon": 11.6634636,
+   "name": "Trudering",
+   "wheelchair": true
+  },
+  {
+   "id": "node/436560730",
+   "kind": "entrance",
+   "stationId": "node/2650093427",
+   "lat": 48.0982171,
+   "lon": 11.5344831,
+   "name": "Zaberner Straße",
+   "wheelchair": false
+  },
+  {
+   "id": "node/436560736",
+   "kind": "entrance",
+   "stationId": "node/2650093427",
+   "lat": 48.0977676,
+   "lon": 11.5342977,
+   "name": "Siemenswerke, S-Bahn",
+   "wheelchair": false
+  },
+  {
+   "id": "node/444572776",
+   "kind": "entrance",
+   "stationId": "node/73800960",
+   "lat": 48.1045277,
+   "lon": 11.5813268,
+   "wheelchair": true
+  },
+  {
+   "id": "node/525795293",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1106292,
+   "lon": 11.5960941,
+   "wheelchair": false
+  },
+  {
+   "id": "node/528089830",
+   "kind": "entrance",
+   "stationId": "node/3157044270",
+   "lat": 48.1722913,
+   "lon": 11.5959499,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/528089872",
+   "kind": "entrance",
+   "stationId": "node/3157044270",
+   "lat": 48.1721605,
+   "lon": 11.5963467,
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/528089950",
+   "kind": "entrance",
+   "stationId": "node/3157044270",
+   "lat": 48.1737289,
+   "lon": 11.597209,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/528089975",
+   "kind": "entrance",
+   "stationId": "node/3157044270",
+   "lat": 48.1737858,
+   "lon": 11.5980534,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/533624483",
+   "kind": "entrance",
+   "stationId": "node/1692348402",
+   "lat": 48.1261465,
+   "lon": 11.6332836,
+   "wheelchair": false
+  },
+  {
+   "id": "node/534453969",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1391105,
+   "lon": 11.5647606,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/534454004",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1394234,
+   "lon": 11.5639377,
+   "ref": "I",
+   "wheelchair": true
+  },
+  {
+   "id": "node/534454025",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1401053,
+   "lon": 11.5655795,
+   "ref": "M",
+   "wheelchair": false
+  },
+  {
+   "id": "node/534454038",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1407696,
+   "lon": 11.5677372,
+   "ref": "N",
+   "wheelchair": false
+  },
+  {
+   "id": "node/544822806",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1396051,
+   "lon": 11.5590563,
+   "name": "Hauptbahnhof",
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/544847658",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1413744,
+   "lon": 11.5604024,
+   "name": "Hauptbahnhof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/565449876",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.169045,
+   "lon": 11.5283272,
+   "name": "Westfriedhof",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941337",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1354428,
+   "lon": 11.5977478,
+   "name": "Max-Weber-Platz",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941342",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1358048,
+   "lon": 11.5975553,
+   "name": "Max-Weber-Platz",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/609941344",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1358379,
+   "lon": 11.5979859,
+   "name": "Max-Weber-Platz",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941346",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1353959,
+   "lon": 11.5981017,
+   "name": "Max-Weber-Platz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941348",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1575109,
+   "lon": 11.5843863,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941350",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1570343,
+   "lon": 11.5840766,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941352",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1574393,
+   "lon": 11.5847473,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/609941354",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.157022,
+   "lon": 11.5846226,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/613784311",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1299198,
+   "lon": 11.5587332,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/615651656",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1529906,
+   "lon": 11.6211973,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/627847052",
+   "kind": "entrance",
+   "stationId": "node/28201702",
+   "lat": 48.1949781,
+   "lon": 11.5719184,
+   "wheelchair": true
+  },
+  {
+   "id": "node/627847054",
+   "kind": "entrance",
+   "stationId": "node/28201702",
+   "lat": 48.1968392,
+   "lon": 11.5721121,
+   "wheelchair": false
+  },
+  {
+   "id": "node/652680192",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.1752204,
+   "lon": 11.5669379,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/654580308",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1456235,
+   "lon": 11.5639806,
+   "name": "Königsplatz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/656507696",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1428974,
+   "lon": 11.5775095,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/656507720",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1858474,
+   "lon": 11.5726233,
+   "wheelchair": false
+  },
+  {
+   "id": "node/668741262",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1182952,
+   "lon": 11.5154925,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/670337923",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1338434,
+   "lon": 11.5334103,
+   "name": "U Heimeranplatz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/672244100",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.1336476,
+   "lon": 11.7045891,
+   "wheelchair": true
+  },
+  {
+   "id": "node/701376184",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1394543,
+   "lon": 11.5604295,
+   "name": "Hauptbahnhof",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/701541431",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1381672,
+   "lon": 11.5651347,
+   "wheelchair": true
+  },
+  {
+   "id": "node/708999832",
+   "kind": "entrance",
+   "stationId": "node/2644689619",
+   "lat": 48.1170282,
+   "lon": 11.5266333,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/708999833",
+   "kind": "entrance",
+   "stationId": "node/2644689619",
+   "lat": 48.1168787,
+   "lon": 11.5264159,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/711833721",
+   "kind": "entrance",
+   "stationId": "node/2644689645",
+   "lat": 48.1491603,
+   "lon": 11.5808384,
+   "name": "U-Bahnhof Universität",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/740596531",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1333321,
+   "lon": 11.5312323,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/768227515",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1332907,
+   "lon": 11.5329906,
+   "name": "U Heimeranplatz",
+   "ref": "C"
+  },
+  {
+   "id": "node/789402892",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1356047,
+   "lon": 11.5006331,
+   "name": "U Laimer Platz",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/789402894",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1357309,
+   "lon": 11.5027648,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/789402895",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1351118,
+   "lon": 11.5027555,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/789402896",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1355127,
+   "lon": 11.5033763,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/789402897",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1351003,
+   "lon": 11.5031669,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/789402901",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1353688,
+   "lon": 11.5005815,
+   "name": "U Laimer Platz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/871975368",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1620136,
+   "lon": 11.5866681,
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/871975398",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1621313,
+   "lon": 11.5860801,
+   "ref": "C"
+  },
+  {
+   "id": "node/871975436",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1616521,
+   "lon": 11.5860262,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/871975465",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1626975,
+   "lon": 11.5861482,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/871975472",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1614614,
+   "lon": 11.5865797,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/885997677",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.1073919,
+   "lon": 11.6474181,
+   "name": "Quiddestraße",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/885997725",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.107385,
+   "lon": 11.6455229,
+   "name": "Quiddestraße",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/886758467",
+   "kind": "entrance",
+   "stationId": "node/2660339822",
+   "lat": 48.1475549,
+   "lon": 11.6165319,
+   "name": "Richard-Strauss-Straße"
+  },
+  {
+   "id": "node/886758470",
+   "kind": "entrance",
+   "stationId": "node/2660339822",
+   "lat": 48.1491963,
+   "lon": 11.6165689,
+   "name": "Richard-Strauss-Straße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/894722425",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.247804,
+   "lon": 11.631506,
+   "ref": "A"
+  },
+  {
+   "id": "node/897820549",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1185514,
+   "lon": 11.609031,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/897820554",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1171378,
+   "lon": 11.6064058,
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/898181936",
+   "kind": "entrance",
+   "stationId": "node/27214338",
+   "lat": 48.1186646,
+   "lon": 11.6300708,
+   "name": "Michaelibad",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/898181987",
+   "kind": "entrance",
+   "stationId": "node/27214338",
+   "lat": 48.118378,
+   "lon": 11.6333087,
+   "name": "Michaelibad",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/898182013",
+   "kind": "entrance",
+   "stationId": "node/27214338",
+   "lat": 48.1180334,
+   "lon": 11.6333134,
+   "name": "Michaelibad",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/898182247",
+   "kind": "entrance",
+   "stationId": "node/27214338",
+   "lat": 48.1189056,
+   "lon": 11.6310456,
+   "name": "Michaelibad",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/939575074",
+   "kind": "entrance",
+   "stationId": "node/2660339816",
+   "lat": 48.1348772,
+   "lon": 11.5124365,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/967662501",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1912123,
+   "lon": 11.6137123,
+   "name": "Ausgang Richtung Georg-Wopfner-Straße",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/967662516",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1928708,
+   "lon": 11.6147376,
+   "name": "Ausgang Richtung Frankplatz Nord",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/975224874",
+   "kind": "entrance",
+   "stationId": "node/1927202337",
+   "lat": 48.1439013,
+   "lon": 11.5783675,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1023856279",
+   "kind": "entrance",
+   "stationId": "node/1927202335",
+   "lat": 48.1776552,
+   "lon": 11.6022075,
+   "name": "Ausgang Richtung Nordfriedhof 2",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1024673964",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1668509,
+   "lon": 11.5903279,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1026310436",
+   "kind": "entrance",
+   "stationId": "node/1927202335",
+   "lat": 48.1778842,
+   "lon": 11.6024786,
+   "name": "Ausgang Richtung Nordfriedhof 1",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1097730096",
+   "kind": "entrance",
+   "stationId": "node/3157666761",
+   "lat": 48.1809271,
+   "lon": 11.509675,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1097730102",
+   "kind": "entrance",
+   "stationId": "node/3157666761",
+   "lat": 48.1811255,
+   "lon": 11.5096431,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1097998267",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1355426,
+   "lon": 11.6007128,
+   "name": "Max-Weber-Platz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1124050139",
+   "kind": "entrance",
+   "stationId": "node/2554223954",
+   "lat": 48.1090205,
+   "lon": 11.5749282,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1126487613",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1282375,
+   "lon": 11.6046748,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1132184496",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1018677,
+   "lon": 11.5464704,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1143572218",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1876696,
+   "lon": 11.5722133,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145482890",
+   "kind": "entrance",
+   "stationId": "node/73778052",
+   "lat": 48.1125662,
+   "lon": 11.5877358,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145482891",
+   "kind": "entrance",
+   "stationId": "node/73778052",
+   "lat": 48.1124161,
+   "lon": 11.5871966,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145482893",
+   "kind": "entrance",
+   "stationId": "node/73778052",
+   "lat": 48.1123223,
+   "lon": 11.5873866,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145524265",
+   "kind": "entrance",
+   "stationId": "node/2650093388",
+   "lat": 48.0904953,
+   "lon": 11.4902562,
+   "name": "Ausgang Richtung Uriweg",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145528381",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.0877072,
+   "lon": 11.4821172,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145528418",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.0880041,
+   "lon": 11.4822007,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145556585",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1164719,
+   "lon": 11.5028839,
+   "wheelchair": true
+  },
+  {
+   "id": "node/1145556591",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1163935,
+   "lon": 11.5009617,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145556596",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1160963,
+   "lon": 11.5026181,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145562333",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1181119,
+   "lon": 11.5169997,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145562338",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1176178,
+   "lon": 11.5168199,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1145562340",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1180666,
+   "lon": 11.5174254,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1146881414",
+   "kind": "entrance",
+   "stationId": "node/2660339816",
+   "lat": 48.1355031,
+   "lon": 11.5095527,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1146883293",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1348122,
+   "lon": 11.5229164,
+   "name": "Westendstraße",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1146967417",
+   "kind": "entrance",
+   "stationId": "node/2650093421",
+   "lat": 48.1819454,
+   "lon": 11.5200521,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1146967420",
+   "kind": "entrance",
+   "stationId": "node/2650093421",
+   "lat": 48.181877,
+   "lon": 11.5172359,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1146967437",
+   "kind": "entrance",
+   "stationId": "node/2650093421",
+   "lat": 48.1816487,
+   "lon": 11.5169188,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1146967438",
+   "kind": "entrance",
+   "stationId": "node/2650093421",
+   "lat": 48.1817884,
+   "lon": 11.5200755,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1156307157",
+   "kind": "entrance",
+   "stationId": "node/2660339820",
+   "lat": 48.1392923,
+   "lon": 11.6074297,
+   "name": "Prinzregentenplatz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1156308082",
+   "kind": "entrance",
+   "stationId": "node/2660339814",
+   "lat": 48.1432503,
+   "lon": 11.6149792,
+   "name": "Böhmerwaldplatz, Ausgang Richtung Böhmerwaldplatz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1156308091",
+   "kind": "entrance",
+   "stationId": "node/2660339814",
+   "lat": 48.1426829,
+   "lon": 11.6150143,
+   "name": "Böhmerwaldplatz, Ausgang Richtung Mühlbaurstraße",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1159726640",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1127275,
+   "lon": 11.5485214,
+   "name": "Ausgang Richtung Implerstraße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1167799970",
+   "kind": "entrance",
+   "stationId": "node/28205595",
+   "lat": 48.2032959,
+   "lon": 11.5693899,
+   "name": "Harthof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1167799972",
+   "kind": "entrance",
+   "stationId": "node/28205595",
+   "lat": 48.2048206,
+   "lon": 11.5697552,
+   "name": "Harthof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1184177078",
+   "kind": "entrance",
+   "stationId": "node/28201702",
+   "lat": 48.1951619,
+   "lon": 11.5724689,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1185694978",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2029081,
+   "lon": 11.6127408,
+   "name": "U-Bahnhof Kieferngarten, Eingang C",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1185695115",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.203242,
+   "lon": 11.6128566,
+   "name": "U-Bahnhof Kieferngarten, Eingang D",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1185695135",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2031682,
+   "lon": 11.6132366,
+   "name": "U-Bahnhof Kieferngarten, Eingang A",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1201451499",
+   "kind": "entrance",
+   "stationId": "node/1692348402",
+   "lat": 48.1263323,
+   "lon": 11.6324602,
+   "wheelchair": true
+  },
+  {
+   "id": "node/1214817095",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1625771,
+   "lon": 11.5866404,
+   "name": "Münchner Freiheit",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1240027606",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1473078,
+   "lon": 11.5587334,
+   "name": "Stiglmaierplatz",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1240027820",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1472633,
+   "lon": 11.5588711,
+   "name": "Stiglmaierplatz",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1240316701",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1388197,
+   "lon": 11.5653995,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1240316703",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1381747,
+   "lon": 11.5649885,
+   "wheelchair": true
+  },
+  {
+   "id": "node/1240316704",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1381517,
+   "lon": 11.5653023,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1240316705",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1388337,
+   "lon": 11.5650797,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1271823269",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.1763596,
+   "lon": 11.5649993,
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1271823340",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.1758427,
+   "lon": 11.5653092,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1297517951",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1170523,
+   "lon": 11.6073448,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1302954451",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1724872,
+   "lon": 11.5728648,
+   "name": "Scheidplatz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1318585184",
+   "kind": "entrance",
+   "stationId": "node/1692348456",
+   "lat": 48.1299841,
+   "lon": 11.6702465,
+   "wheelchair": true
+  },
+  {
+   "id": "node/1318876313",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1559706,
+   "lon": 11.5835024,
+   "name": "U-Bahnhof Giselastraße",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1333613702",
+   "kind": "entrance",
+   "stationId": "node/27214338",
+   "lat": 48.1190635,
+   "lon": 11.6303121,
+   "name": "Michaelibad",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1337654250",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.135785,
+   "lon": 11.6005958,
+   "name": "Max-Weber-Platz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1343943759",
+   "kind": "entrance",
+   "stationId": "node/2650093393",
+   "lat": 48.1668233,
+   "lon": 11.5791977,
+   "name": "Bonner Platz U-Bahn",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1343974922",
+   "kind": "entrance",
+   "stationId": "node/2650093393",
+   "lat": 48.1669992,
+   "lon": 11.5781572,
+   "name": "Bonner Platz U-Bahn",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1343974924",
+   "kind": "entrance",
+   "stationId": "node/2650093393",
+   "lat": 48.1666377,
+   "lon": 11.5774705,
+   "name": "Bonner Platz U-Bahn",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1343974928",
+   "kind": "entrance",
+   "stationId": "node/2650093393",
+   "lat": 48.1663309,
+   "lon": 11.5790439,
+   "name": "Bonner Platz U-Bahn",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1371199959",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1152123,
+   "lon": 11.5789998,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1384983051",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1615858,
+   "lon": 11.5686729,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1387227289",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1873166,
+   "lon": 11.5722824,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1423124594",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1859522,
+   "lon": 11.572905,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1436371912",
+   "kind": "entrance",
+   "stationId": "node/28202314",
+   "lat": 48.1817901,
+   "lon": 11.573472,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1481594117",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0882276,
+   "lon": 11.6456135,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1481594123",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0883493,
+   "lon": 11.6459481,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1485985177",
+   "kind": "entrance",
+   "stationId": "node/2660339814",
+   "lat": 48.1438112,
+   "lon": 11.6159704,
+   "name": "Böhmerwaldplatz, Ausgang Richtung Richard-Strauss-Straße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1510220663",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.089059,
+   "lon": 11.4800761,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1530213831",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1407301,
+   "lon": 11.5683239,
+   "ref": "Q",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1530213834",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1408293,
+   "lon": 11.5681916,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1531495331",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1400292,
+   "lon": 11.5649027,
+   "ref": "L",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1601600603",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1170086,
+   "lon": 11.536309,
+   "name": "U+S Harras",
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1677696366",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0985131,
+   "lon": 11.5239749,
+   "name": "Aidenbachstraße, Ratzingerplatz",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1704211436",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.0948917,
+   "lon": 11.5007784,
+   "name": "Forstenrieder Allee",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1720767006",
+   "kind": "entrance",
+   "stationId": "node/1927202337",
+   "lat": 48.144383,
+   "lon": 11.5782128,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1720800543",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1423973,
+   "lon": 11.5772664,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1720800547",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1430516,
+   "lon": 11.5744086,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1720800548",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1432498,
+   "lon": 11.5746178,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1726894153",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1348295,
+   "lon": 11.5223244,
+   "name": "Westendstraße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1745887933",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.0951782,
+   "lon": 11.4977539,
+   "name": "Züricher Straße, Winterthurer Straße",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1767609600",
+   "kind": "entrance",
+   "stationId": "node/2554223954",
+   "lat": 48.1076218,
+   "lon": 11.5768294,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1813122632",
+   "kind": "entrance",
+   "stationId": "node/2660339816",
+   "lat": 48.1352509,
+   "lon": 11.5124045,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1817687921",
+   "kind": "entrance",
+   "stationId": "node/3157666761",
+   "lat": 48.1809344,
+   "lon": 11.5062704,
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1824597843",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1344779,
+   "lon": 11.5222463,
+   "name": "Westendstraße",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1824597867",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1349876,
+   "lon": 11.519883,
+   "name": "Westendstraße - West",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1825406728",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1037158,
+   "lon": 11.5457686,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1825406760",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.103691,
+   "lon": 11.5460213,
+   "wheelchair": false
+  },
+  {
+   "id": "node/1837721718",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1913201,
+   "lon": 11.6140405,
+   "name": "Ausgang Aufzug Richtung Zinnienstraße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1837958251",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1137136,
+   "lon": 11.4770432,
+   "name": "Großhadern (E)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1837958305",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1158341,
+   "lon": 11.4775787,
+   "name": "Großhadern (C)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1837958306",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1158485,
+   "lon": 11.4771434,
+   "name": "Großhadern (B)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1839248139",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1116021,
+   "lon": 11.5485157,
+   "name": "Ausgang Richtung Thalkirchner Straße Süd",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1839248145",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.11194,
+   "lon": 11.5487775,
+   "name": "Ausgang Richtung Brudermühlstraße Ost",
+   "wheelchair": false
+  },
+  {
+   "id": "node/1887862655",
+   "kind": "entrance",
+   "stationId": "node/2644689613",
+   "lat": 48.1094062,
+   "lon": 11.4746693,
+   "name": "Klinikum Großhadern (A)",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2035919470",
+   "kind": "entrance",
+   "stationId": "node/28205595",
+   "lat": 48.2051335,
+   "lon": 11.5696644,
+   "name": "Harthof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2108880077",
+   "kind": "entrance",
+   "stationId": "node/2568050650",
+   "lat": 48.1017858,
+   "lon": 11.6466291,
+   "name": "Neuperlach Zentrum",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2120600692",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1331692,
+   "lon": 11.6919491,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2126868186",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2473021,
+   "lon": 11.6309466,
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2126868208",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2468565,
+   "lon": 11.6308531,
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2126868209",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2472385,
+   "lon": 11.6311255,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2126868222",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2469122,
+   "lon": 11.630673,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2126886190",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2478849,
+   "lon": 11.6313367,
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2127245761",
+   "kind": "entrance",
+   "stationId": "node/2644689599",
+   "lat": 48.2476137,
+   "lon": 11.6311566,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2282239199",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1206782,
+   "lon": 11.6199956,
+   "name": "Innsbrucker Ring",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2285938296",
+   "kind": "entrance",
+   "stationId": "node/211557411",
+   "lat": 48.1512543,
+   "lon": 11.5640601,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2329230866",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1556119,
+   "lon": 11.5839655,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2334277273",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1274168,
+   "lon": 11.6030126,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2334277488",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1285837,
+   "lon": 11.6031999,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2340360777",
+   "kind": "entrance",
+   "stationId": "node/28201702",
+   "lat": 48.1969188,
+   "lon": 11.5717209,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2383135612",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1528001,
+   "lon": 11.5333508,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2383135622",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1546562,
+   "lon": 11.5325545,
+   "name": "Rotkreuzplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2383135623",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1550613,
+   "lon": 11.5330866,
+   "name": "Rotkreuzplatz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2383135624",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1551145,
+   "lon": 11.5324227,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2415167103",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1160205,
+   "lon": 11.5022104,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2415167165",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1165339,
+   "lon": 11.5022384,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2451963755",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.1137688,
+   "lon": 11.4766384,
+   "name": "Großhadern (F)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2473495228",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1105058,
+   "lon": 11.5945224,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2473495229",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1105939,
+   "lon": 11.5950492,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2473495230",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1106839,
+   "lon": 11.5956114,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2473495231",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.110785,
+   "lon": 11.5961146,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2473495232",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1110399,
+   "lon": 11.594204,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2491219724",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1259721,
+   "lon": 11.6609594,
+   "name": "Trudering",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2491219751",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.12649,
+   "lon": 11.6638617,
+   "name": "Trudering",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2498823765",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.128706,
+   "lon": 11.5562815,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2498823771",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1296011,
+   "lon": 11.5589082,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2506277964",
+   "kind": "entrance",
+   "stationId": "node/2554223954",
+   "lat": 48.1091058,
+   "lon": 11.574362,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2506277996",
+   "kind": "entrance",
+   "stationId": "node/2554223954",
+   "lat": 48.1077552,
+   "lon": 11.5769676,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2550319845",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1505092,
+   "lon": 11.5446558,
+   "name": "Maillingerstraße",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2550363672",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1637977,
+   "lon": 11.5290388,
+   "name": "Gern",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2550578455",
+   "kind": "entrance",
+   "stationId": "node/28202314",
+   "lat": 48.1798375,
+   "lon": 11.5734625,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2550578460",
+   "kind": "entrance",
+   "stationId": "node/28202314",
+   "lat": 48.1799789,
+   "lon": 11.5728277,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2552438428",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1820062,
+   "lon": 11.5319908,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552438453",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1821947,
+   "lon": 11.5292525,
+   "name": "Olympia-Einkaufszentrum",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552438482",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1823113,
+   "lon": 11.5301424,
+   "name": "Olympia-Einkaufszentrum",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552438516",
+   "kind": "entrance",
+   "stationId": "node/3500554803",
+   "lat": 48.1834026,
+   "lon": 11.5311635,
+   "name": "Olympia-Einkaufszentrum",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552515924",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.176118,
+   "lon": 11.5293209,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2552515981",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.1782414,
+   "lon": 11.5288514,
+   "name": "Georg-Brauchle-Ring",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2552515988",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.1782565,
+   "lon": 11.5293604,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552664516",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.1692837,
+   "lon": 11.5278733,
+   "name": "Westfriedhof",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552664543",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.1696315,
+   "lon": 11.5285375,
+   "name": "Westfriedhof",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2552812087",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1638018,
+   "lon": 11.528834,
+   "name": "Gern",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554229143",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0966739,
+   "lon": 11.5778322,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554229147",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0975605,
+   "lon": 11.5810685,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554229153",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0979027,
+   "lon": 11.5806799,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554230380",
+   "kind": "entrance",
+   "stationId": "node/73800960",
+   "lat": 48.1038514,
+   "lon": 11.5820557,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554250307",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.1137484,
+   "lon": 11.5715604,
+   "name": "Candidplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554290127",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.119327,
+   "lon": 11.5769893,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554311029",
+   "kind": "entrance",
+   "stationId": "node/73783822",
+   "lat": 48.1283615,
+   "lon": 11.5759391,
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2554365410",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1473093,
+   "lon": 11.5584055,
+   "name": "Stiglmaierplatz",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554365440",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1477844,
+   "lon": 11.5583036,
+   "name": "Stiglmaierplatz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554365444",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1479858,
+   "lon": 11.5552799,
+   "name": "Stiglmaierplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2554378715",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1500134,
+   "lon": 11.5465363,
+   "name": "Maillingerstraße",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2555459457",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1533144,
+   "lon": 11.5334694,
+   "name": "Rotkreuzplatz",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2555526252",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1340053,
+   "lon": 11.5228678,
+   "name": "Westendstraße",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2555526269",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1344561,
+   "lon": 11.5231915,
+   "name": "Westendstraße",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2555526281",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1346949,
+   "lon": 11.5200468,
+   "name": "Westendstraße - West",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2555658976",
+   "kind": "entrance",
+   "stationId": "node/3189921262",
+   "lat": 48.1335308,
+   "lon": 11.5328868,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2556898415",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1338337,
+   "lon": 11.5419919,
+   "name": "Schwanthalerhöhe",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2557088114",
+   "kind": "entrance",
+   "stationId": "node/2660339818",
+   "lat": 48.1394617,
+   "lon": 11.5891743,
+   "name": "Lehel",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2557333807",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.135828,
+   "lon": 11.5982313,
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2557333811",
+   "kind": "entrance",
+   "stationId": "node/5184176689",
+   "lat": 48.1358405,
+   "lon": 11.5973605,
+   "name": "Max-Weber-Platz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2563025168",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.133115,
+   "lon": 11.7022015,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2563025202",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.1333843,
+   "lon": 11.7035895,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2563060201",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1331578,
+   "lon": 11.6897986,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2563103791",
+   "kind": "entrance",
+   "stationId": "node/2660339822",
+   "lat": 48.1484317,
+   "lon": 11.6166388,
+   "name": "Richard-Strauss-Straße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2563215864",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1529777,
+   "lon": 11.6206955,
+   "name": "Arabellapark",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2563215876",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1532711,
+   "lon": 11.6203281,
+   "name": "Arabellapark",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564465119",
+   "kind": "entrance",
+   "stationId": "node/1692348456",
+   "lat": 48.1312515,
+   "lon": 11.6713395,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2564539410",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1254568,
+   "lon": 11.6636579,
+   "name": "Trudering",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2564590378",
+   "kind": "entrance",
+   "stationId": "node/4726482189",
+   "lat": 48.1255168,
+   "lon": 11.6480579,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564590395",
+   "kind": "entrance",
+   "stationId": "node/4726482189",
+   "lat": 48.1257523,
+   "lon": 11.6481217,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564596830",
+   "kind": "entrance",
+   "stationId": "node/4726482189",
+   "lat": 48.1258884,
+   "lon": 11.6452498,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564596834",
+   "kind": "entrance",
+   "stationId": "node/4726482189",
+   "lat": 48.1261208,
+   "lon": 11.645328,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564696586",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1200768,
+   "lon": 11.6197314,
+   "name": "Innsbrucker Ring",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564702259",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1203498,
+   "lon": 11.6172524,
+   "name": "Innsbrucker Ring",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2564702296",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1207332,
+   "lon": 11.6173696,
+   "name": "Innsbrucker Ring",
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2566428145",
+   "kind": "entrance",
+   "stationId": "node/68655296",
+   "lat": 48.1187678,
+   "lon": 11.6095359,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567742012",
+   "kind": "entrance",
+   "stationId": "node/73778052",
+   "lat": 48.1128707,
+   "lon": 11.5875117,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567887119",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.14417,
+   "lon": 11.5624028,
+   "name": "Königsplatz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567887127",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1443445,
+   "lon": 11.5625121,
+   "name": "Königsplatz",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567889040",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1439601,
+   "lon": 11.5627242,
+   "name": "Königsplatz",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567926258",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1458911,
+   "lon": 11.5633799,
+   "name": "Königsplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567937331",
+   "kind": "entrance",
+   "stationId": "node/211557411",
+   "lat": 48.1510132,
+   "lon": 11.5643922,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567937347",
+   "kind": "entrance",
+   "stationId": "node/211557411",
+   "lat": 48.1511385,
+   "lon": 11.5639727,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2567995765",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1545796,
+   "lon": 11.5668339,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2568007784",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1550294,
+   "lon": 11.5666136,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2568084283",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1709392,
+   "lon": 11.5730875,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2568105185",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1705378,
+   "lon": 11.573761,
+   "name": "Scheidplatz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2568127208",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1721606,
+   "lon": 11.5725538,
+   "name": "Scheidplatz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2614032318",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1284969,
+   "lon": 11.5564617,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2617354106",
+   "kind": "entrance",
+   "stationId": "node/2650093438",
+   "lat": 48.1786616,
+   "lon": 11.5564374,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2617354115",
+   "kind": "entrance",
+   "stationId": "node/2650093438",
+   "lat": 48.1800425,
+   "lon": 11.5554809,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2622091293",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2137148,
+   "lon": 11.5536594,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2622258697",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2130978,
+   "lon": 11.5620052,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2622258790",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2125757,
+   "lon": 11.5630542
+  },
+  {
+   "id": "node/2622285877",
+   "kind": "entrance",
+   "stationId": "node/28205595",
+   "lat": 48.2050552,
+   "lon": 11.5690324,
+   "name": "Harthof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2624817282",
+   "kind": "entrance",
+   "stationId": "node/28202314",
+   "lat": 48.1818379,
+   "lon": 11.5726875,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2625984282",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1858897,
+   "lon": 11.5490646,
+   "name": "Oberwiesenfeld",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2631170851",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.1752436,
+   "lon": 11.5662303,
+   "name": "Petuelring, U-Bahn - Tram-/Busplatform",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2631170852",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.175367,
+   "lon": 11.5658078,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2631278778",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1288398,
+   "lon": 11.6040902,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2635396935",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1616344,
+   "lon": 11.5866955,
+   "name": "Münchner Freiheit",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2635396947",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1617772,
+   "lon": 11.5870513,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2639534597",
+   "kind": "entrance",
+   "stationId": "node/2644689622",
+   "lat": 48.1249076,
+   "lon": 11.5497353,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2639534605",
+   "kind": "entrance",
+   "stationId": "node/2644689622",
+   "lat": 48.1251007,
+   "lon": 11.5494023,
+   "wheelchair": false
+  },
+  {
+   "id": "node/2639534611",
+   "kind": "entrance",
+   "stationId": "node/2644689622",
+   "lat": 48.1261178,
+   "lon": 11.5517589,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2639534615",
+   "kind": "entrance",
+   "stationId": "node/2644689622",
+   "lat": 48.1262382,
+   "lon": 11.5515284
+  },
+  {
+   "id": "node/2639567536",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1292732,
+   "lon": 11.5586227,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2641008933",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1555244,
+   "lon": 11.5832868,
+   "name": "U-Bahnhof Giselastraße",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2643890379",
+   "kind": "entrance",
+   "stationId": "node/2644689606",
+   "lat": 48.1181425,
+   "lon": 11.4899389,
+   "name": "Haderner Stern (B)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2643890461",
+   "kind": "entrance",
+   "stationId": "node/2644689606",
+   "lat": 48.1184479,
+   "lon": 11.4874192,
+   "name": "Haderner Stern (C)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2643890485",
+   "kind": "entrance",
+   "stationId": "node/2644689606",
+   "lat": 48.1185209,
+   "lon": 11.4904442,
+   "name": "Haderner Stern (A)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2643890505",
+   "kind": "entrance",
+   "stationId": "node/2644689606",
+   "lat": 48.11866,
+   "lon": 11.487407,
+   "name": "Haderner Stern (D)",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2643974172",
+   "kind": "entrance",
+   "stationId": "node/2644689613",
+   "lat": 48.1087765,
+   "lon": 11.4725369,
+   "name": "Klinikum Großhadern (B)",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2643974183",
+   "kind": "entrance",
+   "stationId": "node/2644689613",
+   "lat": 48.1088744,
+   "lon": 11.4729882,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2645779832",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1423563,
+   "lon": 11.5779264,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2645779837",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1426669,
+   "lon": 11.5780734,
+   "name": "Odeonsplatz U-Bahn",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2645995964",
+   "kind": "entrance",
+   "stationId": "node/2650093427",
+   "lat": 48.0985567,
+   "lon": 11.5369823,
+   "name": "August-Zeune-Weg",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2651989918",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.0946911,
+   "lon": 11.4984814,
+   "name": "Züricher Straße, Bürgerbüro",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2651989973",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.095346,
+   "lon": 11.4983009,
+   "name": "Forstenrieder Allee, Ammerlandstraße",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2670158308",
+   "kind": "entrance",
+   "stationId": "node/2643681873",
+   "lat": 48.2647643,
+   "lon": 11.6714142,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2670158533",
+   "kind": "entrance",
+   "stationId": "node/1927202335",
+   "lat": 48.1778143,
+   "lon": 11.6016982,
+   "name": "Ausgang Richtung Ungererstraße Südwest",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2671394199",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1926045,
+   "lon": 11.6145573,
+   "name": "Ausgang Richtung Frankplatz Süd",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2671716367",
+   "kind": "entrance",
+   "stationId": "node/2644689597",
+   "lat": 48.2495668,
+   "lon": 11.6514211,
+   "name": "Garching",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2694185337",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1394233,
+   "lon": 11.5662767,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2694289195",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1392026,
+   "lon": 11.5640071,
+   "ref": "H",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2702291971",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1415041,
+   "lon": 11.5597621,
+   "name": "Hauptbahnhof",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2702442494",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1394086,
+   "lon": 11.5593447,
+   "name": "Hauptbahnhof",
+   "ref": "I",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2702444871",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1391344,
+   "lon": 11.5591842,
+   "name": "Hauptbahnhof",
+   "ref": "J",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2704092994",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1278728,
+   "lon": 11.6027072,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2724975317",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1409458,
+   "lon": 11.5680526,
+   "name": "Eingang Lehnbachplatz",
+   "ref": "O",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2758329768",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1383355,
+   "lon": 11.5767398,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2758329803",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1385623,
+   "lon": 11.5755257,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/2796252369",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2030238,
+   "lon": 11.6134911,
+   "name": "Kieferngarten"
+  },
+  {
+   "id": "node/3002618014",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.0887096,
+   "lon": 11.4802107,
+   "name": "Fürstenried-West",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3002725601",
+   "kind": "entrance",
+   "stationId": "node/2650093388",
+   "lat": 48.0918003,
+   "lon": 11.4917979,
+   "name": "Ausgang Richtung Züricher Straße",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3002882078",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.0951015,
+   "lon": 11.4986745,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3002882103",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.0945561,
+   "lon": 11.5000352,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3002882104",
+   "kind": "entrance",
+   "stationId": "node/2650093404",
+   "lat": 48.09484,
+   "lon": 11.4977699,
+   "name": "Forstenrieder Allee, Knöpflerstraße",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3012440304",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0978495,
+   "lon": 11.5242881,
+   "name": "Busbahnhof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3012440305",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0978584,
+   "lon": 11.5239299,
+   "name": "Aidenbachstraße, Gmunder Straße, Busbahnhof",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3012440622",
+   "kind": "entrance",
+   "stationId": "node/2650093383",
+   "lat": 48.0981424,
+   "lon": 11.5239484
+  },
+  {
+   "id": "node/3012589608",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1012506,
+   "lon": 11.546389,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3016496571",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1119975,
+   "lon": 11.5482629,
+   "name": "Ausgang Richtung Brudermühlstraße West",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3016497983",
+   "kind": "entrance",
+   "stationId": "node/2650093399",
+   "lat": 48.1126387,
+   "lon": 11.548733,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3024328153",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1179829,
+   "lon": 11.5152171,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3053523355",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0893154,
+   "lon": 11.6446855,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3055553024",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1197454,
+   "lon": 11.5484033,
+   "name": "Implerstraße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3055553027",
+   "kind": "entrance",
+   "stationId": "node/2562202514",
+   "lat": 48.1197484,
+   "lon": 11.548208,
+   "name": "Implerstraße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3055727345",
+   "kind": "entrance",
+   "stationId": "node/2644689622",
+   "lat": 48.1259963,
+   "lon": 11.5515077,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3059074883",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1292083,
+   "lon": 11.5581305,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3059074884",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1297363,
+   "lon": 11.55814,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3078312460",
+   "kind": "entrance",
+   "stationId": "node/2568050650",
+   "lat": 48.101282,
+   "lon": 11.6458399,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3120701631",
+   "kind": "entrance",
+   "stationId": "node/2644689596",
+   "lat": 48.2110417,
+   "lon": 11.6164871,
+   "name": "U-Bahnhof Fröttmaning, Eingang D",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3120702629",
+   "kind": "entrance",
+   "stationId": "node/2644689596",
+   "lat": 48.2125934,
+   "lon": 11.6173685,
+   "name": "U-Bahnhof Fröttmaning, Eingang B",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3121365029",
+   "kind": "entrance",
+   "stationId": "node/1927202338",
+   "lat": 48.183827,
+   "lon": 11.6075578,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3130812862",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.1331104,
+   "lon": 11.7047319
+  },
+  {
+   "id": "node/3139798234",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1547285,
+   "lon": 11.5669856,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3139798235",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1547483,
+   "lon": 11.5662065,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3139798236",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1566281,
+   "lon": 11.5674456,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3139798237",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1566461,
+   "lon": 11.5672883,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3139934317",
+   "kind": "entrance",
+   "stationId": "node/211557411",
+   "lat": 48.151313,
+   "lon": 11.5644284,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3142725331",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1611087,
+   "lon": 11.5683234,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3142725931",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1613603,
+   "lon": 11.5683084,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3142725932",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.1633935,
+   "lon": 11.5693208,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3143581548",
+   "kind": "entrance",
+   "stationId": "node/73783822",
+   "lat": 48.1282063,
+   "lon": 11.5754188,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3143581549",
+   "kind": "entrance",
+   "stationId": "node/73783822",
+   "lat": 48.1300889,
+   "lon": 11.5730317,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054516",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1187132,
+   "lon": 11.5763911,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054517",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1189546,
+   "lon": 11.576383,
+   "ref": "I",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054518",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1192757,
+   "lon": 11.5765238,
+   "ref": "J",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054519",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1194029,
+   "lon": 11.5773641,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054521",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1203868,
+   "lon": 11.5762569,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054522",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.120559,
+   "lon": 11.5768372,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054523",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.120639,
+   "lon": 11.5759977,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3147054524",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.120846,
+   "lon": 11.5764595,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3149316129",
+   "kind": "entrance",
+   "stationId": "node/2644689597",
+   "lat": 48.2494848,
+   "lon": 11.6533975,
+   "name": "Garching",
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3149316131",
+   "kind": "entrance",
+   "stationId": "node/2643681873",
+   "lat": 48.2638986,
+   "lon": 11.6710813,
+   "name": "stairs with two way escalator",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3149316529",
+   "kind": "entrance",
+   "stationId": "node/2643681873",
+   "lat": 48.2654543,
+   "lon": 11.6716782,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3150768866",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1873324,
+   "lon": 11.5729208,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3153995787",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1330574,
+   "lon": 11.6918488,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3153995788",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.133591,
+   "lon": 11.6895165,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153995837",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.133558,
+   "lon": 11.6920304,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3157824317",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1725963,
+   "lon": 11.5734665,
+   "name": "Scheidplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3215351534",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1472028,
+   "lon": 11.5591804,
+   "name": "Stiglmaierplatz",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3215351536",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1477408,
+   "lon": 11.5592135,
+   "name": "Stiglmaierplatz",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3219874128",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1705488,
+   "lon": 11.5728883,
+   "name": "Scheidplatz (F)",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3219993895",
+   "kind": "entrance",
+   "stationId": "node/3157666761",
+   "lat": 48.1807277,
+   "lon": 11.5074104,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3220127677",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1822726,
+   "lon": 11.5321203,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3226203605",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.1119677,
+   "lon": 11.570772,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3226238911",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1663331,
+   "lon": 11.5903403,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3226238916",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1665001,
+   "lon": 11.5899834,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3226241389",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1677804,
+   "lon": 11.591749,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3226241396",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.167908,
+   "lon": 11.5914315,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3226287512",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1388255,
+   "lon": 11.5652447,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3226662187",
+   "kind": "entrance",
+   "stationId": "node/2644689602",
+   "lat": 48.1294726,
+   "lon": 11.558732,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3247924633",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1911613,
+   "lon": 11.6139479,
+   "name": "Ausgang Richtung Zinnienstraße",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3331448871",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1372356,
+   "lon": 11.574675,
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3331448872",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1372454,
+   "lon": 11.5743176,
+   "name": "U3,U6,S1,S2,S4,S5,S6,S7,S8",
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3343357387",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1408483,
+   "lon": 11.5607133,
+   "name": "Hauptbahnhof",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3343358595",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1409612,
+   "lon": 11.5617791,
+   "name": "Hauptbahnhof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3373334302",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.125876,
+   "lon": 11.6631801,
+   "name": "Trudering",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3374558239",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1255364,
+   "lon": 11.6633992,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3384141040",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1261435,
+   "lon": 11.6610106,
+   "name": "Trudering",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3384207388",
+   "kind": "entrance",
+   "stationId": "node/1927202335",
+   "lat": 48.1793389,
+   "lon": 11.6033884,
+   "name": "Ausgang Richtung Domagkstraße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3384233211",
+   "kind": "entrance",
+   "stationId": "node/1692348402",
+   "lat": 48.1263587,
+   "lon": 11.6331288,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3384233213",
+   "kind": "entrance",
+   "stationId": "node/1692348402",
+   "lat": 48.1270778,
+   "lon": 11.6349334,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3385810133",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1189039,
+   "lon": 11.5773409,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3390945193",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.176014,
+   "lon": 11.5288585,
+   "name": "Georg-Brauchle-Ring",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3390945201",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.1766749,
+   "lon": 11.5285013,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3390945203",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.1766998,
+   "lon": 11.5295929,
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3390986580",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.176082,
+   "lon": 11.5294454,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3390986585",
+   "kind": "entrance",
+   "stationId": "node/28238954",
+   "lat": 48.1767385,
+   "lon": 11.5294691,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3391065224",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1617176,
+   "lon": 11.5292204,
+   "name": "Gern",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3392353076",
+   "kind": "entrance",
+   "stationId": "node/2660347913",
+   "lat": 48.1347236,
+   "lon": 11.5224962,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3392499924",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1496615,
+   "lon": 11.5468443,
+   "name": "Maillingerstraße",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3392499925",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1501821,
+   "lon": 11.5441808,
+   "name": "Maillingerstraße",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3392499926",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1504476,
+   "lon": 11.5442998,
+   "name": "Maillingerstraße",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393394988",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1528596,
+   "lon": 11.5327868,
+   "ref": "G",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393394992",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1529037,
+   "lon": 11.5339312,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393395098",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1531695,
+   "lon": 11.5329804,
+   "name": "Rotkreuzplatz",
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393433226",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1483788,
+   "lon": 11.5557423,
+   "name": "Stiglmaierplatz",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393493685",
+   "kind": "entrance",
+   "stationId": "node/2660339820",
+   "lat": 48.1387479,
+   "lon": 11.6064533,
+   "name": "Prinzregentenplatz, Aufzug",
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3393493686",
+   "kind": "entrance",
+   "stationId": "node/2660339820",
+   "lat": 48.1389404,
+   "lon": 11.6070402,
+   "name": "Prinzregentenplatz",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3393496406",
+   "kind": "entrance",
+   "stationId": "node/2660339820",
+   "lat": 48.1392652,
+   "lon": 11.6066246,
+   "name": "Prinzregentenplatz",
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3393496423",
+   "kind": "entrance",
+   "stationId": "node/2660339820",
+   "lat": 48.1396365,
+   "lon": 11.6070415,
+   "name": "Prinzregentenplatz",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3397235124",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1204726,
+   "lon": 11.6216078,
+   "name": "Innsbrucker Ring",
+   "ref": "C",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3401367680",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1389875,
+   "lon": 11.5587239,
+   "name": "Hauptbahnhof",
+   "ref": "K",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3444621279",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.137737,
+   "lon": 11.5654558,
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3444621281",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1377941,
+   "lon": 11.564671,
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3444621284",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1381443,
+   "lon": 11.5655285,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3444621286",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1382058,
+   "lon": 11.5647479,
+   "ref": "F",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3446956861",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1404987,
+   "lon": 11.5683519,
+   "name": "Karlsplatz P",
+   "ref": "P",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3457080780",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1336643,
+   "lon": 11.5654266,
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3457080794",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1338044,
+   "lon": 11.5667342,
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3457080795",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1338067,
+   "lon": 11.5659697,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3475008849",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1387677,
+   "lon": 11.5673571,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3475008861",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1389272,
+   "lon": 11.5674401,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3484179961",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0896881,
+   "lon": 11.6442652,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3498421517",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1390648,
+   "lon": 11.561112,
+   "name": "Hauptbahnhof",
+   "ref": "F",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3498421518",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.139272,
+   "lon": 11.5615105,
+   "name": "Hauptbahnhof",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3498421519",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1394447,
+   "lon": 11.5615236,
+   "name": "Hauptbahnhof",
+   "ref": "D",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3498477607",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1400393,
+   "lon": 11.5615626,
+   "name": "Hauptbahnhof",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3498477610",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1401422,
+   "lon": 11.5616243,
+   "name": "Hauptbahnhof",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3503087923",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1286417,
+   "lon": 11.6035861,
+   "ref": "01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3587922911",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1397933,
+   "lon": 11.5650556,
+   "ref": "K",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3596001045",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1389736,
+   "lon": 11.566038,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3596698174",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1328721,
+   "lon": 11.5662483,
+   "ref": "E",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3596698575",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.133936,
+   "lon": 11.5673027,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3621527383",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.1112832,
+   "lon": 11.5971066,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3670494741",
+   "kind": "entrance",
+   "stationId": "node/2473297786",
+   "lat": 48.1396734,
+   "lon": 11.564917,
+   "ref": "J",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3683750918",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2028919,
+   "lon": 11.6131709,
+   "name": "U-Bahnhof Kieferngarten, Eingang B",
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3692891333",
+   "kind": "entrance",
+   "stationId": "node/2541407104",
+   "lat": 48.1819226,
+   "lon": 11.5290618,
+   "name": "Olympia-Einkaufszentrum",
+   "ref": "E",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3692891334",
+   "kind": "entrance",
+   "stationId": "node/3500554803",
+   "lat": 48.1819278,
+   "lon": 11.5299435,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3717320539",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.128221,
+   "lon": 11.6042962,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3740121318",
+   "kind": "entrance",
+   "stationId": "node/73783822",
+   "lat": 48.1301777,
+   "lon": 11.5734388,
+   "ref": "B",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3744012267",
+   "kind": "entrance",
+   "stationId": "node/3189921461",
+   "lat": 48.1383514,
+   "lon": 11.5755488,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3744012269",
+   "kind": "entrance",
+   "stationId": "node/3372671294",
+   "lat": 48.1424825,
+   "lon": 11.5780649,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3744023423",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1402587,
+   "lon": 11.5614234,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3744036394",
+   "kind": "entrance",
+   "stationId": "node/3278115761",
+   "lat": 48.1394475,
+   "lon": 11.5590957,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3744036395",
+   "kind": "entrance",
+   "stationId": "node/3278115861",
+   "lat": 48.1395316,
+   "lon": 11.5610978,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3751380625",
+   "kind": "entrance",
+   "stationId": "node/2660339818",
+   "lat": 48.1395456,
+   "lon": 11.5887657,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3809865781",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1717147,
+   "lon": 11.5727315,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3809865785",
+   "kind": "entrance",
+   "stationId": "node/1927183970",
+   "lat": 48.1717159,
+   "lon": 11.5729322,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3818968962",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.0883052,
+   "lon": 11.48108,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3844615370",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.13335,
+   "lon": 11.5670341,
+   "ref": "D",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3869651099",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.1693009,
+   "lon": 11.5281569,
+   "name": "Westfriedhof",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3869651133",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.169078,
+   "lon": 11.5289818,
+   "name": "Westfriedhof",
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3869651134",
+   "kind": "entrance",
+   "stationId": "node/1189888870",
+   "lat": 48.1711413,
+   "lon": 11.5284255,
+   "name": "Westfriedhof",
+   "ref": "A",
+   "wheelchair": false
+  },
+  {
+   "id": "node/3887290122",
+   "kind": "entrance",
+   "stationId": "node/28201702",
+   "lat": 48.1954582,
+   "lon": 11.5718823,
+   "wheelchair": true
+  },
+  {
+   "id": "node/3893155484",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1330557,
+   "lon": 11.6915935,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3893155486",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.133057,
+   "lon": 11.6916667,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3893155489",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1330575,
+   "lon": 11.6917945,
+   "wheelchair": false
+  },
+  {
+   "id": "node/3899917337",
+   "kind": "entrance",
+   "stationId": "node/2650093410",
+   "lat": 48.0884168,
+   "lon": 11.4796137,
+   "wheelchair": false
+  },
+  {
+   "id": "node/4075160953",
+   "kind": "entrance",
+   "stationId": "node/3189921561",
+   "lat": 48.1277098,
+   "lon": 11.6035181,
+   "ref": "H",
+   "wheelchair": false
+  },
+  {
+   "id": "node/4109434459",
+   "kind": "entrance",
+   "stationId": "node/2554223954",
+   "lat": 48.1085308,
+   "lon": 11.5750535,
+   "wheelchair": true
+  },
+  {
+   "id": "node/4954281682",
+   "kind": "entrance",
+   "stationId": "node/2660339816",
+   "lat": 48.1349232,
+   "lon": 11.5094811,
+   "ref": "C",
+   "wheelchair": false
+  },
+  {
+   "id": "node/8108367414",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0966741,
+   "lon": 11.5780157,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10180669942",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1334046,
+   "lon": 11.5660958,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10788374561",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1013758,
+   "lon": 11.5463882,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10788374562",
+   "kind": "entrance",
+   "stationId": "node/2650093598",
+   "lat": 48.1014817,
+   "lon": 11.546875,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10788394402",
+   "kind": "entrance",
+   "stationId": "node/2650093388",
+   "lat": 48.0912172,
+   "lon": 11.4911058,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10788406786",
+   "kind": "entrance",
+   "stationId": "node/2650093415",
+   "lat": 48.0972264,
+   "lon": 11.5142601,
+   "name": "Machtlfinger Straße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860573349",
+   "kind": "entrance",
+   "stationId": "node/2644689647",
+   "lat": 48.1176725,
+   "lon": 11.5173062,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860579600",
+   "kind": "entrance",
+   "stationId": "node/2500604016",
+   "lat": 48.1168815,
+   "lon": 11.5379707,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860580156",
+   "kind": "entrance",
+   "stationId": "node/2644689606",
+   "lat": 48.1183458,
+   "lon": 11.4896546,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860615033",
+   "kind": "entrance",
+   "stationId": "node/2644689605",
+   "lat": 48.115359,
+   "lon": 11.4774925,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860623872",
+   "kind": "entrance",
+   "stationId": "node/2644689608",
+   "lat": 48.1164971,
+   "lon": 11.5026889,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860652300",
+   "kind": "entrance",
+   "stationId": "node/2660339816",
+   "lat": 48.1348661,
+   "lon": 11.5121354,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860654548",
+   "kind": "entrance",
+   "stationId": "node/2660339821",
+   "lat": 48.1352079,
+   "lon": 11.5032186,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860667556",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1335932,
+   "lon": 11.5422811,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860677057",
+   "kind": "entrance",
+   "stationId": "node/73800962",
+   "lat": 48.0967414,
+   "lon": 11.5784724,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860702905",
+   "kind": "entrance",
+   "stationId": "node/2660347912",
+   "lat": 48.1361765,
+   "lon": 11.5529386,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860703180",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1194114,
+   "lon": 11.5765914,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860703183",
+   "kind": "entrance",
+   "stationId": "node/2524117388",
+   "lat": 48.1194394,
+   "lon": 11.5768098,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860710284",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.1119467,
+   "lon": 11.5708609,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860710286",
+   "kind": "entrance",
+   "stationId": "node/73793044",
+   "lat": 48.113522,
+   "lon": 11.5719118,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860757272",
+   "kind": "entrance",
+   "stationId": "node/2660339823",
+   "lat": 48.1336608,
+   "lon": 11.5439647,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10860761758",
+   "kind": "entrance",
+   "stationId": "node/73783822",
+   "lat": 48.1284678,
+   "lon": 11.5757172,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873113334",
+   "kind": "entrance",
+   "stationId": "node/4711533262",
+   "lat": 48.1205718,
+   "lon": 11.6179598,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873119281",
+   "kind": "entrance",
+   "stationId": "node/99191054",
+   "lat": 48.1151595,
+   "lon": 11.5798714,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873136319",
+   "kind": "entrance",
+   "stationId": "node/73778052",
+   "lat": 48.1124603,
+   "lon": 11.5875945,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873141584",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0891917,
+   "lon": 11.6447092,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873141585",
+   "kind": "entrance",
+   "stationId": "node/3419919093",
+   "lat": 48.0893284,
+   "lon": 11.6447829,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873142556",
+   "kind": "entrance",
+   "stationId": "node/3189921261",
+   "lat": 48.111308,
+   "lon": 11.5968908,
+   "ref": "A",
+   "wheelchair": true
+  },
+  {
+   "id": "node/10873160783",
+   "kind": "entrance",
+   "stationId": "node/1544801370",
+   "lat": 48.1084716,
+   "lon": 11.6466563,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891535578",
+   "kind": "entrance",
+   "stationId": "node/4726482189",
+   "lat": 48.125822,
+   "lon": 11.6456387,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891535585",
+   "kind": "entrance",
+   "stationId": "node/1692348451",
+   "lat": 48.1333305,
+   "lon": 11.6913984,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891535727",
+   "kind": "entrance",
+   "stationId": "node/1692348456",
+   "lat": 48.1301979,
+   "lon": 11.6704156,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891544163",
+   "kind": "entrance",
+   "stationId": "node/2660339813",
+   "lat": 48.1540092,
+   "lon": 11.6233597,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891551730",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.1333853,
+   "lon": 11.7040363,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891585462",
+   "kind": "entrance",
+   "stationId": "node/2660339822",
+   "lat": 48.1485612,
+   "lon": 11.6166902,
+   "ref": "B",
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891587390",
+   "kind": "entrance",
+   "stationId": "node/2660339814",
+   "lat": 48.1439998,
+   "lon": 11.6159639,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891597278",
+   "kind": "entrance",
+   "stationId": "node/3189921562",
+   "lat": 48.1264034,
+   "lon": 11.6637907,
+   "wheelchair": true
+  },
+  {
+   "id": "node/10891700907",
+   "kind": "entrance",
+   "stationId": "node/1692348440",
+   "lat": 48.1336553,
+   "lon": 11.7046839,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11189128355",
+   "kind": "entrance",
+   "stationId": "node/2643681873",
+   "lat": 48.2648116,
+   "lon": 11.671432,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11452026678",
+   "kind": "entrance",
+   "stationId": "node/3157666761",
+   "lat": 48.1809301,
+   "lon": 11.5076251,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11817866419",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1336217,
+   "lon": 11.5669013,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11817866420",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1336498,
+   "lon": 11.5670034,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11879484361",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1328668,
+   "lon": 11.5681846,
+   "ref": "K",
+   "wheelchair": false
+  },
+  {
+   "id": "node/11919785948",
+   "kind": "entrance",
+   "stationId": "node/2644689618",
+   "lat": 48.1617571,
+   "lon": 11.5860785,
+   "name": "Münchner Freiheit",
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932510675",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2031142,
+   "lon": 11.6127046,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932510676",
+   "kind": "entrance",
+   "stationId": "node/2056183985",
+   "lat": 48.2030353,
+   "lon": 11.6132211
+  },
+  {
+   "id": "node/11932577540",
+   "kind": "entrance",
+   "stationId": "node/3157044270",
+   "lat": 48.1730587,
+   "lon": 11.5967127,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932584739",
+   "kind": "entrance",
+   "stationId": "node/1594808593",
+   "lat": 48.1914047,
+   "lon": 11.6137877,
+   "name": "Ausgang Aufzug Richtung Georg-Wopfner-Straße",
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932587989",
+   "kind": "entrance",
+   "stationId": "node/1927202335",
+   "lat": 48.1789423,
+   "lon": 11.6029759,
+   "name": "Ausgang Aufzug zur Oberfläche",
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932629953",
+   "kind": "entrance",
+   "stationId": "node/2660339815",
+   "lat": 48.1663848,
+   "lon": 11.5902349,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932652998",
+   "kind": "entrance",
+   "stationId": "node/1927202338",
+   "lat": 48.183618,
+   "lon": 11.6079319,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932707218",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1570756,
+   "lon": 11.5842114,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932723746",
+   "kind": "entrance",
+   "stationId": "node/2644689645",
+   "lat": 48.1493928,
+   "lon": 11.5805565,
+   "ref": "Nr. 2",
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932740722",
+   "kind": "entrance",
+   "stationId": "node/2650093393",
+   "lat": 48.1666768,
+   "lon": 11.5786309,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932765631",
+   "kind": "entrance",
+   "stationId": "node/2650093444",
+   "lat": 48.1756228,
+   "lon": 11.5666946,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932787495",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1859715,
+   "lon": 11.5483286,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932787496",
+   "kind": "entrance",
+   "stationId": "node/2650093433",
+   "lat": 48.1862565,
+   "lon": 11.5488352,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932819372",
+   "kind": "entrance",
+   "stationId": "node/2650093421",
+   "lat": 48.181835,
+   "lon": 11.5179613,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932914208",
+   "kind": "entrance",
+   "stationId": "node/84322752",
+   "lat": 48.1474641,
+   "lon": 11.5584246,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932916060",
+   "kind": "entrance",
+   "stationId": "node/84322751",
+   "lat": 48.1499027,
+   "lon": 11.5467441,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932917853",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1633748,
+   "lon": 11.5290762,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932917860",
+   "kind": "entrance",
+   "stationId": "node/84322745",
+   "lat": 48.1622048,
+   "lon": 11.5292758,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932923682",
+   "kind": "entrance",
+   "stationId": "node/84322749",
+   "lat": 48.1546502,
+   "lon": 11.532699,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932939546",
+   "kind": "entrance",
+   "stationId": "node/211557411",
+   "lat": 48.151371,
+   "lon": 11.5642757,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932949937",
+   "kind": "entrance",
+   "stationId": "node/3114658668",
+   "lat": 48.1442644,
+   "lon": 11.5629705,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932976139",
+   "kind": "entrance",
+   "stationId": "node/247674448",
+   "lat": 48.1557049,
+   "lon": 11.5670796,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11932989195",
+   "kind": "entrance",
+   "stationId": "node/3142725229",
+   "lat": 48.162059,
+   "lon": 11.5686373,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933008615",
+   "kind": "entrance",
+   "stationId": "node/28202314",
+   "lat": 48.1799292,
+   "lon": 11.5734139,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933015944",
+   "kind": "entrance",
+   "stationId": "node/3095464861",
+   "lat": 48.2125018,
+   "lon": 11.5628914,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933018820",
+   "kind": "entrance",
+   "stationId": "node/28205626",
+   "lat": 48.2132726,
+   "lon": 11.5558153,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933023475",
+   "kind": "entrance",
+   "stationId": "node/28201749",
+   "lat": 48.1872522,
+   "lon": 11.5728452,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933029428",
+   "kind": "entrance",
+   "stationId": "node/28205595",
+   "lat": 48.2047969,
+   "lon": 11.5694006,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933056933",
+   "kind": "entrance",
+   "stationId": "node/3189921161",
+   "lat": 48.2138505,
+   "lon": 11.5422794,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11933056934",
+   "kind": "entrance",
+   "stationId": "node/3189921161",
+   "lat": 48.213844,
+   "lon": 11.540637,
+   "wheelchair": true
+  },
+  {
+   "id": "node/11950361406",
+   "kind": "entrance",
+   "stationId": "node/3372671694",
+   "lat": 48.1329784,
+   "lon": 11.5680456,
+   "wheelchair": true
+  },
+  {
+   "id": "node/13022733900",
+   "kind": "entrance",
+   "stationId": "node/2644689600",
+   "lat": 48.1557347,
+   "lon": 11.5832475
+  },
+  {
+   "id": "node/319236655",
+   "kind": "lift",
+   "stationId": "node/2650093399",
+   "lat": 48.1126603,
+   "lon": 11.5487333,
+   "ref": "BL01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/325876291",
+   "kind": "lift",
+   "stationId": "node/2660339823",
+   "lat": 48.1335917,
+   "lon": 11.5423056,
+   "name": "Verbindet Oberfläche und Zwischengeschoss",
+   "ref": "SH02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/372375063",
+   "kind": "lift",
+   "stationId": "node/99191054",
+   "lat": 48.1151722,
+   "lon": 11.5798861,
+   "name": "Verbindet Zwischengeschoss mit Oberfläche",
+   "wheelchair": true
+  },
+  {
+   "id": "node/533923410",
+   "kind": "lift",
+   "stationId": "node/3189921261",
+   "lat": 48.1113042,
+   "lon": 11.5968722,
+   "wheelchair": true
+  },
+  {
+   "id": "node/898181902",
+   "kind": "lift",
+   "stationId": "node/3189921562",
+   "lat": 48.1255398,
+   "lon": 11.6633693,
+   "name": "Oberfläche/Zwischengeschoss/Bahnsteig",
+   "wheelchair": true
+  },
+  {
+   "id": "node/898182083",
+   "kind": "lift",
+   "stationId": "node/4726482189",
+   "lat": 48.1258418,
+   "lon": 11.6456445,
+   "wheelchair": true
+  },
+  {
+   "id": "node/1145528388",
+   "kind": "lift",
+   "stationId": "node/2650093410",
+   "lat": 48.0882992,
+   "lon": 11.4811012,
+   "ref": "FW01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1146901201",
+   "kind": "lift",
+   "stationId": "node/2660339823",
+   "lat": 48.1336446,
+   "lon": 11.5439628,
+   "name": "Schwanthalerhöhe",
+   "ref": "SH03",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1353938877",
+   "kind": "lift",
+   "stationId": "node/73778052",
+   "lat": 48.1124458,
+   "lon": 11.5875833,
+   "name": "Verbindet Zwischengeschoss mit Oberfläche",
+   "ref": "UB02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1677696365",
+   "kind": "lift",
+   "stationId": "node/2650093383",
+   "lat": 48.0981434,
+   "lon": 11.5239293,
+   "ref": "AB01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/1698297582",
+   "kind": "lift",
+   "stationId": "node/2650093415",
+   "lat": 48.0972327,
+   "lon": 11.5142945,
+   "ref": "MR01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2387742951",
+   "kind": "lift",
+   "stationId": "node/4711533262",
+   "lat": 48.1205698,
+   "lon": 11.6179953,
+   "wheelchair": true
+  },
+  {
+   "id": "node/2506187818",
+   "kind": "lift",
+   "stationId": "node/2554223954",
+   "lat": 48.1085251,
+   "lon": 11.5750663,
+   "name": "Wettersteinplatz",
+   "ref": "WT01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2552438415",
+   "kind": "lift",
+   "stationId": "node/2541407104",
+   "lat": 48.1819279,
+   "lon": 11.5299736,
+   "name": "Zwischengeschoss/Oberfläche",
+   "ref": "OE03",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2552664554",
+   "kind": "lift",
+   "stationId": "node/1189888870",
+   "lat": 48.1696678,
+   "lon": 11.5285348,
+   "name": "Westfriedhof",
+   "ref": "WF01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2554250297",
+   "kind": "lift",
+   "stationId": "node/73793044",
+   "lat": 48.1119505,
+   "lon": 11.5708862,
+   "name": "oberfläche/Zwischengeschoss",
+   "ref": "CP02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2554311034",
+   "kind": "lift",
+   "stationId": "node/73783822",
+   "lat": 48.1284556,
+   "lon": 11.5757343,
+   "name": "Lift FH02",
+   "ref": "FH02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2555822342",
+   "kind": "lift",
+   "stationId": "node/2660339816",
+   "lat": 48.1348676,
+   "lon": 11.5120986,
+   "name": "Verbindet Oberfläche mit Zwischengeschoss",
+   "ref": "FI02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2557088126",
+   "kind": "lift",
+   "stationId": "node/2660339818",
+   "lat": 48.139532,
+   "lon": 11.5887971,
+   "ref": "LH02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2557333808",
+   "kind": "lift",
+   "stationId": "node/5184176689",
+   "lat": 48.1358272,
+   "lon": 11.598252,
+   "name": "Verbindet Zwischengeschoss und Oberfläche",
+   "ref": "MW03",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2563103816",
+   "kind": "lift",
+   "stationId": "node/2660339822",
+   "lat": 48.1486956,
+   "lon": 11.6165311,
+   "name": "Zwischengeschoss-Bahnsteig",
+   "ref": "RS01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2563216003",
+   "kind": "lift",
+   "stationId": "node/2660339813",
+   "lat": 48.1540091,
+   "lon": 11.6233981,
+   "name": "Verbindet Oberfläche mit Zwischengeschoss",
+   "ref": "AR02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2643736134",
+   "kind": "lift",
+   "stationId": "node/2644689608",
+   "lat": 48.116497,
+   "lon": 11.5027152,
+   "name": "Holzapfelkreuth",
+   "ref": "HK02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2643890372",
+   "kind": "lift",
+   "stationId": "node/2644689606",
+   "lat": 48.1183467,
+   "lon": 11.4896275,
+   "name": "Haderner Stern",
+   "ref": "HD01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2643974148",
+   "kind": "lift",
+   "stationId": "node/2644689605",
+   "lat": 48.1153581,
+   "lon": 11.4775178,
+   "ref": "GH02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2643974155",
+   "kind": "lift",
+   "stationId": "node/2644689613",
+   "lat": 48.1088863,
+   "lon": 11.4729798,
+   "ref": "KL01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/2651950795",
+   "kind": "lift",
+   "stationId": "node/2650093388",
+   "lat": 48.0911897,
+   "lon": 11.4910773,
+   "name": "Ausgang Aufzug zur Oberfläche",
+   "ref": "BA01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3002882077",
+   "kind": "lift",
+   "stationId": "node/2650093404",
+   "lat": 48.0951008,
+   "lon": 11.498709,
+   "name": "Forstenrieder Allee",
+   "ref": "FO01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3012589579",
+   "kind": "lift",
+   "stationId": "node/2650093598",
+   "lat": 48.1013579,
+   "lon": 11.5463965,
+   "name": "Thalkirchen",
+   "ref": "TK01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3016234331",
+   "kind": "lift",
+   "stationId": "node/2650093598",
+   "lat": 48.1015086,
+   "lon": 11.5468957,
+   "name": "Thalkirchen",
+   "ref": "TK02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3024327941",
+   "kind": "lift",
+   "stationId": "node/2644689647",
+   "lat": 48.1176568,
+   "lon": 11.5173012,
+   "name": "U6 Westpark Eingang Treffauer Straße",
+   "ref": "WP02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3024327970",
+   "kind": "lift",
+   "stationId": "node/2644689647",
+   "lat": 48.1178212,
+   "lon": 11.5172891,
+   "ref": "WP01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3053523354",
+   "kind": "lift",
+   "stationId": "node/3419919093",
+   "lat": 48.0892014,
+   "lon": 11.6446975,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "NS02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3053523356",
+   "kind": "lift",
+   "stationId": "node/3419919093",
+   "lat": 48.0893377,
+   "lon": 11.6447732,
+   "name": "Neuperlach Süd U- und S-Bahn",
+   "ref": "NS01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3055553014",
+   "kind": "lift",
+   "stationId": "node/2562202514",
+   "lat": 48.1197248,
+   "lon": 11.5484032,
+   "ref": "IP01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3055553015",
+   "kind": "lift",
+   "stationId": "node/2562202514",
+   "lat": 48.1197259,
+   "lon": 11.548206,
+   "ref": "IP02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3078396616",
+   "kind": "lift",
+   "stationId": "node/1544801370",
+   "lat": 48.1084535,
+   "lon": 11.6466562,
+   "name": "Verbindet Oberfläche mit Bahnsteig",
+   "ref": "QI01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3103339930",
+   "kind": "lift",
+   "stationId": "node/4711533262",
+   "lat": 48.1203946,
+   "lon": 11.617968,
+   "name": "Verbindet Zwischengeschoss mit Bahnsteig",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3127951118",
+   "kind": "lift",
+   "stationId": "node/2660339822",
+   "lat": 48.1485438,
+   "lon": 11.6166911,
+   "name": "Oberfläche-Zwischengeschoss-Bahnsteig",
+   "ref": "RS02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3143581575",
+   "kind": "lift",
+   "stationId": "node/73783822",
+   "lat": 48.1288672,
+   "lon": 11.5748677,
+   "name": "Lift FH01",
+   "ref": "FH01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153828912",
+   "kind": "lift",
+   "stationId": "node/1692348402",
+   "lat": 48.126366,
+   "lon": 11.6331493,
+   "name": "Oberfläche/Bahnsteig",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153883080",
+   "kind": "lift",
+   "stationId": "node/3189921562",
+   "lat": 48.1263868,
+   "lon": 11.6637826,
+   "name": "Oberfläche/Zwischengeschoss",
+   "ref": "TR03",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153917153",
+   "kind": "lift",
+   "stationId": "node/1692348456",
+   "lat": 48.13021,
+   "lon": 11.6704257,
+   "name": "Zwischengeschoss/Oberfläche",
+   "ref": "MF02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153995800",
+   "kind": "lift",
+   "stationId": "node/1692348451",
+   "lat": 48.1333312,
+   "lon": 11.6914251,
+   "name": "Oberfläche/Zwischengeschoss",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3153995832",
+   "kind": "lift",
+   "stationId": "node/1692348451",
+   "lat": 48.1335835,
+   "lon": 11.69222,
+   "name": "Oberfläche/Zwischengeschoss",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3154115102",
+   "kind": "lift",
+   "stationId": "node/1692348440",
+   "lat": 48.1333854,
+   "lon": 11.7040554,
+   "name": "Oberfläche/Zwischengeschoss/Bahnsteig",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3154115125",
+   "kind": "lift",
+   "stationId": "node/1692348440",
+   "lat": 48.1336801,
+   "lon": 11.7046762,
+   "name": "Oberfläche/Zwischengeschoss",
+   "ref": "MS02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3201253304",
+   "kind": "lift",
+   "stationId": "node/2660339821",
+   "lat": 48.1351881,
+   "lon": 11.5032181,
+   "name": "Verbindet Oberfläche und Zwischengeschoss",
+   "ref": "LP02",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3215348091",
+   "kind": "lift",
+   "stationId": "node/73793044",
+   "lat": 48.1135077,
+   "lon": 11.5719048,
+   "name": "Oberfläche/Zwischengeschoss/Bahnsteig",
+   "ref": "CP01",
+   "wheelchair": true
+  },
+  {
+   "id": "node/3392473671",
+   "kind": "lift",
+   "stationId": "node/2660347912",
+   "lat": 48.1361961,
+   "lon": 11.5529641,
+   "ref": "TW01",
+   "wheelchair": true
+  }
+ ]
+}

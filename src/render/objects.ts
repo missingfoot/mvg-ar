@@ -6,6 +6,14 @@ import * as THREE from 'three';
 import { pointAt, type Network } from '../core/network.ts';
 import type { Train } from '../core/trains.ts';
 import { TRAIN_DIMENSIONS } from '../app/engine.ts';
+import { keepScreenSize, trainLabel } from './labels.ts';
+
+/**
+ * Train body colour: signal yellow. No U-Bahn line uses yellow (lines are green, red, orange, teal,
+ * brown, dark blue), and it stands out on a camera feed and on the map. The line colour goes on
+ * the train ends and the label.
+ */
+export const TRAIN_COLOUR = '#ffd400';
 
 export interface TunnelStyle {
   radius: number;
@@ -110,13 +118,32 @@ export function buildStations(net: Network, opts: { opacity?: number } = {}): { 
   return { group, markers };
 }
 
-/** Pool of train meshes keyed by train id. Solid = live, wireframe = simulated. */
+/**
+ * Pool of train meshes keyed by train id. All trains are solid signal yellow with black edges and
+ * line-coloured ends; live trains are opaque, timetable-only ones slightly see-through.
+ */
 export class TrainLayer {
   readonly group = new THREE.Group();
   private meshes = new Map<string, THREE.Group>();
   private geom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width, TRAIN_DIMENSIONS.height, TRAIN_DIMENSIONS.length);
   private edges = new THREE.EdgesGeometry(this.geom);
-  private mats = new Map<string, { solid: THREE.Material; wire: THREE.LineBasicMaterial }>();
+  private capGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 0.15, TRAIN_DIMENSIONS.height + 0.15, 1.2);
+  private bodyLive = new THREE.MeshStandardMaterial({ color: TRAIN_COLOUR, emissive: TRAIN_COLOUR, emissiveIntensity: 0.55, roughness: 0.5 });
+  private bodySim = new THREE.MeshStandardMaterial({
+    color: TRAIN_COLOUR,
+    emissive: TRAIN_COLOUR,
+    emissiveIntensity: 0.55,
+    roughness: 0.5,
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false,
+  });
+  private edgeMat = new THREE.LineBasicMaterial({ color: '#111111' });
+  private caps = new Map<string, THREE.Material>();
+  /** floating "U3 → destination" labels (AR) */
+  labels = false;
+  /** camera position in this layer's frame and vertical FOV, for label sizing */
+  view: { cam: THREE.Vector3; vFov: number; labelRange: number } | null = null;
   /** draw a dashed vertical line from each train up to ground level */
   depthLines = false;
   /** scale factor for train size (helps visibility when zoomed out) */
@@ -127,14 +154,11 @@ export class TrainLayer {
     this.group.name = 'trains';
   }
 
-  private material(colour: string) {
-    let m = this.mats.get(colour);
+  private capMaterial(colour: string) {
+    let m = this.caps.get(colour);
     if (!m) {
-      m = {
-        solid: new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.35 }),
-        wire: new THREE.LineBasicMaterial({ color: colour }),
-      };
-      this.mats.set(colour, m);
+      m = new THREE.MeshBasicMaterial({ color: colour });
+      this.caps.set(colour, m);
     }
     return m;
   }
@@ -150,9 +174,10 @@ export class TrainLayer {
       seen.add(t.id);
       let obj = this.meshes.get(t.id);
       const colour = net.lines.get(t.line)?.colour ?? '#ffffff';
-      if (!obj || obj.userData.live !== t.isLive) {
+      if (!obj || obj.userData.live !== t.isLive || obj.userData.headsign !== t.headsign) {
+        if (obj) this.disposeLabel(obj);
         if (obj) this.group.remove(obj);
-        obj = this.makeTrain(colour, t.isLive);
+        obj = this.makeTrain(colour, t);
         this.meshes.set(t.id, obj);
         this.group.add(obj);
       }
@@ -162,6 +187,19 @@ export class TrainLayer {
       obj.rotation.y = Math.atan2(p.dirX, p.dirZ);
       obj.rotateX(-Math.atan(p.grade));
       obj.scale.setScalar(this.scale);
+      const label = obj.getObjectByName('label') as THREE.Sprite | undefined;
+      if (label) {
+        const d = this.view ? this.group.localToWorld(pos.clone()).distanceTo(this.view.cam) : Infinity;
+        label.visible = this.labels && !!this.view && d < this.view.labelRange;
+        if (label.visible) {
+          // label lives in the train's rotated frame; undo rotation so it sits straight above
+          obj.updateMatrixWorld(true);
+          const above = obj.worldToLocal(this.group.localToWorld(pos.clone().add(new THREE.Vector3(0, TRAIN_DIMENSIONS.height / 2 + 1, 0))));
+          label.position.copy(above);
+          keepScreenSize(label, label.userData.aspect, Math.max(1, d), this.view!.vFov, 0.045, 1.2);
+          label.scale.divideScalar(this.scale);
+        }
+      }
       const line = obj.getObjectByName('depthLine') as THREE.Line | undefined;
       if (line) {
         line.visible = this.depthLines;
@@ -180,29 +218,39 @@ export class TrainLayer {
     }
     for (const [id, obj] of this.meshes) {
       if (!seen.has(id)) {
+        this.disposeLabel(obj);
         this.group.remove(obj);
         this.meshes.delete(id);
       }
     }
   }
 
-  private makeTrain(colour: string, live: boolean): THREE.Group {
-    const m = this.material(colour);
+  private makeTrain(colour: string, t: Train): THREE.Group {
+    const live = t.isLive;
     const g = new THREE.Group();
     g.userData.live = live;
+    g.userData.headsign = t.headsign;
     g.userData.kind = 'train';
-    if (live) {
-      const body = new THREE.Mesh(this.geom, m.solid);
-      body.userData.kind = 'train';
-      g.add(body);
+    const body = new THREE.Mesh(this.geom, live ? this.bodyLive : this.bodySim);
+    body.userData.kind = 'train';
+    body.renderOrder = 2;
+    g.add(body);
+    const edges = new THREE.LineSegments(this.edges, this.edgeMat);
+    edges.renderOrder = 3;
+    g.add(edges);
+    // line-coloured ends
+    for (const sign of [-1, 1]) {
+      const cap = new THREE.Mesh(this.capGeom, this.capMaterial(colour));
+      cap.position.z = (sign * (TRAIN_DIMENSIONS.length - 1.2)) / 2;
+      cap.renderOrder = 2;
+      g.add(cap);
     }
-    const wire = new THREE.LineSegments(this.edges, m.wire);
-    g.add(wire);
-    // invisible pick target for wireframe trains
-    if (!live) {
-      const pick = new THREE.Mesh(this.geom, new THREE.MeshBasicMaterial({ visible: false }));
-      pick.userData.kind = 'train';
-      g.add(pick);
+    if (this.labels) {
+      const l = trainLabel(t.line, colour, t.headsign, live);
+      l.sprite.name = 'label';
+      l.sprite.userData.aspect = l.aspect;
+      l.sprite.visible = false;
+      g.add(l.sprite);
     }
     const lg = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
     const dl = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: colour, dashSize: 1.5, gapSize: 1, transparent: true, opacity: 0.9 }));
@@ -211,6 +259,14 @@ export class TrainLayer {
     dl.frustumCulled = false;
     g.add(dl);
     return g;
+  }
+
+  private disposeLabel(obj: THREE.Object3D) {
+    const l = obj.getObjectByName('label') as THREE.Sprite | undefined;
+    if (!l) return;
+    const m = l.material as THREE.SpriteMaterial;
+    m.map?.dispose();
+    m.dispose();
   }
 
   /** Find the Train behind a raycast hit object. */
