@@ -10,15 +10,20 @@
 import * as LocAR from 'locar';
 import * as THREE from 'three';
 import { Engine, loadData, type AppData } from '../app/engine.ts';
-import { localProjection, ORIGIN } from '../core/geo.ts';
+import { localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
-import { nearestTrack } from '../core/network.ts';
+import { nearestTrack, pointAt } from '../core/network.ts';
+import { alignToTrack, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
 const EYE_HEIGHT = 1.6;
+/** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
+const PLATFORM_ABOVE_RAIL = 1.1;
+/** LocAR's accuracy filter, metres */
+const GPS_MIN_ACCURACY = 60;
 const DEFAULT_HFOV_PORTRAIT = 53;
 const STORE = 'mvg-ar-calibration';
 
@@ -75,7 +80,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
 
   const app = new LocAR.App({
     cameraOptions: { hFov: cal.fov, near: 0.3, far: 3000 },
-    gpsOptions: { gpsMinDistance: 2, gpsMinAccuracy: 60 },
+    gpsOptions: { gpsMinDistance: 2, gpsMinAccuracy: GPS_MIN_ACCURACY },
     deviceOrientationOptions: { enabled: true, enablePermissionDialog: false, smoothingFactor: 0.25 },
     projection: localProjection,
   });
@@ -108,26 +113,132 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   (grid.material as THREE.Material).opacity = 0.18;
   scene.add(grid);
 
-  // --- GPS / fake GPS ------------------------------------------------------------------------
+  // --- GPS / fake GPS / underground ---------------------------------------------------------
+  // We run our own watchPosition and forward accepted fixes to LocAR via fakeGps(), so we decide
+  // which fixes move the camera. Underground, iOS degrades to Wi-Fi/cell fixes (50-1000 m) or
+  // stops; we then freeze the position (or snap to the station platform) and freeze the compass.
+  type Mode = 'gps' | 'frozen' | 'platform';
+  let posMode: Mode = 'gps';
+  let platform: Platform | null = null;
+  let manualPlatform = false;
+  let frozenAlpha: number | null = null; // LocAR alphaOffset (rad) held while the compass is untrusted
+  let gpsState: GpsState = 'good';
+  const monitor = new GpsMonitor();
+  const guard = new HeadingGuard();
   let fix: { lat: number; lon: number; acc: number; at: number } | null = null;
   let locked = false;
   let fake = loc !== 'gps' ? spots.find((s) => s.name === loc) ?? null : null;
-  locar.on('gpsupdate', (ev: LocAR.GpsReceivedEvent) => {
-    const c = ev.position.coords;
+  let watchId: number | null = null;
+
+  const onFix = (p: GeolocationPosition) => {
+    const c = p.coords;
     fix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, at: Date.now() };
-    camera.position.y = EYE_HEIGHT;
-  });
-  locar.on('gpserror', (e: GeolocationPositionError) => message(`GPS error ${e.code}: ${e.message}`, 6000));
+    monitor.add({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: fix.at });
+    if (fake || locked || posMode !== 'gps') return;
+    if (monitor.state(fix.at) === 'lost') return;
+    locar.fakeGps(c.longitude, c.latitude, null, c.accuracy); // LocAR still applies its accuracy filter
+  };
+  const startWatch = () => {
+    if (watchId !== null || !navigator.geolocation) return;
+    watchId = navigator.geolocation.watchPosition(onFix, (e) => {
+      // 2 (unavailable) and 3 (timeout) are normal underground; GpsMonitor turns them into 'lost'
+      if (e.code === e.PERMISSION_DENIED) message('Location permission denied: allow location for this site in Safari settings.', 8000);
+    }, {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+    });
+  };
+  const stopWatch = () => {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  };
+  const placeAt = (east: number, north: number) => {
+    const g = localToGeo(east, north);
+    locar.fakeGps(g.lon, g.lat, null, 0);
+  };
   const useLocation = async (name: string) => {
     fake = name === 'gps' ? null : spots.find((s) => s.name === name) ?? null;
     $<HTMLSelectElement>('locSelect2').value = name;
     if (fake) {
-      locar.stopGps();
+      exitSpecialMode();
+      stopWatch();
       locar.fakeGps(fake.lon, fake.lat, EYE_HEIGHT, 5);
     } else if (!locked) {
-      await locar.startGps();
+      startWatch();
     }
   };
+
+  /** Hold the compass at its last trusted value; heading then follows the gyroscope only. */
+  const freezeHeading = (asOf: number) => {
+    if (frozenAlpha !== null) return;
+    frozenAlpha = guard.trusted(asOf) ?? app.deviceOrientationControls?.alphaOffset ?? null;
+  };
+  const enterPlatform = (p: Platform, manual: boolean) => {
+    posMode = 'platform';
+    platform = p;
+    manualPlatform = manual;
+    placeAt(p.east, p.north);
+    freezeHeading(monitor.lastGood?.t ?? Date.now());
+    grid.visible = false;
+    showBanner();
+  };
+  const enterFrozen = () => {
+    posMode = 'frozen';
+    freezeHeading(monitor.lastGood?.t ?? Date.now());
+    showBanner();
+  };
+  function exitSpecialMode() {
+    posMode = 'gps';
+    platform = null;
+    manualPlatform = false;
+    frozenAlpha = null;
+    grid.visible = true;
+    showBanner();
+    const g = monitor.lastGood;
+    if (g && !fake && !locked) locar.fakeGps(g.lon, g.lat, null, g.acc);
+  }
+  const snapToPlatform = () => {
+    const ref = monitor.lastGood ?? monitor.latest;
+    const here = ref ?? localToGeo(camLocal.east, camLocal.north);
+    const p = findPlatform(engine.net, here.lat, here.lon, 400);
+    if (!p) {
+      message('No underground station within 400 m.', 3000);
+      return;
+    }
+    enterPlatform(p, true);
+  };
+  const alignNow = () => {
+    let bearing: number;
+    if (platform) bearing = platform.bearing;
+    else {
+      const near = nearestTrack(engine.net, camLocal.east, camLocal.north);
+      if (!near || near.horizontal > 60) {
+        message('Stand within 60 m of a track (or on a platform) to align.', 3000);
+        return;
+      }
+      const tp = pointAt(engine.net, near.line, 0, near.s, 0);
+      bearing = bearingOf(tp.dirX, tp.dirZ);
+    }
+    camera.getWorldDirection(tmp);
+    const raw = (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) + 360) % 360;
+    setHeadingCal(Math.round(alignToTrack(raw, bearing) * 2) / 2);
+    message('Aligned: the tunnel now runs where you are pointing.', 2500);
+  };
+  function showBanner() {
+    const b = $('banner');
+    if (posMode === 'gps' || fake || locked) {
+      b.hidden = true;
+      return;
+    }
+    b.hidden = false;
+    $('bannerText').textContent =
+      posMode === 'platform'
+        ? `Platform mode: ${platform!.name} (${platform!.line}), ${(-platform!.trackY).toFixed(0)} m deep (placeholder depth). Point the phone along the track and tap Align.`
+        : 'GPS lost: position frozen. Compass held at its last outdoor value.';
+    $('bannerAlign').hidden = posMode !== 'platform';
+    $('bannerSnap').hidden = posMode !== 'frozen';
+  }
+
   await useLocation(fake ? fake.name : 'gps');
   if (!fake) message('Waiting for GPS…', 4000);
 
@@ -175,6 +286,21 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     app.syncFovWithWebcam();
     camera.updateProjectionMatrix();
   };
+  const setHeadingCal = (v: number) => {
+    cal.heading = v;
+    $<HTMLInputElement>('heading').value = String(v);
+    $<HTMLInputElement>('heading').dispatchEvent(new Event('input'));
+  };
+  $('alignBtn').addEventListener('click', alignNow);
+  $('bannerAlign').addEventListener('click', alignNow);
+  $('snapBtn').addEventListener('click', snapToPlatform);
+  $('bannerSnap').addEventListener('click', snapToPlatform);
+  $('bannerExit').addEventListener('click', () => {
+    exitSpecialMode();
+    if (monitor.state(Date.now()) !== 'good') {
+      message('GPS is still weak here; the position may jump.', 3000);
+    }
+  });
   bindRange('heading', (v) => `${v > 0 ? '+' : ''}${v}°`, () => {});
   bindRange('vertical', (v) => `${v > 0 ? '+' : ''}${v} m`, () => {});
   bindRange('fov', (v) => `${v}°`, applyFov);
@@ -194,12 +320,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('hud').hidden = !$('hud').hidden;
     $('hudBtn').classList.toggle('on', !$('hud').hidden);
   });
-  $('lockBtn').addEventListener('click', async () => {
+  $('lockBtn').addEventListener('click', () => {
     locked = !locked;
     $('lockBtn').classList.toggle('on', locked);
-    $('lockBtn').textContent = locked ? 'Position locked' : 'Lock position';
-    if (locked) locar.stopGps();
-    else if (!fake) await locar.startGps();
+    $('lockBtn').textContent = locked ? 'Locked' : 'Lock';
+    if (locked) stopWatch();
+    else if (!fake) startWatch();
+    showBanner();
   });
   $<HTMLSelectElement>('locSelect2').value = fake ? fake.name : 'gps';
   $<HTMLSelectElement>('locSelect2').addEventListener('change', (e) => void useLocation((e.target as HTMLSelectElement).value));
@@ -231,8 +358,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (document.body.classList.contains('desktop')) {
       camera.rotation.set(look.pitch, -look.yaw, 0, 'YXZ');
     } else {
-      app.deviceOrientationControls?.update();
+      const doc = app.deviceOrientationControls;
+      if (doc) {
+        // iOS: LocAR recomputes alphaOffset from webkitCompassHeading on every event. Re-assert the
+        // held value right before update() so the camera uses gyro-relative alpha + frozen offset.
+        if (frozenAlpha !== null) doc.alphaOffset = frozenAlpha;
+        else if (gpsState === 'good' && !fake && doc.deviceOrientation) guard.record(Date.now(), doc.alphaOffset);
+        doc.update();
+      }
     }
+
+    // eye height: street level, or standing on the platform
+    camera.position.y = posMode === 'platform' && platform ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT : EYE_HEIGHT;
 
     // camera position in our local frame
     camLocal.east = camera.position.x - originWorld[0];
@@ -242,6 +379,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     pivot.position.set(camera.position.x, 0, camera.position.z);
     pivot.rotation.y = THREE.MathUtils.degToRad(-cal.heading);
     content.position.set(originWorld[0] - camera.position.x, cal.vertical, originWorld[1] - camera.position.z);
+    grid.position.y = 0;
     grid.position.set(Math.round(camera.position.x / 10) * 10, 0, Math.round(camera.position.z / 10) * 10);
 
     // compass heading of the view direction (for HUD and interest cone)
@@ -274,13 +412,28 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   });
 
   function slowUpdate() {
+    // GPS state machine (real GPS only)
+    const t = Date.now();
+    gpsState = monitor.state(t);
+    if (!fake && !locked) {
+      if (gpsState === 'lost' && posMode === 'gps' && monitor.lastGood) {
+        const g = monitor.lastGood;
+        const p = findPlatform(engine.net, g.lat, g.lon, 150);
+        if (p) enterPlatform(p, false);
+        else enterFrozen();
+      } else if (gpsState === 'good' && posMode !== 'gps' && !manualPlatform) {
+        exitSpecialMode();
+        message('GPS back: following your position again.', 2500);
+      }
+    }
+
     // live polling selection
     const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
-    const mode = engine.mode;
-    $('badge').className = `badge ${mode === 'live' ? 'live' : mode === 'partial' ? 'partial' : 'sim'}`;
-    $('badge').textContent = mode === 'live' ? 'live' : mode === 'partial' ? 'live · no realtime' : 'simulated';
+    const dataMode = engine.mode;
+    $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;
+    $('badge').textContent = dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'live · no realtime' : 'simulated';
     const liveIn = current.filter((t) => t.isLive).length;
     $('inrange').textContent = `${inRange} train${inRange === 1 ? '' : 's'} in ${RANGE_M} m`;
 
@@ -294,7 +447,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         .filter((x) => x.d < RANGE_M)
         .sort((a, b) => a.d - b.d)[0];
       $('hud').textContent = [
-        `${fake ? `FAKE GPS (${fake.name})` : 'GPS'}${locked ? ' · LOCKED' : ''}`,
+        `${fake ? `FAKE GPS (${fake.name})` : `GPS ${gpsState}`}${locked ? ' · LOCKED' : ''} · mode ${posMode}${platform ? ` (${platform.name})` : ''}${frozenAlpha !== null ? ' · compass held' : ''}`,
         `lat ${lastKnown?.latitude.toFixed(6) ?? '–'}  lon ${lastKnown?.longitude.toFixed(6) ?? '–'}`,
         `accuracy ${fix ? `${Math.round(fix.acc)} m, ${Math.round((Date.now() - fix.at) / 1000)} s ago` : fake ? 'fake' : '–'}`,
         `local E ${camLocal.east.toFixed(0)} m  N ${camLocal.north.toFixed(0)} m from Marienplatz`,

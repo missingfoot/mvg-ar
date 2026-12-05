@@ -11,7 +11,7 @@ Running notes, updated after each step. Newest facts win; dates are when they we
 | GTFS timetable | ✅ works | MVV Gesamt feed; all 14,632 U-Bahn trips routed onto OSM track, 0 unmatched stops |
 | Station depths | ⚠️ placeholders | 100/100 placeholders, waiting for real figures |
 | Live departures | ✅ works | MVG endpoint verified, proxy caches 30 s, ~20 % of U-Bahn departures carry realtime data |
-| AR view (iPhone, portrait) | ⚠️ built, **not yet tested on a real phone** | Verified in an emulated iPhone viewport with fake camera + fake GPS |
+| AR view (iPhone, portrait) | ⚠️ works outdoors, **broke underground** | First real test at Alte Heide (U6): roughly right outside; underground GPS + compass failed. Fixes in Step 8, not yet re-tested |
 | API-down fallback | ✅ works | Badge switches to "simulated", trains keep running on the schedule |
 
 ---
@@ -205,7 +205,7 @@ a real iPhone.** The first real-device test should check heading accuracy, FOV a
   LocAR's built-in permission dialog is disabled.
 - **Heading on iOS** comes from `webkitCompassHeading` (LocAR handles this). Android uses `deviceorientationabsolute`.
   Phone compasses are typically off by 5–15° near steel and concrete, which is why there's a heading slider
-  (±30°, stored in localStorage).
+  (now ±180°, stored in localStorage; see Step 8).
 - **Projection:** LocAR gets our local projection instead of spherical Mercator (see Step 2), so AR and desktop share
   one frame. Scene content is offset so Marienplatz lands where LocAR expects it.
 - **Calibration rotates the scene, not the camera.** LocAR smooths the camera quaternion with slerp each frame, so
@@ -227,7 +227,7 @@ a real iPhone.** The first real-device test should check heading accuracy, FOV a
 ### Running on the iPhone
 
 - **Dev server:** `npm run dev` serves HTTPS on all interfaces (self-signed). On the iPhone, open
-  `https://<laptop-ip>:5173/ar.html` (same Wi-Fi). Safari shows a certificate warning: Show Details → visit this website.
+  `https://<laptop-ip>:5173/` (same Wi-Fi). Safari shows a certificate warning: Show Details → visit this website.
   Camera and motion should then work. **Not verified on a device**; if Safari refuses the sensors with the self-signed
   cert, use Netlify.
 - **Netlify (recommended for the phone):** `npx netlify deploy --prod` (after `npx netlify login` / `init`).
@@ -239,9 +239,72 @@ a real iPhone.** The first real-device test should check heading accuracy, FOV a
   tunnel lines up with the street above it. "Lock position" freezes GPS while standing still.
 - Station depths are all placeholders (12 m), so vertical placement is not meaningful yet.
 
+## Step 8: First real-device test and underground fixes (2026-12-05)
+
+**URLs changed:** the AR view is now the home page (`/`), and the developer map moved to `/debug`.
+Old `/ar.html` links redirect to `/` on Netlify.
+
+### What happened at Alte Heide (U6, iPhone, deployed on Netlify)
+
+- **Outside:** tunnel and trains were roughly where expected.
+- **Going down to the platform, and on the train, it broke.** Three causes:
+  1. **GPS is gone underground.** iOS falls back to Wi-Fi/cell positioning (50–1000 m accuracy) or stops delivering
+     fixes. "Full signal" means mobile data, not GPS.
+  2. **The compass is unreliable underground and in the train.** Steel, rebar and the traction motors bend the
+     magnetic field by tens of degrees. That explains the "very sideways" view inside the train, even on the surface
+     section.
+  3. **The camera was always at street level.** Underground, the tunnel was drawn about 12 m below the user's feet
+     instead of beside them.
+- The "Powered by Netlify" badge covered the Calibrate button. You're removing the badge, so nothing changed in the
+  app.
+
+### Fixes (built, emulated, **not yet re-tested on the phone**)
+
+- **GPS monitor:** the app now runs its own `watchPosition` and decides which fixes reach LocAR.
+  - **good:** accuracy ≤ 30 m.
+  - **weak:** worse accuracy.
+  - **lost:** no good fix for 20 s.
+  - Recovering from lost needs 2 good fixes in a row.
+  - GPS errors 2 and 3 are expected underground, so they no longer show a popup.
+- **Platform mode:** when GPS is lost within 150 m of an underground station (measured from the last good fix), the
+  view snaps to that station's platform.
+  - Eye height becomes rail height + 1.1 m (platform level with the C2 floor) + 1.6 m.
+  - It exits automatically when GPS comes back.
+  - Otherwise you get **frozen mode**: the position is held where GPS was last good.
+  - A banner shows which mode is active.
+  - **Snap to platform** (banner or Calibrate) does it manually (within 400 m) and stays until you tap Exit.
+- **Compass held underground:** while GPS is good, the app records LocAR's iOS compass correction (`alphaOffset`).
+  - When GPS is lost, it holds the average from 5–25 s before the last good fix, skipping the stairs.
+  - Heading then follows the gyroscope only, which drifts slowly but isn't bent by steel.
+  - iOS only: Android's absolute orientation has no separate correction to hold.
+- **Align to track:** point the phone along the platform (either direction) and tap. The heading calibration is set so
+  the tunnel runs exactly where you're pointing. This also works outdoors within 60 m of a track. The heading slider
+  now covers ±180°.
+- **Checked in Chromium with emulated GPS:**
+  - At Marienplatz, accuracy dropping from 6 m to 300 m switched to platform mode (Marienplatz U3, eye at −9.3 m)
+    after about 20 s.
+  - Two good fixes switched back.
+  - Manual snap, Align and Exit work.
+
+### Backlog (your feedback from the train; not started)
+
+1. **Ride mode:** on a train, follow the matched train along the track and render the tunnel from the inside, as a
+   slightly transparent coloured tube you travel through. Needs:
+   - working out which train you're on: the train near the last platform, departing around when GPS/motion says you
+     left;
+   - the line colour as the tube tint;
+   - an inside-facing material (BackSide), with fog so the far end fades out.
+2. **In-train heading:** traction motors distort the compass even on surface sections. In ride mode, the heading could
+   come from the track direction plus the gyro instead.
+3. **Platform mode currently stays at the platform after the train leaves.** Ride mode (1) replaces this. Until then,
+   use Exit.
+4. **Depth cues outdoors:** the tube reads as lying on the grass. Ideas: occlude it with a ground plane, shaft lines
+   down to the tunnel, a dimmer/fogged tunnel by depth.
+
 ## Open questions / next steps
 
-1. **Real-device test on iPhone:** heading offset needed, FOV, jitter, and whether the self-signed dev cert is enough.
+1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
+   stays stable.
 2. **Real station depths:** you're filling these in. The pipeline never overwrites them.
 3. Terrain: depth below **ground** needs ground elevation (it varies by ~20 m across the city). A DEM could fix this.
 4. Consider using MVG's `tripCode` for exact live matching if GTFS ever exposes the same ID.

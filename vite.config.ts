@@ -16,8 +16,8 @@ function departuresProxy(): Plugin {
       });
       server.httpServer?.once('listening', () => {
         setTimeout(() => {
-          console.log('\n  Desktop debug view:  /           AR view (phone):  /ar.html');
-          console.log('  On the iPhone: open the Network https:// URL above + "/ar.html", accept the self-signed certificate.\n');
+          console.log('\n  AR view (phone):  /           Desktop debug map:  /debug');
+          console.log('  On the iPhone: open the Network https:// URL above and accept the self-signed certificate.\n');
         }, 50);
       });
     },
@@ -32,6 +32,6 @@ export default defineConfig(({ command }) => ({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 800, // three.js alone is ~540 kB
-    rollupOptions: { input: { main: 'index.html', ar: 'ar.html' } },
+    rollupOptions: { input: { main: 'index.html', debug: 'debug.html' } },
   },
 }));

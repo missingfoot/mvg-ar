@@ -18,8 +18,6 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
   justify-content: space-between; padding: 0 12px; pointer-events: none; }
 .badge, .pill { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.55); }
 .badge.live { background: #1f9d55; } .badge.partial { background: #b7791f; } .badge.sim { background: rgba(74,85,104,.85); }
-#hud { position: fixed; z-index: 1500; top: calc(env(safe-area-inset-top) + 44px); left: 8px; right: 8px; margin: 0;
-  font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 10px; pointer-events: none; }
 #msg { position: fixed; z-index: 1600; left: 12px; right: 12px; top: 40%; text-align: center; background: rgba(0,0,0,.7); padding: 12px; border-radius: 12px; }
 #sheet { position: fixed; z-index: 1500; left: 0; right: 0; bottom: 0; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px);
   background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.35)); }
@@ -30,3 +28,8 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #cal output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
 #cal select { flex: 1; padding: 8px; } #resetCal { width: 100%; margin-top: 4px; }
 .attr { font-size: 10px; color: #c8d0e0; opacity: .8; margin-top: 6px; text-align: center; }
+.row { display: flex; gap: 8px; margin-top: 8px; } .row button { flex: 1; padding: 8px 6px; font-size: 14px; }
+#stack { position: fixed; z-index: 1550; top: calc(env(safe-area-inset-top) + 44px); left: 8px; right: 8px;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#banner { pointer-events: auto; background: rgba(150, 90, 10, .88); padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+#hud { margin: 0; font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 10px; }

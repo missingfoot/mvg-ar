@@ -16,3 +16,14 @@
   for = "/*"
   [headers.values]
     Permissions-Policy = "camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self)"
+
+# AR is the home page; the developer map lives at /debug. Old /ar.html links keep working.
+[[redirects]]
+  from = "/debug"
+  to = "/debug.html"
+  status = 200
+
+[[redirects]]
+  from = "/ar.html"
+  to = "/"
+  status = 301

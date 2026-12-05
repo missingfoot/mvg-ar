@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MVG x-ray · debug map</title>
+    <link rel="stylesheet" href="/src/map/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="view"></div>
+      <aside id="panel">
+        <header>
+          <h1>U-Bahn x-ray <small>debug</small></h1>
+          <span id="badge" class="badge sim">simulated</span>
+        </header>
+
+        <section>
+          <div class="row"><b id="clock">–</b><span id="clockNote" class="muted"></span></div>
+          <div class="row buttons" id="rates">
+            <button data-rate="1" class="on">1×</button><button data-rate="10">10×</button><button data-rate="60">60×</button><button data-rate="300">300×</button>
+            <button id="now">Now</button>
+          </div>
+          <label>Jump <input id="scrub" type="range" min="-720" max="720" step="5" value="0" /> <span id="scrubLabel">±0 min</span></label>
+        </section>
+
+        <section>
+          <h2>Live data</h2>
+          <label>Polling
+            <select id="pollMode">
+              <option value="aoi">Area of interest (view centre)</option>
+              <option value="network">Whole network list</option>
+              <option value="off">Off (schedule only)</option>
+            </select>
+          </label>
+          <div id="liveStats" class="muted small"></div>
+          <label class="check"><input id="showCells" type="checkbox" checked /> show interest grid</label>
+        </section>
+
+        <section>
+          <h2>Lines</h2>
+          <div id="lineToggles" class="lines"></div>
+        </section>
+
+        <section>
+          <h2>View</h2>
+          <label>Depth exaggeration <input id="exag" type="range" min="1" max="10" step="0.5" value="4" /> <span id="exagLabel">4×</span></label>
+          <label>Dip between stations <input id="dip" type="range" min="0" max="15" step="1" value="0" /> <span id="dipLabel">0 m</span></label>
+          <label>Ground opacity <input id="ground" type="range" min="0" max="1" step="0.05" value="0.4" /></label>
+          <label>Train size <input id="tscale" type="range" min="0" max="8" step="0.5" value="0" /> <span id="tscaleLabel">auto</span></label>
+          <label class="check"><input id="labels" type="checkbox" checked /> station labels</label>
+          <label class="check"><input id="depthLines" type="checkbox" /> depth lines</label>
+        </section>
+
+        <section id="selection" hidden>
+          <h2>Selected</h2>
+          <pre id="selInfo"></pre>
+        </section>
+
+        <section class="grow">
+          <h2>Trains <span id="trainCount" class="muted"></span></h2>
+          <table id="trains"><thead><tr><th>Line</th><th>To</th><th>Next</th><th>Delay</th><th></th></tr></thead><tbody></tbody></table>
+        </section>
+
+        <footer class="small muted">
+          Timetable: Münchner Verkehrs- und Tarifverbund GmbH (MVV), CC BY ·
+          Map &amp; track data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, ODbL ·
+          Live departures: mvg.de (unofficial, non-commercial use) ·
+          <b>Station depths are placeholders</b> · <a href="/">AR view</a>
+        </footer>
+      </aside>
+    </div>
+    <script type="module" src="/src/map/main.ts"></script>
+  </body>
+</html>
