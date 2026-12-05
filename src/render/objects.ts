@@ -1,0 +1,228 @@
+/**
+ * three.js objects shared by the desktop and AR views. Everything lives in the local frame
+ * (x = east, y = up, z = south) produced by src/core.
+ */
+import * as THREE from 'three';
+import { pointAt, type Network } from '../core/network.ts';
+import type { Train } from '../core/trains.ts';
+import { TRAIN_DIMENSIONS } from '../app/engine.ts';
+
+export interface TunnelStyle {
+  radius: number;
+  opacity: number;
+  /** glow: additive blending + emissive look (AR) */
+  glow: boolean;
+  chunkLength: number;
+  sampleStep: number;
+}
+
+export const DESKTOP_TUNNEL: TunnelStyle = { radius: 4, opacity: 0.55, glow: false, chunkLength: 400, sampleStep: 10 };
+export const AR_TUNNEL: TunnelStyle = { radius: 3.5, opacity: 0.45, glow: true, chunkLength: 150, sampleStep: 5 };
+
+export interface TunnelChunk {
+  mesh: THREE.Mesh;
+  line: string;
+  centre: THREE.Vector3;
+  /** half-extent for distance culling */
+  radius: number;
+}
+
+/** Smooth tube per line, split into chunks so far-away parts can be hidden. */
+export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.Group; chunks: TunnelChunk[] } {
+  const group = new THREE.Group();
+  group.name = 'tunnels';
+  const chunks: TunnelChunk[] = [];
+  for (const g of net.lines.values()) {
+    const colour = new THREE.Color(g.colour);
+    const mat = style.glow
+      ? new THREE.MeshBasicMaterial({
+          color: colour,
+          transparent: true,
+          opacity: style.opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        })
+      : new THREE.MeshStandardMaterial({
+          color: colour,
+          transparent: true,
+          opacity: style.opacity,
+          depthWrite: false,
+          roughness: 0.6,
+          side: THREE.DoubleSide,
+        });
+    for (let s0 = 0; s0 < g.length; s0 += style.chunkLength) {
+      const s1 = Math.min(g.length, s0 + style.chunkLength + style.sampleStep); // overlap one step
+      const pts: THREE.Vector3[] = [];
+      for (let s = s0; s < s1; s += style.sampleStep) {
+        const p = pointAt(net, g.id, 0, s, 0);
+        pts.push(new THREE.Vector3(p.x, p.y, p.z));
+      }
+      const pe = pointAt(net, g.id, 0, s1, 0);
+      pts.push(new THREE.Vector3(pe.x, pe.y, pe.z));
+      if (pts.length < 2) continue;
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const segs = Math.max(2, Math.round((s1 - s0) / style.sampleStep));
+      const geom = new THREE.TubeGeometry(curve, segs, style.radius, 10, false);
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.userData = { kind: 'tunnel', line: g.id };
+      mesh.renderOrder = 1;
+      geom.computeBoundingSphere();
+      const bs = geom.boundingSphere!;
+      chunks.push({ mesh, line: g.id, centre: bs.center.clone(), radius: bs.radius });
+      group.add(mesh);
+    }
+  }
+  return { group, chunks };
+}
+
+export interface StationMarker {
+  id: string;
+  name: string;
+  line: string;
+  mesh: THREE.Mesh;
+  position: THREE.Vector3;
+}
+
+/** Flat platform boxes at depth, one per (line, station), oriented along the track. */
+export function buildStations(net: Network, opts: { opacity?: number } = {}): { group: THREE.Group; markers: StationMarker[] } {
+  const group = new THREE.Group();
+  group.name = 'stations';
+  const markers: StationMarker[] = [];
+  const geom = new THREE.BoxGeometry(1, 1, 1);
+  for (const g of net.lines.values()) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(g.colour).lerp(new THREE.Color('#ffffff'), 0.5),
+      transparent: true,
+      opacity: opts.opacity ?? 0.8,
+    });
+    for (const ref of g.data.stations) {
+      const p = pointAt(net, g.id, 0, ref.s, 0);
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.scale.set(10, 1.2, 120); // ~120 m platform, 10 m wide (generic, not sourced per station)
+      mesh.position.set(p.x, p.y - 1.5, p.z);
+      mesh.rotation.y = Math.atan2(p.dirX, p.dirZ);
+      mesh.userData = { kind: 'station', id: ref.id, name: ref.name, line: g.id };
+      group.add(mesh);
+      markers.push({ id: ref.id, name: ref.name, line: g.id, mesh, position: mesh.position.clone() });
+    }
+  }
+  return { group, markers };
+}
+
+/** Pool of train meshes keyed by train id. Solid = live, wireframe = simulated. */
+export class TrainLayer {
+  readonly group = new THREE.Group();
+  private meshes = new Map<string, THREE.Group>();
+  private geom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width, TRAIN_DIMENSIONS.height, TRAIN_DIMENSIONS.length);
+  private edges = new THREE.EdgesGeometry(this.geom);
+  private mats = new Map<string, { solid: THREE.Material; wire: THREE.LineBasicMaterial }>();
+  /** draw a dashed vertical line from each train up to ground level */
+  depthLines = false;
+  /** scale factor for train size (helps visibility when zoomed out) */
+  scale = 1;
+  visibleLines = new Set<string>();
+
+  constructor(private net: () => Network) {
+    this.group.name = 'trains';
+  }
+
+  private material(colour: string) {
+    let m = this.mats.get(colour);
+    if (!m) {
+      m = {
+        solid: new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.35 }),
+        wire: new THREE.LineBasicMaterial({ color: colour }),
+      };
+      this.mats.set(colour, m);
+    }
+    return m;
+  }
+
+  update(trains: Train[], filter?: (t: Train, pos: THREE.Vector3) => boolean) {
+    const net = this.net();
+    const seen = new Set<string>();
+    for (const t of trains) {
+      if (this.visibleLines.size && !this.visibleLines.has(t.line)) continue;
+      const p = pointAt(net, t.track, t.direction, t.distanceAlongTrack);
+      const pos = new THREE.Vector3(p.x, p.y + TRAIN_DIMENSIONS.height / 2, p.z);
+      if (filter && !filter(t, pos)) continue;
+      seen.add(t.id);
+      let obj = this.meshes.get(t.id);
+      const colour = net.lines.get(t.line)?.colour ?? '#ffffff';
+      if (!obj || obj.userData.live !== t.isLive) {
+        if (obj) this.group.remove(obj);
+        obj = this.makeTrain(colour, t.isLive);
+        this.meshes.set(t.id, obj);
+        this.group.add(obj);
+      }
+      obj.userData.train = t;
+      obj.position.copy(pos);
+      obj.rotation.set(0, 0, 0);
+      obj.rotation.y = Math.atan2(p.dirX, p.dirZ);
+      obj.rotateX(-Math.atan(p.grade));
+      obj.scale.setScalar(this.scale);
+      const line = obj.getObjectByName('depthLine') as THREE.Line | undefined;
+      if (line) {
+        line.visible = this.depthLines;
+        if (this.depthLines) {
+          // ground point straight above the train, expressed in the train's rotated local frame
+          obj.updateMatrixWorld(true);
+          const top = obj.worldToLocal(this.group.localToWorld(new THREE.Vector3(pos.x, 0, pos.z)));
+          const arr = line.geometry.attributes.position as THREE.BufferAttribute;
+          arr.setXYZ(0, 0, 0, 0);
+          arr.setXYZ(1, top.x, top.y, top.z);
+          arr.needsUpdate = true;
+          line.computeLineDistances();
+          line.geometry.computeBoundingSphere();
+        }
+      }
+    }
+    for (const [id, obj] of this.meshes) {
+      if (!seen.has(id)) {
+        this.group.remove(obj);
+        this.meshes.delete(id);
+      }
+    }
+  }
+
+  private makeTrain(colour: string, live: boolean): THREE.Group {
+    const m = this.material(colour);
+    const g = new THREE.Group();
+    g.userData.live = live;
+    g.userData.kind = 'train';
+    if (live) {
+      const body = new THREE.Mesh(this.geom, m.solid);
+      body.userData.kind = 'train';
+      g.add(body);
+    }
+    const wire = new THREE.LineSegments(this.edges, m.wire);
+    g.add(wire);
+    // invisible pick target for wireframe trains
+    if (!live) {
+      const pick = new THREE.Mesh(this.geom, new THREE.MeshBasicMaterial({ visible: false }));
+      pick.userData.kind = 'train';
+      g.add(pick);
+    }
+    const lg = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    const dl = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: colour, dashSize: 1.5, gapSize: 1, transparent: true, opacity: 0.9 }));
+    dl.name = 'depthLine';
+    dl.visible = false;
+    dl.frustumCulled = false;
+    g.add(dl);
+    return g;
+  }
+
+  /** Find the Train behind a raycast hit object. */
+  static trainOf(obj: THREE.Object3D | null): Train | null {
+    while (obj) {
+      if (obj.userData?.train) return obj.userData.train as Train;
+      obj = obj.parent;
+    }
+    return null;
+  }
+
+  get objects(): THREE.Object3D[] {
+    return [...this.meshes.values()];
+  }
+}
