@@ -95,3 +95,71 @@ so no line has more than 4 consecutive unpolled stations. This is generated once
 
 - Real station depths: the main accuracy driver for the "x-ray" effect.
 - MVV's monthly GTFS vs MVG's daily-ish feed: which better reflects current construction diversions?
+
+---
+
+## Step 2–3: Core geometry and train positions (2026-12-05)
+
+`src/core` is pure TypeScript with no three.js, shared by both views and the tests. `npm test` runs 52 tests.
+
+### Coordinates
+
+- The local ENU frame is centred on Marienplatz (48.1374, 11.5755). It's equirectangular, but uses the **WGS84 radii
+  of curvature at the origin** (not a mean sphere), so it's no more complex and more accurate.
+- Checked against an independently computed Vincenty geodesic: Marienplatz → Hauptbahnhof is 1194.86 m, and the
+  error is < 0.5 m. Garching-Forschungszentrum (15.9 km, the network edge) is within 0.05 %. A mean-sphere
+  equirectangular approximation would be off by about 0.3 %.
+- LocAR's default projection is **spherical Mercator**, which at 48° N inflates distances by 1/cos(48°) ≈ **1.49×**.
+  The AR view passes our local projection to LocAR instead, so both views share one frame.
+
+### Depth profile
+
+- Station depths come from `station-depths.json` and are fixed points. Between stations, depth is linearly
+  interpolated by distance along track, with an optional `dip` (parabolic sag, 0 at stations).
+- Vertices on non-tunnel OSM ways are pinned to 0 (surface) or +6 m (bridge; the bridge height is an assumption).
+- A max-grade pass (4 %) raises tunnel vertices near portals, so the track ramps up instead of jumping from −12 m to 0.
+  It only raises, never deepens, and stations stay fixed. The 4 % grade is an **assumption**; a typical U-Bahn ramp
+  is 3.5–4 %, not verified for Munich.
+- Ground is treated as flat (0). Munich is fairly flat in the centre, but the terrain rises toward the
+  Isar terraces. Real depths "below ground" only make sense against a terrain model. **Open question.**
+
+### Trains
+
+- **Trips run on any line's track:** a train has both `line` (service) and `track` (geometry). For example, U8 runs
+  on U2 track to Messestadt.
+- **distanceAlongTrack** is always measured along the line polyline from its first vertex. `direction` only changes
+  heading and the side of the track: each direction is offset 2 m to its **right-hand side** (Munich runs on the
+  right). The 2 m is an assumption.
+- **Motion:** a trapezoidal speed profile with 1.0 m/s² acceleration and braking (an assumption, not a sourced
+  C2 figure). It falls back to smoothstep if the hop is too long to fit. Position holds during dwell.
+- **Terminus:** GTFS has no `block_id` linking a train's arrival to its next departure, so a train stays visible
+  for 60 s at the terminus and then disappears. The departing trip appears at its first departure. In reality it's
+  the same physical train turning around.
+- **Midnight:** all times are converted to epoch ms per service day (Europe/Berlin). Yesterday's trips running
+  past 24:00 are picked up automatically. DST days follow the GTFS "noon minus 12 h" rule.
+- **Live correction:** each departure is matched by line, station global ID, destination (normalised names) and
+  planned departure within 2 min. Its delay applies from that stop onward. A later, smaller delay can't make time
+  run backwards: each run takes at least 50 % of its scheduled time.
+- **`isLive`:** MVG returns `realtime: false` for departures that have no realtime data, and the sample at
+  10:26 Saturday had **realtime=false on every U-Bahn departure at Marienplatz**. So a matched departure only
+  makes a train `isLive` when MVG says `realtime: true`. **Open question:** how often does the U-Bahn actually
+  have realtime data? To be measured in Step 4.
+- **Overlap:** after delays are applied, trains on the same track and direction are kept ≥ 150 m apart (follower is
+  marked `held`). This only applies per OSM line geometry: a U1 and a U2 train on the shared Hbf–Kolumbusplatz trunk
+  are not separated against each other.
+- **Performance:** about 120 candidate trips, 41 visible trains (Saturday 10:43), **0.16 ms per frame** on the desktop
+  CPU. A weekday midday has more.
+
+### Area-of-interest polling (your grid idea)
+
+`src/core/interest.ts`:
+
+- The city is split into 250 m grid cells. The interest area is cells within 600 m, plus a 1.5 km cone (±45°) in
+  the direction the camera faces.
+- It polls stations in the area plus their **adjacent stations on each line** (where approaching trains last
+  departed from).
+- It's capped at 6 stations, ranked by distance, with in-front stations counted up to 40 % closer.
+- **Hysteresis:** a station stays polled for 60 s after it leaves the area (up to 1.5× budget), so turning around
+  doesn't churn requests.
+- AR needs about 4–6 stations instead of the 22-station network list. The 22-station list is only for the desktop
+  "whole network" mode.
