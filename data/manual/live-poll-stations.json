@@ -1,0 +1,180 @@
+{
+ "note": "Stations the app polls for live departures (each cached 30 s by the proxy). Edit freely; regenerated only with --refresh.",
+ "stations": [
+  {
+   "globalId": "de:09162:160",
+   "name": "Kolumbusplatz",
+   "lines": [
+    "U1",
+    "U2",
+    "U7",
+    "U8"
+   ]
+  },
+  {
+   "globalId": "de:09162:180",
+   "name": "Maillingerstraße",
+   "lines": [
+    "U1",
+    "U7"
+   ]
+  },
+  {
+   "globalId": "de:09162:360",
+   "name": "Olympia-Einkaufszentrum",
+   "lines": [
+    "U1",
+    "U3",
+    "U7"
+   ]
+  },
+  {
+   "globalId": "de:09162:760",
+   "name": "Am Hart",
+   "lines": [
+    "U2"
+   ]
+  },
+  {
+   "globalId": "de:09162:130",
+   "name": "Josephsplatz",
+   "lines": [
+    "U2",
+    "U8"
+   ]
+  },
+  {
+   "globalId": "de:09162:150",
+   "name": "Fraunhoferstraße",
+   "lines": [
+    "U1",
+    "U2",
+    "U7",
+    "U8"
+   ]
+  },
+  {
+   "globalId": "de:09162:1060",
+   "name": "Innsbrucker Ring",
+   "lines": [
+    "U2",
+    "U5",
+    "U7",
+    "U8"
+   ]
+  },
+  {
+   "globalId": "de:09162:1250",
+   "name": "Messestadt West",
+   "lines": [
+    "U2"
+   ]
+  },
+  {
+   "globalId": "de:09162:1460",
+   "name": "Aidenbachstraße",
+   "lines": [
+    "U3"
+   ]
+  },
+  {
+   "globalId": "de:09162:30",
+   "name": "Poccistraße",
+   "lines": [
+    "U3",
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:70",
+   "name": "Universität",
+   "lines": [
+    "U3",
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:340",
+   "name": "Petuelring",
+   "lines": [
+    "U3",
+    "U8"
+   ]
+  },
+  {
+   "globalId": "de:09162:300",
+   "name": "Moosach",
+   "lines": [
+    "U3"
+   ]
+  },
+  {
+   "globalId": "de:09162:580",
+   "name": "Max-Weber-Platz",
+   "lines": [
+    "U4",
+    "U5"
+   ]
+  },
+  {
+   "globalId": "de:09162:240",
+   "name": "Theresienwiese",
+   "lines": [
+    "U4",
+    "U5"
+   ]
+  },
+  {
+   "globalId": "de:09162:260",
+   "name": "Westendstraße",
+   "lines": [
+    "U4",
+    "U5"
+   ]
+  },
+  {
+   "globalId": "de:09162:1010",
+   "name": "Neuperlach Süd",
+   "lines": [
+    "U5"
+   ]
+  },
+  {
+   "globalId": "de:09162:430",
+   "name": "Kieferngarten",
+   "lines": [
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:510",
+   "name": "Dietlindenstraße",
+   "lines": [
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:1510",
+   "name": "Holzapfelkreuth",
+   "lines": [
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:1540",
+   "name": "Klinikum Großhadern",
+   "lines": [
+    "U6"
+   ]
+  },
+  {
+   "globalId": "de:09162:1030",
+   "name": "Neuperlach Zentrum",
+   "lines": [
+    "U5",
+    "U7",
+    "U8"
+   ]
+  }
+ ]
+}

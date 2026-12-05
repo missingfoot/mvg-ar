@@ -1,0 +1,123 @@
+{
+ "generated": "2026-12-05T09:36:24.430Z",
+ "osmTimestamp": "2026-12-05T09:34:36Z",
+ "gtfsFeed": {
+  "source": "MVV GTFS-MVV-Gesamt",
+  "version": "20261102",
+  "start": "20261101",
+  "end": "20270131",
+  "downloaded": "2026-12-05T09:36:20.122Z"
+ },
+ "lines": [
+  {
+   "id": "U1",
+   "lengthKm": 12.23,
+   "stations": 15,
+   "vertices": 253,
+   "tunnelShare": 1,
+   "segments": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "U2",
+   "lengthKm": 24.38,
+   "stations": 27,
+   "vertices": 424,
+   "tunnelShare": 1,
+   "segments": [
+    26,
+    26
+   ]
+  },
+  {
+   "id": "U3",
+   "lengthKm": 21.16,
+   "stations": 25,
+   "vertices": 353,
+   "tunnelShare": 1,
+   "segments": [
+    24,
+    24
+   ]
+  },
+  {
+   "id": "U4",
+   "lengthKm": 9.28,
+   "stations": 13,
+   "vertices": 211,
+   "tunnelShare": 1,
+   "segments": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "U5",
+   "lengthKm": 15.46,
+   "stations": 18,
+   "vertices": 296,
+   "tunnelShare": 0.98,
+   "segments": [
+    17,
+    17
+   ]
+  },
+  {
+   "id": "U6",
+   "lengthKm": 27.39,
+   "stations": 26,
+   "vertices": 489,
+   "tunnelShare": 0.64,
+   "segments": [
+    25,
+    25
+   ]
+  },
+  {
+   "id": "U7",
+   "lengthKm": 16.64,
+   "stations": 19,
+   "vertices": 293,
+   "tunnelShare": 1,
+   "segments": [
+    18,
+    15
+   ]
+  },
+  {
+   "id": "U8",
+   "lengthKm": 15.76,
+   "stations": 19,
+   "vertices": 296,
+   "tunnelShare": 1,
+   "segments": [
+    18,
+    18
+   ]
+  }
+ ],
+ "stations": 100,
+ "stationsWithGlobalId": 100,
+ "gtfsStopMatches": 225,
+ "gtfsStopsUnmatched": 0,
+ "gtfs": {
+  "stopTimeRows": 2330007,
+  "ubahnTrips": 14632,
+  "keptTrips": 14632,
+  "droppedTrips": 0,
+  "offLineHops": 866,
+  "patterns": 202,
+  "services": 291
+ },
+ "depths": {
+  "total": 100,
+  "addedThisRun": 0,
+  "placeholders": 100
+ },
+ "warnings": [
+  "GTFS route de:mvg:302|U|U:_3 short_name \"U\" is not U1..U8; ignored",
+  "track segments with no scheduled service in this feed (3): U7/1 Innsbrucker Ring-Michaelibad; U7/1 Michaelibad-Quiddestraße; U7/1 Quiddestraße-Neuperlach Zentrum"
+ ]
+}

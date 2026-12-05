@@ -1,0 +1,2185 @@
+{
+ "U1": {
+  "0": [
+   {
+    "from": "node/73800962",
+    "to": "node/73800960",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/73800960",
+    "to": "node/2554223954",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/2554223954",
+    "to": "node/73793044",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/73793044",
+    "to": "node/2524117388",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 742
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/73783822",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 738
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/3372671694",
+    "runSec": 60,
+    "dwellSec": 50,
+    "samples": 738
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 738
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/84322752",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/84322752",
+    "to": "node/84322751",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/84322751",
+    "to": "node/84322749",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/84322749",
+    "to": "node/84322745",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/84322745",
+    "to": "node/1189888870",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/1189888870",
+    "to": "node/28238954",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 741
+   },
+   {
+    "from": "node/28238954",
+    "to": "node/3500554803",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 741
+   }
+  ],
+  "1": [
+   {
+    "from": "node/3500554803",
+    "to": "node/28238954",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 489
+   },
+   {
+    "from": "node/28238954",
+    "to": "node/1189888870",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 489
+   },
+   {
+    "from": "node/1189888870",
+    "to": "node/84322745",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 496
+   },
+   {
+    "from": "node/84322745",
+    "to": "node/84322749",
+    "runSec": 70,
+    "dwellSec": 80,
+    "samples": 496
+   },
+   {
+    "from": "node/84322749",
+    "to": "node/84322751",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 496
+   },
+   {
+    "from": "node/84322751",
+    "to": "node/84322752",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 496
+   },
+   {
+    "from": "node/84322752",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 496
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3372671694",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 494
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/73783822",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 494
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/2524117388",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 494
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/73793044",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 498
+   },
+   {
+    "from": "node/73793044",
+    "to": "node/2554223954",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 498
+   },
+   {
+    "from": "node/2554223954",
+    "to": "node/73800960",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 498
+   },
+   {
+    "from": "node/73800960",
+    "to": "node/73800962",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 498
+   }
+  ]
+ },
+ "U2": {
+  "0": [
+   {
+    "from": "node/3189921161",
+    "to": "node/28205626",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 656
+   },
+   {
+    "from": "node/28205626",
+    "to": "node/3095464861",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 656
+   },
+   {
+    "from": "node/3095464861",
+    "to": "node/28205595",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 656
+   },
+   {
+    "from": "node/28205595",
+    "to": "node/28201702",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 666
+   },
+   {
+    "from": "node/28201702",
+    "to": "node/28201749",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 666
+   },
+   {
+    "from": "node/28201749",
+    "to": "node/28202314",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 666
+   },
+   {
+    "from": "node/28202314",
+    "to": "node/1927183970",
+    "runSec": 80,
+    "dwellSec": 40,
+    "samples": 669
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/3142725229",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 668
+   },
+   {
+    "from": "node/3142725229",
+    "to": "node/247674448",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 668
+   },
+   {
+    "from": "node/247674448",
+    "to": "node/211557411",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 668
+   },
+   {
+    "from": "node/211557411",
+    "to": "node/3114658668",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 668
+   },
+   {
+    "from": "node/3114658668",
+    "to": "node/3278115861",
+    "runSec": 50,
+    "dwellSec": 50,
+    "samples": 668
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3372671694",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 674
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/73783822",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 674
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/2524117388",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 674
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/99191054",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 674
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/73778052",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 674
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/3189921261",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 674
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/68655296",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 674
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 674
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/1692348402",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 715
+   },
+   {
+    "from": "node/1692348402",
+    "to": "node/4726482189",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 715
+   },
+   {
+    "from": "node/4726482189",
+    "to": "node/3189921562",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 715
+   },
+   {
+    "from": "node/3189921562",
+    "to": "node/1692348456",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 715
+   },
+   {
+    "from": "node/1692348456",
+    "to": "node/1692348451",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 715
+   },
+   {
+    "from": "node/1692348451",
+    "to": "node/1692348440",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 715
+   }
+  ],
+  "1": [
+   {
+    "from": "node/1692348440",
+    "to": "node/1692348451",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/1692348451",
+    "to": "node/1692348456",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/1692348456",
+    "to": "node/3189921562",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/3189921562",
+    "to": "node/4726482189",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/4726482189",
+    "to": "node/1692348402",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 742
+   },
+   {
+    "from": "node/1692348402",
+    "to": "node/4711533262",
+    "runSec": 100,
+    "dwellSec": 50,
+    "samples": 742
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/68655296",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 700
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/3189921261",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 700
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/73778052",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 700
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/99191054",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 700
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/2524117388",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 700
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/73783822",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 702
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/3372671694",
+    "runSec": 60,
+    "dwellSec": 50,
+    "samples": 702
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 702
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3114658668",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/3114658668",
+    "to": "node/211557411",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/211557411",
+    "to": "node/247674448",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/247674448",
+    "to": "node/3142725229",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/3142725229",
+    "to": "node/1927183970",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 697
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/28202314",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 698
+   },
+   {
+    "from": "node/28202314",
+    "to": "node/28201749",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 698
+   },
+   {
+    "from": "node/28201749",
+    "to": "node/28201702",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 698
+   },
+   {
+    "from": "node/28201702",
+    "to": "node/28205595",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 698
+   },
+   {
+    "from": "node/28205595",
+    "to": "node/3095464861",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/3095464861",
+    "to": "node/28205626",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 697
+   },
+   {
+    "from": "node/28205626",
+    "to": "node/3189921161",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 697
+   }
+  ]
+ },
+ "U3": {
+  "0": [
+   {
+    "from": "node/2650093410",
+    "to": "node/2650093388",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093388",
+    "to": "node/2650093404",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093404",
+    "to": "node/2650093415",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093415",
+    "to": "node/2650093383",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093383",
+    "to": "node/2650093427",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093427",
+    "to": "node/2650093598",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093598",
+    "to": "node/2650093399",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 792
+   },
+   {
+    "from": "node/2650093399",
+    "to": "node/2562202514",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 880
+   },
+   {
+    "from": "node/2562202514",
+    "to": "node/2644689622",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 968
+   },
+   {
+    "from": "node/2644689622",
+    "to": "node/2644689602",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 968
+   },
+   {
+    "from": "node/2644689602",
+    "to": "node/2539850174",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 971
+   },
+   {
+    "from": "node/2539850174",
+    "to": "node/3189921461",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 929
+   },
+   {
+    "from": "node/3189921461",
+    "to": "node/1927202337",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 929
+   },
+   {
+    "from": "node/1927202337",
+    "to": "node/2644689645",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 929
+   },
+   {
+    "from": "node/2644689645",
+    "to": "node/2644689600",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 929
+   },
+   {
+    "from": "node/2644689600",
+    "to": "node/2644689618",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 929
+   },
+   {
+    "from": "node/2644689618",
+    "to": "node/2650093393",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 1035
+   },
+   {
+    "from": "node/2650093393",
+    "to": "node/1927183970",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 1035
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/2650093444",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1035
+   },
+   {
+    "from": "node/2650093444",
+    "to": "node/2650093438",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1035
+   },
+   {
+    "from": "node/2650093438",
+    "to": "node/2650093433",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1019
+   },
+   {
+    "from": "node/2650093433",
+    "to": "node/2541407104",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 1019
+   },
+   {
+    "from": "node/2541407104",
+    "to": "node/2650093421",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1019
+   },
+   {
+    "from": "node/2650093421",
+    "to": "node/3157666761",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 1019
+   }
+  ],
+  "1": [
+   {
+    "from": "node/3157666761",
+    "to": "node/2650093421",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1088
+   },
+   {
+    "from": "node/2650093421",
+    "to": "node/2541407104",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1088
+   },
+   {
+    "from": "node/2541407104",
+    "to": "node/2650093433",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 1088
+   },
+   {
+    "from": "node/2650093433",
+    "to": "node/2650093438",
+    "runSec": 80,
+    "dwellSec": 30,
+    "samples": 1088
+   },
+   {
+    "from": "node/2650093438",
+    "to": "node/2650093444",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 1112
+   },
+   {
+    "from": "node/2650093444",
+    "to": "node/1927183970",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1112
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/2650093393",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1112
+   },
+   {
+    "from": "node/2650093393",
+    "to": "node/2644689618",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 1112
+   },
+   {
+    "from": "node/2644689618",
+    "to": "node/2644689600",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 1013
+   },
+   {
+    "from": "node/2644689600",
+    "to": "node/2644689645",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1013
+   },
+   {
+    "from": "node/2644689645",
+    "to": "node/1927202337",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1013
+   },
+   {
+    "from": "node/1927202337",
+    "to": "node/3189921461",
+    "runSec": 50,
+    "dwellSec": 40,
+    "samples": 1013
+   },
+   {
+    "from": "node/3189921461",
+    "to": "node/2539850174",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 1013
+   },
+   {
+    "from": "node/2539850174",
+    "to": "node/2644689602",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1220
+   },
+   {
+    "from": "node/2644689602",
+    "to": "node/2644689622",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1213
+   },
+   {
+    "from": "node/2644689622",
+    "to": "node/2562202514",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1213
+   },
+   {
+    "from": "node/2562202514",
+    "to": "node/2650093399",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1057
+   },
+   {
+    "from": "node/2650093399",
+    "to": "node/2650093598",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093598",
+    "to": "node/2650093427",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093427",
+    "to": "node/2650093383",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093383",
+    "to": "node/2650093415",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093415",
+    "to": "node/2650093404",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093404",
+    "to": "node/2650093388",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 971
+   },
+   {
+    "from": "node/2650093388",
+    "to": "node/2650093410",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 971
+   }
+  ]
+ },
+ "U4": {
+  "0": [
+   {
+    "from": "node/2660339813",
+    "to": "node/2660339822",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 607
+   },
+   {
+    "from": "node/2660339822",
+    "to": "node/2660339814",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 607
+   },
+   {
+    "from": "node/2660339814",
+    "to": "node/2660339820",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 607
+   },
+   {
+    "from": "node/2660339820",
+    "to": "node/5184176689",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 607
+   },
+   {
+    "from": "node/5184176689",
+    "to": "node/2660339818",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 458
+   },
+   {
+    "from": "node/2660339818",
+    "to": "node/3372671294",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 458
+   },
+   {
+    "from": "node/3372671294",
+    "to": "node/2473297786",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 458
+   },
+   {
+    "from": "node/2473297786",
+    "to": "node/3278115761",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 458
+   },
+   {
+    "from": "node/3278115761",
+    "to": "node/2660347912",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 458
+   },
+   {
+    "from": "node/2660347912",
+    "to": "node/2660339823",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 76
+   },
+   {
+    "from": "node/2660339823",
+    "to": "node/3189921262",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 76
+   },
+   {
+    "from": "node/3189921262",
+    "to": "node/2660347913",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 76
+   }
+  ],
+  "1": [
+   {
+    "from": "node/2660347913",
+    "to": "node/3189921262",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 86
+   },
+   {
+    "from": "node/3189921262",
+    "to": "node/2660339823",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 86
+   },
+   {
+    "from": "node/2660339823",
+    "to": "node/2660347912",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 86
+   },
+   {
+    "from": "node/2660347912",
+    "to": "node/3278115761",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 440
+   },
+   {
+    "from": "node/3278115761",
+    "to": "node/2473297786",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 440
+   },
+   {
+    "from": "node/2473297786",
+    "to": "node/3372671294",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 440
+   },
+   {
+    "from": "node/3372671294",
+    "to": "node/2660339818",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 440
+   },
+   {
+    "from": "node/2660339818",
+    "to": "node/5184176689",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 440
+   },
+   {
+    "from": "node/5184176689",
+    "to": "node/2660339820",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 594
+   },
+   {
+    "from": "node/2660339820",
+    "to": "node/2660339814",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 594
+   },
+   {
+    "from": "node/2660339814",
+    "to": "node/2660339822",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 594
+   },
+   {
+    "from": "node/2660339822",
+    "to": "node/2660339813",
+    "runSec": 100,
+    "dwellSec": 0,
+    "samples": 594
+   }
+  ]
+ },
+ "U5": {
+  "0": [
+   {
+    "from": "node/2660339821",
+    "to": "node/2660339816",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1019
+   },
+   {
+    "from": "node/2660339816",
+    "to": "node/2660347913",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1019
+   },
+   {
+    "from": "node/2660347913",
+    "to": "node/3189921262",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1025
+   },
+   {
+    "from": "node/3189921262",
+    "to": "node/2660339823",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1025
+   },
+   {
+    "from": "node/2660339823",
+    "to": "node/2660347912",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1025
+   },
+   {
+    "from": "node/2660347912",
+    "to": "node/3278115761",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1040
+   },
+   {
+    "from": "node/3278115761",
+    "to": "node/2473297786",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/2473297786",
+    "to": "node/3372671294",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1040
+   },
+   {
+    "from": "node/3372671294",
+    "to": "node/2660339818",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/2660339818",
+    "to": "node/5184176689",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/5184176689",
+    "to": "node/3189921561",
+    "runSec": 80,
+    "dwellSec": 30,
+    "samples": 1040
+   },
+   {
+    "from": "node/3189921561",
+    "to": "node/4711533262",
+    "runSec": 110,
+    "dwellSec": 50,
+    "samples": 1040
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/27214338",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/27214338",
+    "to": "node/1544801370",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/1544801370",
+    "to": "node/2568050650",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1040
+   },
+   {
+    "from": "node/2568050650",
+    "to": "node/2660339824",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 725
+   },
+   {
+    "from": "node/2660339824",
+    "to": "node/3419919093",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 725
+   }
+  ],
+  "1": [
+   {
+    "from": "node/3419919093",
+    "to": "node/2660339824",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1077
+   },
+   {
+    "from": "node/2660339824",
+    "to": "node/2568050650",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1077
+   },
+   {
+    "from": "node/2568050650",
+    "to": "node/1544801370",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1410
+   },
+   {
+    "from": "node/1544801370",
+    "to": "node/27214338",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 1410
+   },
+   {
+    "from": "node/27214338",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 1410
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/3189921561",
+    "runSec": 100,
+    "dwellSec": 30,
+    "samples": 1410
+   },
+   {
+    "from": "node/3189921561",
+    "to": "node/5184176689",
+    "runSec": 80,
+    "dwellSec": 30,
+    "samples": 631
+   },
+   {
+    "from": "node/5184176689",
+    "to": "node/2660339818",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 631
+   },
+   {
+    "from": "node/2660339818",
+    "to": "node/3372671294",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 1410
+   },
+   {
+    "from": "node/3372671294",
+    "to": "node/2473297786",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1410
+   },
+   {
+    "from": "node/2473297786",
+    "to": "node/3278115761",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 1410
+   },
+   {
+    "from": "node/3278115761",
+    "to": "node/2660347912",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1410
+   },
+   {
+    "from": "node/2660347912",
+    "to": "node/2660339823",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1390
+   },
+   {
+    "from": "node/2660339823",
+    "to": "node/3189921262",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1389
+   },
+   {
+    "from": "node/3189921262",
+    "to": "node/2660347913",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1389
+   },
+   {
+    "from": "node/2660347913",
+    "to": "node/2660339816",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1389
+   },
+   {
+    "from": "node/2660339816",
+    "to": "node/2660339821",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 1389
+   }
+  ]
+ },
+ "U6": {
+  "0": [
+   {
+    "from": "node/2643681873",
+    "to": "node/2644689597",
+    "runSec": 140,
+    "dwellSec": 20,
+    "samples": 775
+   },
+   {
+    "from": "node/2644689597",
+    "to": "node/2644689599",
+    "runSec": 120,
+    "dwellSec": 20,
+    "samples": 775
+   },
+   {
+    "from": "node/2644689599",
+    "to": "node/2644689596",
+    "runSec": 240,
+    "dwellSec": 20,
+    "samples": 775
+   },
+   {
+    "from": "node/2644689596",
+    "to": "node/2056183985",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1304
+   },
+   {
+    "from": "node/2056183985",
+    "to": "node/1594808593",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 1322
+   },
+   {
+    "from": "node/1594808593",
+    "to": "node/1927202338",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1322
+   },
+   {
+    "from": "node/1927202338",
+    "to": "node/1927202335",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1322
+   },
+   {
+    "from": "node/1927202335",
+    "to": "node/3157044270",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1385
+   },
+   {
+    "from": "node/3157044270",
+    "to": "node/2660339815",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1385
+   },
+   {
+    "from": "node/2660339815",
+    "to": "node/2644689618",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1385
+   },
+   {
+    "from": "node/2644689618",
+    "to": "node/2644689600",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 1568
+   },
+   {
+    "from": "node/2644689600",
+    "to": "node/2644689645",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1568
+   },
+   {
+    "from": "node/2644689645",
+    "to": "node/1927202337",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1568
+   },
+   {
+    "from": "node/1927202337",
+    "to": "node/3189921461",
+    "runSec": 50,
+    "dwellSec": 40,
+    "samples": 1568
+   },
+   {
+    "from": "node/3189921461",
+    "to": "node/2539850174",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 1568
+   },
+   {
+    "from": "node/2539850174",
+    "to": "node/2644689602",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1514
+   },
+   {
+    "from": "node/2644689602",
+    "to": "node/2644689622",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 915
+   },
+   {
+    "from": "node/2644689622",
+    "to": "node/2562202514",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 915
+   },
+   {
+    "from": "node/2562202514",
+    "to": "node/2500604016",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 1195
+   },
+   {
+    "from": "node/2500604016",
+    "to": "node/2644689619",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1120
+   },
+   {
+    "from": "node/2644689619",
+    "to": "node/2644689647",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1120
+   },
+   {
+    "from": "node/2644689647",
+    "to": "node/2644689608",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1120
+   },
+   {
+    "from": "node/2644689608",
+    "to": "node/2644689606",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1120
+   },
+   {
+    "from": "node/2644689606",
+    "to": "node/2644689605",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1120
+   },
+   {
+    "from": "node/2644689605",
+    "to": "node/2644689613",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 1120
+   }
+  ],
+  "1": [
+   {
+    "from": "node/2644689613",
+    "to": "node/2644689605",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2644689605",
+    "to": "node/2644689606",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2644689606",
+    "to": "node/2644689608",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2644689608",
+    "to": "node/2644689647",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2644689647",
+    "to": "node/2644689619",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2644689619",
+    "to": "node/2500604016",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 983
+   },
+   {
+    "from": "node/2500604016",
+    "to": "node/2562202514",
+    "runSec": 80,
+    "dwellSec": 30,
+    "samples": 1062
+   },
+   {
+    "from": "node/2562202514",
+    "to": "node/2644689622",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 892
+   },
+   {
+    "from": "node/2644689622",
+    "to": "node/2644689602",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 892
+   },
+   {
+    "from": "node/2644689602",
+    "to": "node/2539850174",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 1509
+   },
+   {
+    "from": "node/2539850174",
+    "to": "node/3189921461",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 1562
+   },
+   {
+    "from": "node/3189921461",
+    "to": "node/1927202337",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 1562
+   },
+   {
+    "from": "node/1927202337",
+    "to": "node/2644689645",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1562
+   },
+   {
+    "from": "node/2644689645",
+    "to": "node/2644689600",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1562
+   },
+   {
+    "from": "node/2644689600",
+    "to": "node/2644689618",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 1562
+   },
+   {
+    "from": "node/2644689618",
+    "to": "node/2660339815",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1382
+   },
+   {
+    "from": "node/2660339815",
+    "to": "node/3157044270",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1382
+   },
+   {
+    "from": "node/3157044270",
+    "to": "node/1927202335",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1382
+   },
+   {
+    "from": "node/1927202335",
+    "to": "node/1927202338",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1319
+   },
+   {
+    "from": "node/1927202338",
+    "to": "node/1594808593",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 1319
+   },
+   {
+    "from": "node/1594808593",
+    "to": "node/2056183985",
+    "runSec": 110,
+    "dwellSec": 20,
+    "samples": 1319
+   },
+   {
+    "from": "node/2056183985",
+    "to": "node/2644689596",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 1281
+   },
+   {
+    "from": "node/2644689596",
+    "to": "node/2644689599",
+    "runSec": 220,
+    "dwellSec": 20,
+    "samples": 755
+   },
+   {
+    "from": "node/2644689599",
+    "to": "node/2644689597",
+    "runSec": 110,
+    "dwellSec": 20,
+    "samples": 755
+   },
+   {
+    "from": "node/2644689597",
+    "to": "node/2643681873",
+    "runSec": 160,
+    "dwellSec": 0,
+    "samples": 755
+   }
+  ]
+ },
+ "U7": {
+  "0": [
+   {
+    "from": "node/2568050650",
+    "to": "node/1544801370",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 1
+   },
+   {
+    "from": "node/1544801370",
+    "to": "node/27214338",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 1
+   },
+   {
+    "from": "node/27214338",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 1
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/68655296",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 5
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/3189921261",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 5
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/73778052",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 5
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/99191054",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 5
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/2524117388",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 5
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/73783822",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 7
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/3372671694",
+    "runSec": 60,
+    "dwellSec": 50,
+    "samples": 7
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 347
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/84322752",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 347
+   },
+   {
+    "from": "node/84322752",
+    "to": "node/84322751",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 347
+   },
+   {
+    "from": "node/84322751",
+    "to": "node/84322749",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 347
+   },
+   {
+    "from": "node/84322749",
+    "to": "node/84322745",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 336
+   },
+   {
+    "from": "node/84322745",
+    "to": "node/1189888870",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 336
+   },
+   {
+    "from": "node/1189888870",
+    "to": "node/28238954",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 323
+   },
+   {
+    "from": "node/28238954",
+    "to": "node/3500554803",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 323
+   }
+  ],
+  "1": [
+   {
+    "from": "node/3500554803",
+    "to": "node/28238954",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 214
+   },
+   {
+    "from": "node/28238954",
+    "to": "node/1189888870",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 214
+   },
+   {
+    "from": "node/1189888870",
+    "to": "node/84322745",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 223
+   },
+   {
+    "from": "node/84322745",
+    "to": "node/84322749",
+    "runSec": 70,
+    "dwellSec": 80,
+    "samples": 223
+   },
+   {
+    "from": "node/84322749",
+    "to": "node/84322751",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 232
+   },
+   {
+    "from": "node/84322751",
+    "to": "node/84322752",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 232
+   },
+   {
+    "from": "node/84322752",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 232
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3372671694",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 232
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/73783822",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 6
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/2524117388",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 6
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/99191054",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 4
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/73778052",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 4
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/3189921261",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 4
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/68655296",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 4
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 4
+   }
+  ]
+ },
+ "U8": {
+  "0": [
+   {
+    "from": "node/2650093438",
+    "to": "node/2650093444",
+    "runSec": 70,
+    "dwellSec": 30,
+    "samples": 150
+   },
+   {
+    "from": "node/2650093444",
+    "to": "node/1927183970",
+    "runSec": 60,
+    "dwellSec": 40,
+    "samples": 150
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/3142725229",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/3142725229",
+    "to": "node/247674448",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/247674448",
+    "to": "node/211557411",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/211557411",
+    "to": "node/3114658668",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/3114658668",
+    "to": "node/3278115861",
+    "runSec": 50,
+    "dwellSec": 50,
+    "samples": 154
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3372671694",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 154
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/73783822",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/2524117388",
+    "runSec": 80,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/99191054",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/73778052",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/3189921261",
+    "runSec": 50,
+    "dwellSec": 30,
+    "samples": 154
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/68655296",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 154
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 154
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/27214338",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 103
+   },
+   {
+    "from": "node/27214338",
+    "to": "node/1544801370",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 103
+   },
+   {
+    "from": "node/1544801370",
+    "to": "node/2568050650",
+    "runSec": 60,
+    "dwellSec": 0,
+    "samples": 103
+   }
+  ],
+  "1": [
+   {
+    "from": "node/2568050650",
+    "to": "node/1544801370",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 103
+   },
+   {
+    "from": "node/1544801370",
+    "to": "node/27214338",
+    "runSec": 100,
+    "dwellSec": 20,
+    "samples": 103
+   },
+   {
+    "from": "node/27214338",
+    "to": "node/4711533262",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 103
+   },
+   {
+    "from": "node/4711533262",
+    "to": "node/68655296",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/68655296",
+    "to": "node/3189921261",
+    "runSec": 90,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/3189921261",
+    "to": "node/73778052",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/73778052",
+    "to": "node/99191054",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/99191054",
+    "to": "node/2524117388",
+    "runSec": 60,
+    "dwellSec": 30,
+    "samples": 155
+   },
+   {
+    "from": "node/2524117388",
+    "to": "node/73783822",
+    "runSec": 70,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/73783822",
+    "to": "node/3372671694",
+    "runSec": 60,
+    "dwellSec": 50,
+    "samples": 155
+   },
+   {
+    "from": "node/3372671694",
+    "to": "node/3278115861",
+    "runSec": 70,
+    "dwellSec": 50,
+    "samples": 155
+   },
+   {
+    "from": "node/3278115861",
+    "to": "node/3114658668",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/3114658668",
+    "to": "node/211557411",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/211557411",
+    "to": "node/247674448",
+    "runSec": 50,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/247674448",
+    "to": "node/3142725229",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 155
+   },
+   {
+    "from": "node/3142725229",
+    "to": "node/1927183970",
+    "runSec": 70,
+    "dwellSec": 40,
+    "samples": 155
+   },
+   {
+    "from": "node/1927183970",
+    "to": "node/2650093444",
+    "runSec": 60,
+    "dwellSec": 20,
+    "samples": 151
+   },
+   {
+    "from": "node/2650093444",
+    "to": "node/2650093438",
+    "runSec": 70,
+    "dwellSec": 0,
+    "samples": 151
+   }
+  ]
+ }
+}
