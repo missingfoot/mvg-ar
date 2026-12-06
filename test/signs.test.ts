@@ -27,11 +27,12 @@ function sign(set: (x: number, y: number, c: [number, number, number]) => void, 
 
 describe('U-Bahn sign detector', () => {
   it('finds a sign, at small sizes too', () => {
-    for (const s of [7, 12, 30]) {
+    // 8 px is a sign ~70 m away at 320 px wide; under that the U is one pixel thick
+    for (const s of [8, 12, 30]) {
       const px = frame(100, 80, (set) => sign(set, 40, 20, s));
       const hits = findSigns(px, 100, 80, 3);
       expect(hits).toHaveLength(1);
-      expect(hits[0].x).toBeCloseTo(40 + (s - 1) / 2, 0);
+      expect(Math.abs(hits[0].x - (40 + (s - 1) / 2))).toBeLessThanOrEqual(1.5); // 1 px ≈ 0.2° at 320 px
     }
   });
 

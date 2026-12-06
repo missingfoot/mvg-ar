@@ -57,7 +57,7 @@ its foundations.
 | B3 | Walking directions to and from stations (street routing) | L | – | – |
 | B4 | Following your train above ground too (GPS + timetable) | M | 7c | – |
 | S1 | Station view: a flat timetable once you're down in a station (your idea, 2026-12-06) | M | 7b, 7c | ✅ done |
-| S2 | Seeing the station: camera recognition of platforms and signs for a true in-station overlay | XL | – | research only |
+| S2 | Seeing the station: camera recognition of platforms and signs for a true in-station overlay | XL | – | research only; U-sign detector done (below) |
 
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
 centre stations):
@@ -1227,6 +1227,61 @@ underground, where AR becomes useless, does the app switch.
 - **Trade-off:** a short dropout in the street (under a bridge, a deep street canyon) can now
   bring up the timetable of the nearest underground station for a moment. That's harmless, and
   GPS returning switches back.
+
+### Seeing U signs in the camera (2026-12-06, started)
+
+The idea (user, from a test at Alte Heide): when the camera sees one of the big blue U signs,
+lock the drawn entrance onto it, instead of relying only on GPS and the compass. In their
+screenshot the real sign was at x ≈ 423 px and the drawn "Exit D" at x ≈ 810 px, about 20°
+apart. The first part, finding the signs in a frame, is done. Using a match to correct the
+heading isn't wired in yet.
+
+**Detector** (`src/core/signs.ts`, pure, about 3.5 ms per frame at 320 px wide). It has two
+paths, and their hits are merged:
+- **Blue blobs:** roughly square, with light pixels shaped like a U inside (strokes left, right
+  and bottom, blue in the top middle).
+  - "Light" means part way from the sign's own blue to the brightest pixel in the box, so it
+    still works at dusk and in haze.
+  - Under 14 px the notch blurs shut. There the letter only has to be enclosed by the sign's
+    blue instead.
+- **The letter itself:** a light, U-shaped blob with blue in its notch and a ring of blue
+  around it. This catches signs whose blue runs into blue sky or a blue wall, and signs whose
+  frame is too faint to hold the blue together.
+
+**Photo bank** (`data/manual/signbank.json`, `scripts/signbank.ts`):
+- 1056 openly licensed photos, found through Openverse (Flickr; CC0, PD, CC BY and CC BY-SA
+  only). The photographer, licence and page are kept for each one. The photos themselves aren't
+  in git: `fetch` downloads them.
+- 54 of the photos have 57 hand-labelled signs: Munich, plus Berlin, Hamburg, Vienna and
+  Cologne for other angles, lighting and styles. The rest are negatives: stations, streets,
+  murals, posters.
+- `eval` runs every photo at 320 px wide, and every labelled one also washed out (45 % towards
+  grey), dark (×0.45) and at half size.
+- Wikimedia Commons refused downloads from this environment (HTTP 429), so its ~700 candidates
+  aren't in the bank. The bank is mostly tourist photos: signs straight on, in good light. Frames
+  from a phone held while walking will be blurrier.
+
+| | before | now |
+|---|---|---|
+| square signs found (original / washed / dark / half size) | 17 / 16 / 0 / 11 of 24 | 18 / 11 / 9 / 17 |
+| all labelled signs, original | 30 / 57 | 39 / 57 |
+| false hits on ~990 photos without a sign | 1519 on 380 photos | 50 on 42 photos |
+
+- **Still missed:**
+  - free-standing 3D letters (Berlin, Vienna; not used in Munich);
+  - signs cut off by the frame;
+  - most signs in the washed and dark variants.
+- **False hits are rare but there:** blue shop signs with a white symbol, a blue "P", blue
+  stickers. That's why a hit will only count near an entrance the map says is there, and only
+  once it holds still across several frames.
+
+**Next:** grab camera frames (about 320 px, about 5 a second) and match hits to the drawn
+entrance signs within about 25°. When the difference holds steady for a second, turn the
+scene by it, as a correction on top of the compass calibration. Show a small "locked" mark
+while it's in use.
+- Caveat: close to an entrance, a GPS position error also shows up as an angle. Turning the
+  scene fixes that entrance and slightly misplaces the far-away ones. For a single entrance in
+  front of you, that's the right trade.
 
 ## Open questions / next steps
 
