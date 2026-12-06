@@ -143,7 +143,8 @@ export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.G
         });
     if (fade) addFade(mat, style, fade.cam);
     for (let s0 = 0; s0 < g.length; s0 += style.chunkLength) {
-      const s1 = Math.min(g.length, s0 + style.chunkLength + style.sampleStep); // overlap one step
+      // pieces meet end to end: an overlap would be drawn twice and, with additive glow, show as a bright ring
+      const s1 = Math.min(g.length, s0 + style.chunkLength);
       const pts: THREE.Vector3[] = [];
       for (let s = s0; s < s1; s += style.sampleStep) {
         const p = pointAt(net, g.id, 0, s, 0);
