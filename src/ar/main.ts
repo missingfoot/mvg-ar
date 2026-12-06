@@ -254,6 +254,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   pivot.add(you);
   const grid = new THREE.GridHelper(4000, 40, 0x56607a, 0x343b4d);
   grid.visible = false;
+  // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
+  grid.renderOrder = -100;
+  for (const m of [grid.material].flat()) Object.assign(m, { depthTest: false, depthWrite: false });
   content.add(grid);
   const mapLabelEls = new Map<string, HTMLElement>();
   const mapWorld = new THREE.Vector3();

@@ -218,7 +218,21 @@ switches to a 3D overview (the button then reads "Camera" to go back):
 - tunnels fade at the map's edge instead of 250 m out, and are drawn 2.5× thicker;
 - hidden in the map: the camera feed, floating boards, edge arrows and the docked board (it would
   cover half the map).
+- The grid is the bottom layer: drawn first, with no depth test or depth write, so tunnels
+  below the ground, trains and markers always draw over it.
 - **Not yet:** streets or buildings (the grid is the only ground reference), and pinch to zoom.
+
+### Dark mode and Home Screen app (2026-12-06)
+- **Dark:** `color-scheme: dark` (meta and CSS), `theme-color` black, and a black page
+  background behind the camera feed and the map, so Safari's top and address bars go black.
+  The debug map page is dark too.
+- **Add to Home Screen** (Safari → Share → Add to Home Screen) opens full screen with no Safari
+  bars: `apple-mobile-web-app-capable`, a web app manifest (`display: standalone`, portrait), and
+  icons in `public/` (180 px Apple touch icon, 192 and 512 px). The status bar is
+  `black-translucent`: the camera runs under it, and the UI already keeps clear using the safe-area
+  insets.
+- **Note:** the Home Screen app has its own storage, separate from Safari. Destination,
+  calibration and the depth log start empty there.
 
 ### Entrance icons: escalators and step-free (2026-12-06)
 Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:

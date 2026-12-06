@@ -2,7 +2,9 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: #fff;
+/* black behind everything (the camera feed and the map draw on top), so Safari's bars go black */
+html { background: #000; color-scheme: dark; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: #fff;
   font: 15px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; touch-action: none; overscroll-behavior: none; }
 body.desktop { background: #223; }
 canvas { position: fixed !important; inset: 0; }
