@@ -125,6 +125,50 @@ export function findPlatform(net: Network, lat: number, lon: number, radius = 15
   return best;
 }
 
+/**
+ * Did you just go down into a station? Judged from the last good GPS fix before GPS was lost:
+ * 1. within `entranceM` of one of an underground station's entrances or lifts (you went down the
+ *    stairs there); or
+ * 2. over the platform itself: within `alongM` of its middle along the track and `acrossM` either
+ *    side (entrances inside buildings, or not mapped).
+ * Anywhere else it's just lost GPS. Defaults: 20 m (street GPS is good to ~5-15 m and the last
+ * fix is a few seconds old), the half length of a 120 m platform, and 12 m.
+ */
+export function platformEnteredAt(
+  net: Network,
+  entrances: { lat: number; lon: number; stationId: string }[],
+  lat: number,
+  lon: number,
+  opts: { entranceM?: number; alongM?: number; acrossM?: number } = {},
+): Platform | null {
+  const { entranceM = 20, alongM = 60, acrossM = 12 } = opts;
+  const p = geoToLocal(lat, lon);
+  let near: { lat: number; lon: number } | null = null;
+  let bd = entranceM;
+  for (const e of entrances) {
+    const st = net.stations.get(e.stationId);
+    if (!st || st.structure !== 'T') continue;
+    const l = geoToLocal(e.lat, e.lon);
+    const d = Math.hypot(l.east - p.east, l.north - p.north);
+    if (d <= bd) [bd, near] = [d, st];
+  }
+  if (near) return findPlatform(net, near.lat, near.lon, 5);
+  let best: { lat: number; lon: number; d: number } | null = null;
+  for (const g of net.lines.values()) {
+    for (const ref of g.data.stations) {
+      const st = net.stations.get(ref.id);
+      if (!st || st.structure !== 'T') continue;
+      const tp = pointAt(net, g.id, 0, ref.s, 0);
+      const dx = p.east - tp.x;
+      const dy = p.north + tp.z;
+      const along = Math.abs(dx * tp.dirX - dy * tp.dirZ);
+      const across = Math.abs(dx * -tp.dirZ - dy * tp.dirX);
+      if (along <= alongM && across <= acrossM && (!best || across < best.d)) best = { lat: st.lat, lon: st.lon, d: across };
+    }
+  }
+  return best ? findPlatform(net, best.lat, best.lon, 5) : null;
+}
+
 /** Compass bearing (0 = north, 90 = east) of a three.js x/z direction. */
 export function bearingOf(dirX: number, dirZ: number): number {
   return ((Math.atan2(dirX, -dirZ) * 180) / Math.PI + 360) % 360;

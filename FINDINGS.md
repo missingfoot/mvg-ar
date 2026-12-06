@@ -566,7 +566,8 @@ Old `/ar.html` links redirect to `/` on Netlify.
   - **lost:** no good fix for 20 s.
   - Recovering from lost needs 2 good fixes in a row.
   - GPS errors 2 and 3 are expected underground, so they no longer show a popup.
-- **Platform mode:** when GPS is lost within 150 m of an underground station (measured from the last good fix), the
+- **Platform mode:** when GPS is lost within 150 m of an underground station (measured from the last good fix; tightened
+  2026-12-06, see "Going down into a station"), the
   view snaps to that station's platform.
   - Eye height becomes rail height + 1.1 m (platform level with the C2 floor) + 1.6 m.
   - It exits automatically when GPS comes back.
@@ -1143,7 +1144,8 @@ Your idea: once you're down in a station the map and AR views stop helping. GPS 
 signs do the guiding. So losing GPS close to an underground station is taken to mean you've
 arrived at it, and the app turns into that station's timetable.
 
-- **When:** in platform mode, meaning GPS was lost within 150 m of an underground station (or you
+- **When:** in platform mode, meaning GPS was lost at a station's entrance or over its platform
+  (see "Going down into a station" below; it was 150 m from the station) (or you
   tapped "I'm on a platform"). It goes away when GPS comes back. It also goes while you're on a
   train, when the ride strip takes over, and comes back at the station you get off at.
 - **What:**
@@ -1180,6 +1182,29 @@ steps, if ever wanted:
   view and highlighting it);
 - count stairs/escalator rides with the motion sensors.
 The flat view is the practical answer for now.
+
+### Going down into a station: 20 m from an entrance, not 150 m (2026-12-06)
+
+Your feedback: 150 m was far too loose, well within the range where you're still looking for the
+entrance. Platform mode (and with it the station view) now starts only if the last good GPS fix
+before GPS was lost was:
+
+1. **at an entrance:** within 20 m of an entrance or lift of an underground station (OSM has 683
+   of them); or
+2. **over the platform:** within 60 m of the platform's middle along the track and 12 m either
+   side. That covers entrances inside buildings, or ones missing from OSM.
+
+Otherwise losing GPS just pauses your position, as before ("frozen" mode).
+
+- **Why 20 m and not 10 m:** phone GPS in the street is good to roughly 5–15 m, and the last good
+  fix is from a few seconds before the stairs. 10 m would often miss. Worth tuning on the phone.
+- **Why not distance to the station point:** that's the middle of a ~120 m platform, and entrances
+  are usually towards the ends, 50–80 m from it.
+- **Tested** with real data at Giselastraße:
+  - at entrance B, or 12/8 m off it: yes;
+  - at the station node, or 50 m along the platform: yes;
+  - 100 m east or north of the entrance, or 40 m to the side of the platform: no.
+- Tapping "I'm on a platform" still finds a station within 400 m (you're telling it).
 
 ## Open questions / next steps
 

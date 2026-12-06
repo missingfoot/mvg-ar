@@ -25,7 +25,7 @@ import { rideStatus, type RideStatus } from '../core/ride.ts';
 import { stationModel } from '../core/stationview.ts';
 import { renderStation } from './station.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
-import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
+import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform, platformEnteredAt } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { describeArrival, RouteIndex } from '../core/route.ts';
 import { search } from '../core/destination.ts';
@@ -1646,7 +1646,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!fake && !locked) {
       if (gpsState === 'lost' && posMode === 'gps' && monitor.lastGood) {
         const g = monitor.lastGood;
-        const p = findPlatform(engine.net, g.lat, g.lon, 150);
+        // only if you went down at an entrance or stood over the platform (not just nearby)
+        const p = platformEnteredAt(engine.net, data.entrances, g.lat, g.lon);
         if (p) enterPlatform(p, false);
         else enterFrozen();
       } else if (gpsState === 'good' && posMode !== 'gps' && !manualPlatform) {
