@@ -210,6 +210,14 @@ export class Engine {
     });
   }
 
+  /** One running trip's stops and times, delay-adjusted (for a tapped train). */
+  tripInfo(key: string): PlannerTrip | null {
+    const t = this.trips.find((x) => x.key === key);
+    if (!t) return null;
+    const { arr, dep } = tripTimes(t, this.corrections.filter((c) => c.tripKey === key));
+    return { key, line: t.pattern.line, headsign: t.pattern.headsign, stations: t.pattern.stations, arr, dep };
+  }
+
   /** Train positions at the simulated time. */
   update(): Train[] {
     const now = this.clock.now() + this.leadMs;

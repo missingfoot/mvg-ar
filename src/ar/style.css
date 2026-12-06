@@ -174,3 +174,16 @@ body.mapmode video { visibility: hidden; }
 .tpT { flex: none; color: var(--c); font-weight: 700; font-size: 11px; }
 .tpLine { width: 2px; background: var(--c); box-shadow: 0 0 3px rgba(0,0,0,.6); }
 .tpDot { width: 9px; height: 9px; margin: -4px 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
+
+/* tap to identify: a small card over the view (not modal, so you keep looking) */
+#idCard { position: fixed; left: 10px; right: 10px; z-index: 1500; background: #121722; border: 1px solid #2a3244; color: #e6ebf5;
+  border-radius: 14px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.5); font-size: 14px; line-height: 1.4; }
+#idCard .ich { display: flex; align-items: center; gap: 8px; }
+#idCard .ich b { flex: 1; font-size: 17px; }
+#idCard .ich button { flex: none; width: 36px; height: 36px; padding: 0; background: transparent; border: none; color: #9aa4b8; font-size: 16px; }
+#idCard .pb { display: inline-block; color: #fff; font-weight: 800; font-size: 12px; padding: 0 5px; border-radius: 4px; margin-right: 3px; }
+#idCard .ics { color: #9aa4b8; font-size: 13px; }
+#idCard .icr { display: flex; gap: 6px; align-items: baseline; margin-top: 4px; }
+#idCard .icr span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#idCard .icGo { margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px; border: none; background: #2f6fde; color: #fff; font-size: 14px; font-weight: 600; }
+#idCard .icNote { color: #3ddc84; margin-top: 4px; }

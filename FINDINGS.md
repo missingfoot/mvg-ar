@@ -40,7 +40,7 @@ its foundations.
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
 | 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | ✅ done |
 | 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | `src/core/pins.ts` | ✅ done |
-| 11 | Tap a station or train in the camera for a short card about it | M | – | – | – |
+| 11 | Tap a station or train in the camera (or on the map) for a short card about it | M | – | `src/core/identify.ts` | ✅ done |
 
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
 centre stations):
@@ -1001,6 +1001,24 @@ Places you want to find again from anywhere, like your hotel.
 - **Using them:** listed first in "Where to?" with distance and nearest station; tap to go there
   (planned like an address, with the best exit), ✕ to remove.
 - Stored on the phone only (localStorage `mvg-ar.pins`, at most 10).
+
+### Tap to identify (item 11, 2026-12-06)
+
+Tap a train or a station, in the camera or on the map, for a small card over the view. It isn't
+modal: you keep looking, it updates every second, and it goes away with ✕ or a tap on nothing.
+
+- **Train:** line and where it's going, live or scheduled position (and minutes late), the next
+  stop and when it gets there (or "At … now"), where it ends and when, and how many stops are left.
+  "Goes to <your destination>" when it does.
+- **Station:** its lines, how far and roughly how long a walk (straight line × 1.3), the next four
+  departures, and "Go to <station>" to make it the destination.
+- **What counts as a tap:** finger down and up within 500 ms, moving less than 12 px (so dragging
+  and pinching don't trigger it). The nearest train or station within 40 px of the finger wins.
+  Trains count as 12 px nearer, so tapping a train standing in a station gets the train. On the
+  map, a station's name label is a target too.
+- In the camera, only stations within 1.5 km can be tapped: further ones bunch up on the horizon,
+  and tapping the sky kept picking one.
+- Boards, buttons and the other panels keep their own taps.
 
 ## Open questions / next steps
 

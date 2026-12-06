@@ -19,6 +19,7 @@ import { addRecent, loadRecents, removeRecent, saveRecents, type Recent } from '
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { bestExit, type ExitAdvice } from '../core/exits.ts';
 import { addPin, hasPin, loadPins, removePin, savePins, type Pin } from '../core/pins.ts';
+import { pickTarget, trainFacts, type TapTarget } from '../core/identify.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -1349,6 +1350,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   });
 
   function slowUpdate() {
+    if (cardFor) renderCard();
     // GPS state machine (real GPS only)
     const t = Date.now();
     gpsState = monitor.state(t);
@@ -1492,6 +1494,155 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       tpEls.delete(id);
     }
   }
+  // --- tap to identify (item 11): tap a train or station in the camera or on the map ----------
+  // Nearest one on screen to the finger (trains first: they're the smaller target), then a short
+  // card: a train's next stop and where it ends; a station's lines and next departures.
+  const TAP_STATION_M = 1500;
+  type Tapped = { kind: 'train'; train: Train } | { kind: 'station'; c: Complex };
+  const tapTmp = new THREE.Vector3();
+  function tapTargets(): TapTarget<Tapped>[] {
+    const cam = mapOn ? mapCam : camera;
+    cam.updateMatrixWorld();
+    const out: TapTarget<Tapped>[] = [];
+    const toScreen = (v: THREE.Vector3) => {
+      v.project(cam);
+      if (v.z > 1 || v.z < -1) return null;
+      return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight };
+    };
+    for (const obj of trains.group.children) {
+      const t = obj.userData.train as Train | undefined;
+      if (!t || !obj.visible) continue;
+      const s = toScreen(obj.getWorldPosition(tapTmp));
+      // a little nearer than it is, so a train beats the station it's standing in
+      if (s) out.push({ ...s, bias: 12, item: { kind: 'train', train: t } });
+    }
+    for (const c of complexes) {
+      // in the camera, far stations bunch up on the horizon: a tap there shouldn't pick one
+      if (!mapOn && distTo(c) > TAP_STATION_M) continue;
+      tapTmp.set(c.east, engine.groundY(c.east, c.north) + (mapOn ? 0 : 3), -c.north);
+      const s = toScreen(content.localToWorld(tapTmp));
+      if (s) out.push({ ...s, item: { kind: 'station', c } });
+      const label = mapLabelEls.get(c.name);
+      if (mapOn && label && !label.hidden) {
+        const r = label.getBoundingClientRect();
+        out.push({ x: r.x + r.width / 2, y: r.y + r.height / 2, box: { l: r.left, t: r.top, r: r.right, b: r.bottom }, item: { kind: 'station', c } });
+      }
+    }
+    return out;
+  }
+  const card = $('idCard');
+  let cardFor: Tapped | null = null;
+  const hideCard = () => {
+    card.hidden = true;
+    cardFor = null;
+  };
+  const badge = (line: string) => {
+    const b = document.createElement('span');
+    b.className = 'pb';
+    b.textContent = line;
+    b.style.background = colourOf(line);
+    return b;
+  };
+  const row = (...kids: (string | HTMLElement)[]) => {
+    const r = document.createElement('div');
+    r.className = 'icr';
+    for (const k of kids) {
+      const s = document.createElement('span');
+      s.append(k);
+      r.append(s);
+    }
+    return r;
+  };
+  const inMin = (ms: number, now: number) => (ms - now < 45_000 ? 'now' : `${Math.round((ms - now) / 60_000)} min`);
+  function renderCard() {
+    if (!cardFor) return;
+    const now = engine.clock.now() + engine.leadMs;
+    const head = document.createElement('div');
+    head.className = 'ich';
+    const title = document.createElement('b');
+    const close = document.createElement('button');
+    close.textContent = '✕';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', hideCard);
+    const parts: HTMLElement[] = [head];
+    if (cardFor.kind === 'train') {
+      const t = cardFor.train;
+      title.textContent = `→ ${t.headsign}`;
+      head.append(badge(t.line), title, close);
+      const trip = engine.tripInfo(t.id);
+      const sub = document.createElement('div');
+      sub.className = 'ics';
+      sub.textContent = `${t.isLive ? 'Live position' : 'Scheduled position'}${t.delaySeconds >= 60 ? ` · ${Math.round(t.delaySeconds / 60)} min late` : ''}`;
+      parts.push(sub);
+      if (trip) {
+        const f = trainFacts(trip, t.nextStation, now, nameOf);
+        if (f.next && f.next.name !== f.end.name) parts.push(row(f.next.here ? 'At' : 'Next', f.next.name, f.next.here ? 'now' : inMin(f.next.arrMs, now)));
+        parts.push(row('Ends at', f.end.name, clock(f.end.arrMs)));
+        if (f.stopsLeft > 2) parts.push(row('', `${f.stopsLeft - 1} more stops`, ''));
+        if (dest && trip.stations.slice(trip.stations.indexOf(t.nextStation ?? '')).some((id) => dest!.ids.has(id))) {
+          const n = document.createElement('div');
+          n.className = 'icNote';
+          n.textContent = `Goes to ${dest.name}`;
+          parts.push(n);
+        }
+      } else if (t.state === 'terminus') parts.push(row('', 'Ends here', ''));
+    } else {
+      const c = cardFor.c;
+      title.textContent = c.name;
+      const lines = [...new Set(c.ids.flatMap((id) => stationById.get(id)?.lines ?? []))].sort();
+      head.append(title, ...lines.map(badge), close);
+      const d = distTo(c);
+      const sub = document.createElement('div');
+      sub.className = 'ics';
+      sub.textContent = c === hereComplex ? 'You’re here' : `${formatDistance(d)} away · about ${Math.max(1, Math.round(walkSec(d) / 60))} min walk`;
+      parts.push(sub);
+      const next = c.ids
+        .flatMap((id) => engine.arrivals(id))
+        .map((g) => g.arrivals[0])
+        .filter(Boolean)
+        .sort((a, b) => a.depMs - b.depMs)
+        .slice(0, 4);
+      for (const a of next) parts.push(row(badge(a.line), a.headsign, inMin(a.depMs, now)));
+      if (!next.length) parts.push(row('', 'No trains in the next 30 min', ''));
+      if (c !== hereComplex && dest?.name !== c.name) {
+        const go = document.createElement('button');
+        go.className = 'icGo';
+        go.textContent = `Go to ${c.name}`;
+        go.addEventListener('click', () => {
+          setDest(c.name, c.name);
+          hideCard();
+        });
+        parts.push(go);
+      }
+    }
+    // refreshed every second while open: only touch the DOM when something changed (a rebuild
+    // between finger down and up would swallow a tap on "Go to")
+    const sig = parts.map((p) => p.textContent).join('|');
+    if (card.hidden || card.dataset.sig !== sig) card.replaceChildren(...parts);
+    card.dataset.sig = sig;
+    card.style.bottom = `${$('sheet').getBoundingClientRect().height + 10}px`;
+    card.hidden = false;
+  }
+  {
+    // a tap: short, and the finger hardly moved (a drag looks around, two fingers zoom)
+    let down: { x: number; y: number; t: number; n: number } | null = null;
+    const ignore = (e: Event) => !!(e.target as HTMLElement).closest?.('button, input, select, a, .board, #sheet, #idCard, #where, #settings, #tickets, #stack, #start, #cal');
+    addEventListener('pointerdown', (e) => {
+      down = ignore(e) ? null : { x: e.clientX, y: e.clientY, t: performance.now(), n: (down?.n ?? 0) + 1 };
+    });
+    addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) down = null;
+    }, { passive: true });
+    addEventListener('pointerup', (e) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12 || performance.now() - down.t > 500) return;
+      const hit = pickTarget(e.clientX, e.clientY, tapTargets(), 40);
+      down = null;
+      if (!hit) return hideCard();
+      cardFor = hit;
+      renderCard();
+    });
+  }
+
   /** don't pin the spot you're standing on */
   const LANDMARK_MIN_M = 150;
   function updatePointers() {
