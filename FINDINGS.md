@@ -39,7 +39,7 @@ its foundations.
 | 7d | Best exit at the destination (addresses): which exit, which end of the train, a green pin | M | 6, 7a | `src/core/exits.ts` | ✅ done |
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
 | 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | ✅ done |
-| 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | – | – |
+| 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | `src/core/pins.ts` | ✅ done |
 | 11 | Tap a station or train in the camera for a short card about it | M | – | – | – |
 
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
@@ -985,6 +985,22 @@ of the train to ride in: "… [U6] Giselastraße · north-east exit, back of tra
   screen), in the camera and on the map, once you're within 1.5 km of it. It stays shown right
   next to the exit, unlike the landmarks.
 - **Not for station destinations:** with no place to aim for there's no "best" exit.
+
+### Your pins (item 10, 2026-12-06)
+
+Places you want to find again from anywhere, like your hotel.
+
+- **Adding one:**
+  - "📌 Pin where I am" in "Where to?" (empty search) asks for a name ("Hotel" suggested) and pins
+    your current position. Handy when you're standing at the hotel.
+  - 📌 next to an address result, or next to a recent address, pins that place (tap again to
+    unpin).
+- **Seeing them:** violet pins, the same kind as the city-centre pin (edge arrow when off screen),
+  in the camera and on the map, at any distance. Hidden within 150 m, as for the landmarks.
+  Settings › "Your pins" switches them all off.
+- **Using them:** listed first in "Where to?" with distance and nearest station; tap to go there
+  (planned like an address, with the best exit), ✕ to remove.
+- Stored on the phone only (localStorage `mvg-ar.pins`, at most 10).
 
 ## Open questions / next steps
 

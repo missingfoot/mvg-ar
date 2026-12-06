@@ -20,6 +20,8 @@ export interface Landmark {
   north: number;
   /** pin colour; amber by default */
   colour?: string;
+  /** the Settings layer that switches it off, when not `key` (e.g. 'pins') */
+  layer?: string;
   /** shown only within this distance, metres */
   maxM?: number;
 }

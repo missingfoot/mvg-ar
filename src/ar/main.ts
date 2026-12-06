@@ -18,6 +18,7 @@ import { LAYERS, loadLayers, saveLayers, type LayerKey } from './layers.ts';
 import { addRecent, loadRecents, removeRecent, saveRecents, type Recent } from '../core/recents.ts';
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { bestExit, type ExitAdvice } from '../core/exits.ts';
+import { addPin, hasPin, loadPins, removePin, savePins, type Pin } from '../core/pins.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -827,6 +828,31 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let planAt = 0;
   /** destinations picked before, newest first: one tap away when the search box is empty */
   let recents: Recent[] = loadRecents().filter((r) => stationNames.includes(r.name));
+  /** your own pins (hotel...): shown like the city-centre pin, listed first in "Where to?" */
+  let pins: Pin[] = loadPins();
+  const setPins = (next: Pin[]) => {
+    pins = next;
+    savePins(pins);
+    refreshPinMarks();
+  };
+  /** a 📌 button that pins or unpins a place */
+  function pinButton(pin: Pin, onChange?: () => void) {
+    const x = document.createElement('button');
+    x.className = 'wrDel wrPin';
+    const show = () => {
+      const on = hasPin(pins, pin.label);
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-label', `${on ? 'Unpin' : 'Pin'} ${pin.label}`);
+    };
+    x.textContent = '📌';
+    show();
+    x.addEventListener('click', () => {
+      setPins(hasPin(pins, pin.label) ? removePin(pins, pin.label) : addPin(pins, pin));
+      show();
+      onChange?.();
+    });
+    return x;
+  }
   const setDest = (name: string | null, label?: string, refresh = true, place?: { lat: number; lon: number }) => {
     dest = name ? { name, label: label ?? name, ids: new Set(data.stations.filter((st) => st.name === name).map((st) => st.id)) } : null;
     if (dest && place) dest.place = { ...place, ...geoToLocal(place.lat, place.lon) };
@@ -941,22 +967,63 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     b.innerHTML = '<span></span><small></small>';
     b.firstElementChild!.textContent = pl.label;
     b.lastElementChild!.textContent = `${pl.detail ? `${pl.detail} · ` : ''}U-Bahn ${near.c.name}, ${formatDistance(near.d)}`;
-    b.addEventListener('click', () => {
-      setDest(near.c.name, pl.label, true, { lat: pl.lat, lon: pl.lon });
-      showWhere(false);
-    });
-    return b;
+    b.addEventListener('click', () => goToPlace(pl));
+    const row = document.createElement('div');
+    row.className = 'wrRow';
+    row.append(b, pinButton({ label: pl.label, lat: pl.lat, lon: pl.lon }));
+    return row;
+  }
+  /** an address, place or pin as the destination: ends at the station the plan picks near it */
+  function goToPlace(pl: { label: string; lat: number; lon: number }) {
+    const l = geoToLocal(pl.lat, pl.lon);
+    setDest(nearestStationTo(l.east, l.north).c.name, pl.label, true, { lat: pl.lat, lon: pl.lon });
+    showWhere(false);
   }
   function renderRecents(box: HTMLElement) {
-    if (!recents.length) {
-      box.replaceChildren();
-      return;
-    }
-    const head = document.createElement('div');
-    head.className = 'wrHead';
-    head.textContent = 'Recent';
-    box.replaceChildren(
-      head,
+    const again = () => renderRecents(box);
+    const heading = (t: string) => {
+      const h = document.createElement('div');
+      h.className = 'wrHead';
+      h.textContent = t;
+      return h;
+    };
+    // your pins first (tap to go, ✕ to remove), then "pin where I am" (say, at your hotel)
+    const pinRows = pins.map((pn) => {
+      const l = geoToLocal(pn.lat, pn.lon);
+      const near = nearestStationTo(l.east, l.north);
+      const row = document.createElement('div');
+      row.className = 'wrRow';
+      const b = document.createElement('button');
+      b.className = 'wr';
+      b.innerHTML = '<span></span><small></small>';
+      b.firstElementChild!.textContent = `📌 ${pn.label}`;
+      b.lastElementChild!.textContent = `Your pin · ${formatDistance(Math.hypot(l.east - camLocal.east, l.north - camLocal.north))} away · U-Bahn ${near.c.name}`;
+      b.addEventListener('click', () => goToPlace(pn));
+      const x = document.createElement('button');
+      x.className = 'wrDel';
+      x.setAttribute('aria-label', `Remove pin ${pn.label}`);
+      x.textContent = '✕';
+      x.addEventListener('click', () => {
+        setPins(removePin(pins, pn.label));
+        again();
+      });
+      row.append(b, x);
+      return row;
+    });
+    const here = document.createElement('button');
+    here.className = 'wr wrHere';
+    here.innerHTML = '<span>📌 Pin where I am</span><small>Your hotel, say: find your way back from anywhere</small>';
+    here.addEventListener('click', () => {
+      const name = prompt('Name this pin', pins.some((p) => p.label === 'Hotel') ? '' : 'Hotel')?.trim();
+      if (!name) return;
+      const g = localToGeo(camLocal.east, camLocal.north);
+      setPins(addPin(pins, { label: name, lat: g.lat, lon: g.lon }));
+      again();
+    });
+    box.replaceChildren(...(pins.length ? [heading('Your pins'), ...pinRows] : []), here);
+    if (!recents.length) return;
+    box.append(
+      heading('Recent'),
       ...recents.map((r) => {
         const row = document.createElement('div');
         row.className = 'wrRow';
@@ -976,9 +1043,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         x.addEventListener('click', () => {
           recents = removeRecent(recents, r.label);
           saveRecents(recents);
-          renderRecents(box);
+          again();
         });
-        row.append(b, x);
+        const pl = placeOf(r);
+        if (pl) row.append(b, pinButton({ label: r.label, ...pl }, again), x);
+        else row.append(b, x);
         return row;
       }),
     );
@@ -1366,6 +1435,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     el.style.setProperty('--lm', l.colour ?? '');
     return el;
   }
+  // your pins: violet, at any distance (the hotel 5 km away is the point)
+  let pinMarks: Landmark[] = [];
+  function refreshPinMarks() {
+    for (const [k, el] of lmEls) if (k.startsWith('pin:') && !hasPin(pins, k.slice(4))) (el.remove(), lmEls.delete(k));
+    pinMarks = pins.map((p) => ({ key: `pin:${p.label}`, layer: 'pins', title: `📌 ${p.label}`, sub: 'Your pin', ...geoToLocal(p.lat, p.lon), colour: '#b388ff' }));
+  }
+  refreshPinMarks();
   // your exit at the destination: a green pin once you're close (from the platform, say)
   const EXIT_PIN_M = 1500;
   const exitLandmark = (): Landmark | null =>
@@ -1439,13 +1515,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const withBoard = boards.onScreen();
     const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
     const ex = exitLandmark();
-    if (!ex && lmEls.has('exit')) lmEls.get('exit')!.hidden = true;
-    for (const l of ex ? [...landmarks, ex] : landmarks) {
+    for (const el of lmEls.values()) el.hidden = true;
+    for (const l of [...landmarks, ...pinMarks, ...(ex ? [ex] : [])]) {
       const el = lmEl(l);
       const d = Math.hypot(l.east - camLocal.east, l.north - camLocal.north);
-      el.hidden = true;
       // (the exit pin is still useful right next to it: which side of the street)
-      if ((d < LANDMARK_MIN_M && !l.maxM) || d > (l.maxM ?? Infinity) || !(layers[l.key as LayerKey] ?? true)) continue;
+      if ((d < LANDMARK_MIN_M && !l.maxM) || d > (l.maxM ?? Infinity) || !(layers[(l.layer ?? l.key) as LayerKey] ?? true)) continue;
       ptrTmp.set(l.east, engine.groundY(l.east, l.north), -l.north);
       content.localToWorld(ptrTmp);
       cam.worldToLocal(ptrTmp);

@@ -125,6 +125,8 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 .wrWait { color: #9aa4b8; font-size: 13px; margin: 8px 2px; }
 .wrSrc { color: #6f7a90; font-size: 11px; margin: 4px 2px 0; }
 .wrRow { display: flex; align-items: center; gap: 6px; } .wrRow .wr { flex: 1; min-width: 0; }
+.wrPin { font-size: 18px; filter: grayscale(1); opacity: .45; } .wrPin.on { filter: none; opacity: 1; }
+.wrHere span { color: #c9b3ff; }
 .wrDel { flex: none; width: 44px; height: 44px; padding: 0; font-size: 16px; color: #9aa4b8; background: transparent; border: none; }
 .wr small { display: block; color: #9aa4b8; font-size: 12px; } .wr.note { opacity: .85; cursor: default; }
 /* your train: a green band across the whole board, square, no side bar */
