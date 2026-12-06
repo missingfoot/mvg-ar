@@ -870,6 +870,22 @@ It's now an HTML pin in the same layer as the landmark pins, drawn above station
   quotes, different wrapping). The next commit restores the file's own style; there is no formatter
   config in the repo.
 
+### Map: you sit lower when looking towards the horizon (2026-12-06)
+
+On the phone, looking towards the horizon kept you in the middle of the screen. The whole view
+ahead was squeezed into the top half, and the bottom half showed the ground behind you.
+
+- **Now:** you sit lower the more you look up, like a sat-nav: about 80% of the way down near the
+  horizon, just below the middle when looking straight down.
+- **How:** the camera keeps its height and pitch and moves forward along your heading. It's placed
+  exactly, so the line to you lies the chosen amount below the centre of the view.
+- **Tried first, and dropped:** pitching the camera up. That moved the horizon down too and left
+  empty sky across the top half.
+- **Further ahead:** the map draws further by the same distance it moves forward, up to 5 km. The
+  streets are now built to 5.3 km.
+- **The ball:** it's sized by its real distance from the camera, so it doesn't balloon when the
+  camera is close.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

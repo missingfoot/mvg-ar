@@ -37,6 +37,8 @@ const MAP_RANGE_M = 1500;
 const MAP_RANGE_HORIZON_M = 4000;
 /** map view: half of what fits across the screen, metres; the camera distance follows from it */
 const MAP_HALF_WIDTH_M = 700;
+/** map view: never draw further than this (the streets are built this far out), metres */
+const MAP_RANGE_MAX_M = 5000;
 /** map view: camera looks down at this angle when it opens; then it follows the phone's tilt */
 const MAP_TILT_DEG = 55;
 /** ...within these limits (15° = looking across towards the horizon, 88° = straight down) */
@@ -305,7 +307,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   pivot.add(you);
   // faint streets (OSM), under everything else
   // built once out to the horizon range (cheap to draw, avoids rebuilding while you tilt)
-  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north), MAP_RANGE_HORIZON_M + 300, 800);
+  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north), MAP_RANGE_MAX_M + 300, 800);
   streets.group.visible = false;
   content.add(streets.group);
   // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
@@ -365,9 +367,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // nearer when looking across, so the low view isn't a thin strip far away; and draw further
     const down = (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG); // 0 horizon .. 1 down
     dist *= (0.4 + 0.6 * down) * mapZoom;
-    // zoomed out: draw further, so the edge of the view isn't empty (up to the streets' extent)
+    // Like a sat-nav, you sit below the middle of the screen, lower the more you look towards the
+    // horizon, so the ground ahead gets the room (straight down: nearly centred). The camera keeps
+    // its height and pitch and moves forward; the horizon stays put, so no empty sky. Exact: the
+    // direction to you is lowerBy half-screens below the view's centre.
+    const lowerBy = 0.1 + 0.5 * (1 - down);
+    const height = dist * Math.sin(tilt);
+    const below = Math.atan(lowerBy * Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)));
+    const behind = height / Math.tan(Math.min(tilt + below, THREE.MathUtils.degToRad(89))); // camera behind you
+    const ahead = height / Math.tan(tilt) - behind; // what it looks at, ahead of you
+    // zoomed out or looking further ahead: draw further, so the edge of the view isn't empty
     const range = MAP_RANGE_HORIZON_M + (MAP_RANGE_M - MAP_RANGE_HORIZON_M) * down;
-    mapRange = Math.min(MAP_RANGE_HORIZON_M + 300, range * Math.max(1, mapZoom));
+    mapRange = Math.min(MAP_RANGE_MAX_M, range * Math.max(1, mapZoom) + ahead);
     const f = tunnels.fade;
     if (f) {
       f.params.x = mapRange * 0.75;
@@ -381,12 +392,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const diff = ((headingDeg - mapHeading + 540) % 360) - 180;
     mapHeading = (mapHeading + diff * 0.2 + 360) % 360;
     const h = THREE.MathUtils.degToRad(mapHeading);
-    const back = dist * Math.cos(tilt);
-    mapCam.position.set(-Math.sin(h) * back, dist * Math.sin(tilt), Math.cos(h) * back);
+    const fwd = { x: Math.sin(h), z: -Math.cos(h) }; // your heading, in the pivot frame
+    mapCam.position.set(-fwd.x * behind, height, -fwd.z * behind);
     mapCam.far = dist + mapRange * 1.5;
     // the "you" marker keeps about the same size on screen
-    you.scale.setScalar(dist / 1000);
-    mapCam.lookAt(new THREE.Vector3(0, 0, 0).applyMatrix4(pivot.matrixWorld));
+    you.scale.setScalar(Math.hypot(behind, height) / 1000);
+    mapCam.lookAt(new THREE.Vector3(fwd.x * ahead, 0, fwd.z * ahead).applyMatrix4(pivot.matrixWorld));
     mapCam.updateProjectionMatrix();
     mapCam.updateMatrixWorld();
     mapCam.getWorldPosition(mapWorld);
