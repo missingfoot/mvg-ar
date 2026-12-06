@@ -61,10 +61,52 @@ export interface TunnelStyle {
   glow: boolean;
   chunkLength: number;
   sampleStep: number;
+  /** thin and fade the tube with horizontal distance from the viewer (AR), metres */
+  fade?: { start: number; end: number; minScale: number };
 }
 
 export const DESKTOP_TUNNEL: TunnelStyle = { radius: 4, opacity: 0.55, glow: false, chunkLength: 400, sampleStep: 10 };
-export const AR_TUNNEL: TunnelStyle = { radius: 3.5, opacity: 0.45, glow: true, chunkLength: 150, sampleStep: 5 };
+export const AR_TUNNEL: TunnelStyle = {
+  radius: 3.5,
+  opacity: 0.45,
+  glow: true,
+  chunkLength: 150,
+  sampleStep: 5,
+  fade: { start: 250, end: 1500, minScale: 0.3 },
+};
+
+/** shared by all tunnel materials of one buildTunnels call; set `cam` every frame (content frame) */
+export interface TunnelFade {
+  cam: THREE.Vector3;
+  /** chunks further than this are hidden (fully faded) */
+  end: number;
+}
+
+/**
+ * Shader patch: shrink the tube towards its centre line and fade it out between fade.start and
+ * fade.end metres (horizontal) from the viewer, so lines run off into the distance instead of
+ * stopping. Tube vertices sit at centre + normal * radius, which gives the centre line back.
+ */
+function addFade(mat: THREE.Material, style: TunnelStyle, cam: THREE.Vector3) {
+  const f = style.fade!;
+  mat.onBeforeCompile = (shader) => {
+    mat.userData.shader = shader; // for console debugging
+    shader.uniforms.uFadeCam = { value: cam };
+    shader.uniforms.uFade = { value: new THREE.Vector4(f.start, f.end, f.minScale, style.radius) };
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'uniform vec3 uFadeCam;\nuniform vec4 uFade;\nvarying float vFade;\nvoid main() {')
+      .replace(
+        '#include <begin_vertex>',
+        `float fadeT = smoothstep(uFade.x, uFade.y, length(position.xz - uFadeCam.xz));
+vec3 transformed = position - normal * uFade.w * (1.0 - mix(1.0, uFade.z, fadeT));
+vFade = 1.0 - fadeT;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying float vFade;\nvoid main() {')
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity * vFade * vFade );');
+  };
+  mat.customProgramCacheKey = () => 'tunnel-fade';
+}
 
 export interface TunnelChunk {
   mesh: THREE.Mesh;
@@ -75,10 +117,11 @@ export interface TunnelChunk {
 }
 
 /** Smooth tube per line, split into chunks so far-away parts can be hidden. */
-export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.Group; chunks: TunnelChunk[] } {
+export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.Group; chunks: TunnelChunk[]; fade: TunnelFade | null } {
   const group = new THREE.Group();
   group.name = 'tunnels';
   const chunks: TunnelChunk[] = [];
+  const fade: TunnelFade | null = style.fade ? { cam: new THREE.Vector3(), end: style.fade.end } : null;
   for (const g of net.lines.values()) {
     const colour = new THREE.Color(g.colour);
     const mat = style.glow
@@ -98,6 +141,7 @@ export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.G
           roughness: 0.6,
           side: THREE.DoubleSide,
         });
+    if (fade) addFade(mat, style, fade.cam);
     for (let s0 = 0; s0 < g.length; s0 += style.chunkLength) {
       const s1 = Math.min(g.length, s0 + style.chunkLength + style.sampleStep); // overlap one step
       const pts: THREE.Vector3[] = [];
@@ -120,7 +164,7 @@ export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.G
       group.add(mesh);
     }
   }
-  return { group, chunks };
+  return { group, chunks, fade };
 }
 
 export interface StationMarker {

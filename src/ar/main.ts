@@ -563,8 +563,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       if (ok) inRange++;
       return ok;
     });
+    // tunnels thin out and fade with distance (shader), hidden only once fully faded
+    tunnels.fade?.cam.copy(camContent);
     for (const c of tunnels.chunks) {
-      c.mesh.visible = Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) - c.radius < RANGE_M;
+      c.mesh.visible = Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) - c.radius < (tunnels.fade?.end ?? RANGE_M);
     }
     for (const m of stations.markers) {
       m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < RANGE_M + 100;

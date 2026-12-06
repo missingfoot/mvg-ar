@@ -475,6 +475,17 @@ board drawn once a second, and which ones are shown (up to 2 within 30°) is dec
 frame**. A board appears the moment you turn to it. Your own station's board now follows smoothly
 in front of you instead of jumping once a second.
 
+### Tunnels fade into the distance (2026-12-06)
+Tunnel lines used to stop dead 500 m away: they are built in 150 m pieces, and pieces further
+than 500 m were simply hidden. Now a small shader thins and fades each tube with its horizontal
+distance from you:
+- Up to 250 m the tube is at full size and brightness.
+- From 250 m to 1.5 km it shrinks to 30 % of its radius and fades out.
+- Pieces are only hidden beyond 1.5 km, where they are already invisible.
+
+These are first-guess values, set in `AR_TUNNEL.fade` in `src/render/objects.ts`. The debug map is
+unchanged.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
