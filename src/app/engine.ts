@@ -10,6 +10,7 @@ import depthsUrl from '../../data/manual/station-depths.json?url';
 import pollUrl from '../../data/manual/live-poll-stations.json?url';
 import terrainMetaUrl from '../../data/build/terrain.json?url';
 import terrainBinUrl from '../../data/build/terrain.bin?url';
+import streetsUrl from '../../data/build/streets.bin?url';
 import { localToGeo } from '../core/geo.ts';
 import { Terrain, type TerrainMeta } from '../core/terrain.ts';
 import { buildNetwork, ELEVATION_DATUM, type Network, type NetworkOptions } from '../core/network.ts';
@@ -38,6 +39,8 @@ export interface AppData {
   pollStations: { globalId: string; name: string; lines: string[] }[];
   /** DGM5 ground heights near the network (null if it failed to load) */
   terrain: Terrain | null;
+  /** streets for the map view, see scripts/streets.ts for the format (null if it failed to load) */
+  streets: Int16Array | null;
 }
 
 export async function loadData(): Promise<AppData> {
@@ -61,7 +64,17 @@ export async function loadData(): Promise<AppData> {
   } catch (e) {
     console.warn('terrain not available, assuming flat ground', e);
   }
+  let streets: Int16Array | null = null;
+  try {
+    const r = await fetch(streetsUrl);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const buf: ArrayBuffer = await r.arrayBuffer();
+    streets = new Int16Array(buf);
+  } catch (e) {
+    console.warn('streets not available', e);
+  }
   return {
+    streets,
     lines: lines.lines,
     stations: stations.stations,
     entrances: entrances.entrances,

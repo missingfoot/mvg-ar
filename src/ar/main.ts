@@ -21,6 +21,7 @@ import { describeArrival, RouteIndex } from '../core/route.ts';
 import { search } from '../core/destination.ts';
 import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
+import { StreetLayer } from '../render/streets.ts';
 import { EntranceLayer } from '../render/entrances.ts';
 import { DomBoards, type BoardContent } from './boards.ts';
 
@@ -252,8 +253,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   you.add(cone, dot, ring);
   you.visible = false;
   pivot.add(you);
-  const grid = new THREE.GridHelper(4000, 40, 0x56607a, 0x343b4d);
+  // grid fainter than the streets: it's only there for scale
+  const grid = new THREE.GridHelper(4000, 40, 0x2c3242, 0x232835);
   grid.visible = false;
+  // faint streets (OSM), just above the grid and under everything else
+  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north));
+  streets.group.visible = false;
+  content.add(streets.group);
   // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
   grid.renderOrder = -100;
   for (const m of [grid.material].flat()) Object.assign(m, { depthTest: false, depthWrite: false });
@@ -291,7 +297,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('mapBtn').textContent = on ? 'Camera' : 'Map';
     document.body.classList.toggle('mapmode', on);
     scene.background = on ? new THREE.Color('#141821') : null;
-    you.visible = grid.visible = on;
+    you.visible = grid.visible = streets.group.visible = on;
     $('mapLabels').hidden = !on;
     $('mapNorth').hidden = !on;
     if (on) mapHeading = headingDeg; // start facing where you look
@@ -311,6 +317,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     trains.highlightLabelRange = on ? 4000 : 1500;
   }
   function updateMap() {
+    streets.update(camLocal.east, camLocal.north);
     // you: at your height (street, or the platform underground); the cone turns with the phone
     you.position.set(0, camera.position.y - EYE_HEIGHT + 0.5, 0);
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);

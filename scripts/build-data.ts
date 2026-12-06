@@ -9,6 +9,7 @@ import { buildGtfs } from './gtfs.ts';
 import { buildOsm } from './osm.ts';
 import { buildEntrances } from './entrances.ts';
 import { buildTerrain } from './terrain.ts';
+import { buildStreets } from './streets.ts';
 import { estimateDepths } from './depths.ts';
 import { combine, type DepthObservation } from '../src/core/depthlog.ts';
 
@@ -33,6 +34,9 @@ async function main() {
   console.log('1a2. Station entrances and lifts (Overpass)');
   const ent = await buildEntrances(RAW, refresh, osm.stations);
   warnings.push(...ent.warnings);
+
+  console.log('1a2b. Streets for the map view (Overpass)');
+  await buildStreets(RAW, BUILD, refresh);
 
   console.log('1a3. Terrain (DGM5, Bayerische Vermessungsverwaltung)');
   const terrainPoints = [
