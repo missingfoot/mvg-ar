@@ -121,3 +121,9 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
   padding: 2px 6px; border-radius: 6px; background: rgba(16,20,28,.8); color: #fff; transform-origin: 0 0; }
 #mapLabels .ml.dest { background: #2ecc71; color: #08210f; }
 body.mapmode video { visibility: hidden; }
+/* map compass: the needle's red end and the N point north */
+#mapNorth { position: fixed; z-index: 1360; right: 14px; top: calc(env(safe-area-inset-top) + 100px); width: 40px; height: 40px;
+  border-radius: 50%; background: rgba(16,20,28,.85); box-shadow: 0 1px 6px rgba(0,0,0,.4); pointer-events: none; }
+#mapNorth::before { content: ''; position: absolute; left: 50%; top: 5px; margin-left: -5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 13px solid #e74c3c; }
+#mapNorth span { position: absolute; left: 0; right: 0; top: 19px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; }

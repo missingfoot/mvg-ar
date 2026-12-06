@@ -260,6 +260,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   content.add(grid);
   const mapLabelEls = new Map<string, HTMLElement>();
   const mapWorld = new THREE.Vector3();
+  /** heading the map is turned to (follows the phone, smoothed), degrees */
+  let mapHeading = 0;
   /** each frame in map mode, before trains are placed: the overview camera follows you */
   function placeMapCam() {
     pivot.updateMatrixWorld(true);
@@ -267,7 +269,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // far enough that MAP_HALF_WIDTH_M fits either side on a narrow portrait screen
     const dist = MAP_HALF_WIDTH_M / (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
     const tilt = THREE.MathUtils.degToRad(MAP_TILT_DEG);
-    mapCam.position.set(0, dist * Math.sin(tilt), dist * Math.cos(tilt));
+    // heading-up, like a car sat-nav: the camera stays behind you, so the world turns around you.
+    // A little extra smoothing on top of the sensor's, so the map doesn't shiver.
+    const diff = ((headingDeg - mapHeading + 540) % 360) - 180;
+    mapHeading = (mapHeading + diff * 0.2 + 360) % 360;
+    const h = THREE.MathUtils.degToRad(mapHeading);
+    const back = dist * Math.cos(tilt);
+    mapCam.position.set(-Math.sin(h) * back, dist * Math.sin(tilt), Math.cos(h) * back);
     mapCam.far = dist * 3;
     // the "you" marker keeps about the same size on screen
     you.scale.setScalar(dist / 1000);
@@ -285,6 +293,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     scene.background = on ? new THREE.Color('#141821') : null;
     you.visible = grid.visible = on;
     $('mapLabels').hidden = !on;
+    $('mapNorth').hidden = !on;
+    if (on) mapHeading = headingDeg; // start facing where you look
     trains.view!.labelRange = on ? 0 : 400; // in the map only your (or missed) trains keep a label
     trains.view!.cam = on ? mapWorld : camWorld; // labels are sized for the camera that draws them
     // tunnels: fade out at the map's edge instead of a few hundred metres away, and drawn thicker
@@ -304,6 +314,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // you: at your height (street, or the platform underground); the cone turns with the phone
     you.position.set(0, camera.position.y - EYE_HEIGHT + 0.5, 0);
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
+    // compass: N points to north on the turned map
+    $('mapNorth').style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
     // grid on the ground around you, snapped to its spacing so it doesn't slide
     grid.position.set(Math.round(camLocal.east / 100) * 100, groundAt.y, -Math.round(camLocal.north / 100) * 100);
     // station names

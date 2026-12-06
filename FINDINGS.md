@@ -209,8 +209,12 @@ and reappeared further ahead.
 ### Map view (2026-12-06)
 The Departures button is gone: boards and station arrows are always on. In its place, **Map**
 switches to a 3D overview (the button then reads "Camera" to go back):
-- a second camera about 55° above the horizon, north up, far enough that ±700 m fits across the
-  portrait screen. Being far away, the perspective is nearly isometric;
+- a second camera about 55° above the horizon, far enough that ±700 m fits across the portrait
+  screen. Being far away, the perspective is nearly isometric;
+- **heading-up** (changed 2026-12-06, your feedback: like a car sat-nav, keeping the AR
+  convention). You stay at the centre with your cone pointing up the screen, and the world turns
+  around you as you turn. The map heading follows the phone with a little extra smoothing. A
+  compass (red needle and N) in the top right shows where north is;
 - **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
   the platform when you're underground);
 - a ground grid (100 m squares) for scale, station names (destination in green), trains within
