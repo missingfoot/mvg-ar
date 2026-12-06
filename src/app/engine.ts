@@ -98,6 +98,9 @@ export class SimClock {
   }
 }
 
+/** how long a live correction is kept after it was last seen in the feed */
+const REMEMBER_MS = 20 * 60_000;
+
 /** how far ahead station countdowns look */
 const LOOKAHEAD_MS = 30 * 60_000;
 
@@ -111,6 +114,12 @@ export class Engine {
   private tripByKey = new Map<string, TripInstance>();
   private tripWindow: [number, number] = [0, 0];
   private corrections: Correction[] = [];
+  /**
+   * Live corrections remembered per trip stop. A departure drops out of MVG's list once the train
+   * has left that station; without this memory the train's delay fell back to the timetable and it
+   * jumped about a minute ahead, then back again when the next station reported the delay.
+   */
+  private remembered = new Map<string, { c: Correction; seen: number }>();
   unmatched: LiveDeparture[] = [];
   private gidOf: (id: string) => string | null | undefined;
   liveEnabled = true;
@@ -152,7 +161,10 @@ export class Engine {
       return;
     }
     const m = matchDepartures(this.trips, this.live.departures(), this.gidOf);
-    this.corrections = m.corrections;
+    const now = Date.now();
+    for (const c of m.corrections) this.remembered.set(`${c.tripKey}#${c.stopIndex}`, { c, seen: now });
+    for (const [k, v] of this.remembered) if (now - v.seen > REMEMBER_MS || !this.tripByKey.has(v.c.tripKey)) this.remembered.delete(k);
+    this.corrections = [...this.remembered.values()].map((v) => v.c);
     this.unmatched = m.unmatched;
   }
 

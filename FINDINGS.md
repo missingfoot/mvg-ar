@@ -188,6 +188,24 @@ On the platform at Alte Heide the real train was a little **ahead** of the 3D on
   few times, and set Lead to the average gap. A per-line or "MVG rounds up/down" rule can follow if
   the gap turns out to be consistent.
 
+### Trains jumping back and forth (2026-12-06)
+Seen in testing: a train ran along, vanished and reappeared behind itself, ran on, then vanished
+and reappeared further ahead.
+- **Cause:** live delays come from the departure lists of polled stations, refreshed every 30 s. A
+  departure leaves the list once the train has left that station, so its correction disappeared.
+  The train fell back to its timetable position, about a minute's travel ahead. When the next
+  station's list reported the delay again it jumped back. With whole-minute delays each jump is a
+  few hundred metres.
+- **Fix 1, remember delays** (`Engine.remembered`): a matched correction is kept per trip stop for
+  20 min after it was last seen (or until the trip leaves the loaded window). Newer corrections at
+  later stops still take over from there on.
+- **Fix 2, slide corrections** (`TrainLayer.smoothed`): when a train's computed position moves
+  more than it could have travelled since the last frame, the drawn train keeps its place and the
+  gap decays (time constant 1.2 s, settled in about 4 s). Real motion is untouched. Changing the
+  Lead slider slides too. Off in the debug map, whose time scrubber jumps on purpose.
+- Checked headless: adding a minute of lead slid a U3 about 300 m smoothly over about 5 s. Fix 1 can only
+  be checked with live data on the phone.
+
 ### Entrance icons: escalators and step-free (2026-12-06)
 Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:
 - Under the U sign: an **escalator** icon (arrows: ↓ down into the station, ↑ up only, both, or

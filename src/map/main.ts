@@ -59,6 +59,7 @@ async function main() {
   let stations = buildStations(engine.net);
   underground.add(tunnels.group, stations.group);
   const trains = new TrainLayer(() => engine.net);
+  trains.smoothing = false; // the time scrubber jumps on purpose
   underground.add(trains.group);
 
   // station labels: one per station, at the first line's platform

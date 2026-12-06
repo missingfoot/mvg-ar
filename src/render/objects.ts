@@ -318,12 +318,42 @@ export class TrainLayer {
     return m;
   }
 
+  /**
+   * Slide instead of jump: when a train's computed position jumps (a new live delay, the timing
+   * lead changed), the drawn train glides to it over a few seconds rather than vanishing and
+   * reappearing. Off for the debug map's time scrubber, where jumps are wanted.
+   */
+  smoothing = true;
+  /** time constant of the slide, seconds (about 3x this to settle) */
+  smoothingTau = 1.2;
+  private smooth = new Map<string, { track: string; target: number; offset: number; at: number }>();
+
+  /** drawn position along the track: the computed one plus a correction offset that decays */
+  private smoothed(t: Train, now: number): number {
+    const target = t.distanceAlongTrack;
+    const st = this.smooth.get(t.id);
+    if (!this.smoothing || !st || st.track !== t.track || now - st.at > 2000) {
+      this.smooth.set(t.id, { track: t.track, target, offset: 0, at: now });
+      return target;
+    }
+    const dt = (now - st.at) / 1000;
+    const delta = target - st.target;
+    // more than the train could have moved in that time: a correction, not motion
+    if (Math.abs(delta) > t.speed * dt * 1.5 + 3) st.offset = st.target + st.offset - target;
+    st.offset *= Math.exp(-dt / this.smoothingTau);
+    if (Math.abs(st.offset) < 0.05 || Math.abs(st.offset) > 3000) st.offset = 0;
+    st.target = target;
+    st.at = now;
+    return target + st.offset;
+  }
+
   update(trains: Train[], filter?: (t: Train, pos: THREE.Vector3) => boolean) {
     const net = this.net();
     const seen = new Set<string>();
+    const now = performance.now();
     for (const t of trains) {
       if (this.visibleLines.size && !this.visibleLines.has(t.line)) continue;
-      const p = pointAt(net, t.track, t.direction, t.distanceAlongTrack);
+      const p = pointAt(net, t.track, t.direction, this.smoothed(t, now));
       const pos = new THREE.Vector3(p.x, p.y + TRAIN_DIMENSIONS.height / 2, p.z);
       if (filter && !filter(t, pos)) continue;
       seen.add(t.id);
@@ -380,6 +410,7 @@ export class TrainLayer {
       }
     }
     this.glowMat.opacity = 0.22 + 0.16 * Math.sin(performance.now() / 250);
+    for (const [id, st] of this.smooth) if (now - st.at > 5000) this.smooth.delete(id);
     for (const [id, obj] of this.meshes) {
       if (!seen.has(id)) {
         this.disposeLabel(obj);
