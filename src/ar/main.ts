@@ -770,7 +770,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       nearestName = nearby[0]?.c.name ?? null;
     }
     const sheetH = $('sheet').getBoundingClientRect().height;
-    const vp: Viewport = { width: innerWidth, height: innerHeight, top: 60, bottom: sheetH + 10, left: 12, right: 12 };
+    // below the badges and the destination chip, above the bottom sheet
+    const top = Math.min(innerHeight / 2, Math.max(60, $('stack').getBoundingClientRect().bottom + 12));
+    const vp: Viewport = { width: innerWidth, height: innerHeight, top, bottom: sheetH + 10, left: 12, right: 12 };
     camera.updateMatrixWorld();
     const withBoard = boards.onScreen();
     const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
@@ -807,7 +809,20 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       // the name sits on the screen side of the arrow
       const edge = edgeOf(o.x, o.y, vp);
       if (pl.dataset.edge !== edge) pl.dataset.edge = edge;
+      pl.style.left = pl.style.top = pl.style.bottom = '';
     });
+    // names along the top/bottom edge: one row each (arrows there sit close together), kept on screen
+    for (const edge of ['top', 'bottom'] as const) {
+      const on = off.map((o, i) => ({ o, el: ptrEls[i] })).filter(({ o }) => edgeOf(o.x, o.y, vp) === edge);
+      on.sort((a, b) => a.o.x - b.o.x);
+      on.forEach(({ o, el }, row) => {
+        const pl = el.children[1] as HTMLElement;
+        const w = pl.offsetWidth;
+        const left = Math.min(innerWidth - 6 - w, Math.max(6, o.x - w / 2)) - o.x;
+        pl.style.left = `${left.toFixed(0)}px`;
+        pl.style[edge] = `${14 + row * 22}px`;
+      });
+    }
   }
 
   /**

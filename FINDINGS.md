@@ -133,8 +133,10 @@ ones.
 - **Station notes:** Olympia-Einkaufszentrum is labelled as a shopping centre, not the Olympic Park.
 - **Boards:**
   - Rows whose train calls at the destination are highlighted green and sorted first, with
-    "✓ To X: N stops, there in M min". The time comes from the timetable, delay-adjusted when
+    "✓ To X: N stops, there in M min" (shortened, see below). The time comes from the timetable, delay-adjusted when
     live.
+  - (2026-12-06, your feedback) a train that goes there drops its "Calling at" marquee and shows
+    just "Olympiazentrum · 9 stops · ETA 26 min": no check mark, nothing else to read.
   - Other rows are dimmed.
   - If only the second train of a row goes there (short trips), the row says "Not this one: the
     train in N min goes to X".
@@ -533,6 +535,11 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
     that station's board is on screen, so a station never shows both.
   - Boards now show out to 1.5 km (was 700 m), the same as the arrows, so turning towards any
     arrow brings up its board.
+  - Arrows stay below the destination chip. Names along the top/bottom edge get one row each.
+  - **Bug fixed:** while the docked board covered more than half the screen, arrows for stations
+    behind you were placed hundreds of millions of px off screen. The screen centre was inside the
+    keep-out zone, which flipped the sign of the edge maths. They're now placed from the centre of
+    the free area (regression test in `test/pointers.test.ts`).
   - The nearest station's arrow is green and slightly larger; the others are white and fade with distance.
   - Stations behind you get a left or right arrow (the way to turn).
   - Arrows sharing an edge are spread apart so they don't overlap.

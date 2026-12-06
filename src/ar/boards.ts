@@ -156,8 +156,9 @@ class Board {
     r.root.classList.toggle('go', !!ma);
     r.root.classList.toggle('nogo', !!dest && !ma && !mb);
     const mins = (ms: number) => `${Math.max(1, Math.ceil((ms - now) / 60_000))} min`;
+    // your train: just where, how many stops and when you get there; its calling list is noise
     const togo = ma
-      ? `✓ To ${dest!.name}: ${ma.stops} stop${ma.stops > 1 ? 's' : ''}, there in ${mins(ma.arrMs)}`
+      ? `${dest!.name} · ${ma.stops} stop${ma.stops > 1 ? 's' : ''} · ETA ${mins(ma.arrMs)}`
       : mb
         ? `Not this one: the train in ${countdown(b!, now)} goes to ${dest!.name}`
         : '';
@@ -173,7 +174,8 @@ class Board {
     const info = a ? this.describe(a, hereName) : null;
     setText(r.short, info?.shortOf ? `Ends here, not at ${info.shortOf}` : '');
     r.short.hidden = !r.short.textContent;
-    const text = info ? callingText(info) : '';
+    r.box.hidden = !!ma;
+    const text = info && !ma ? callingText(info) : '';
     if (text !== r.calling) {
       r.calling = text;
       this.setMarquee(r, text);
@@ -191,6 +193,7 @@ class Board {
     r.mq = null;
     r.track.style.transform = '';
     r.track.replaceChildren(el('span', '', text));
+    if (!text) return;
     requestAnimationFrame(() => {
       if (r.calling !== text) return;
       if (!r.box.clientWidth) {

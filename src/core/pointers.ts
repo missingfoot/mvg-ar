@@ -42,8 +42,10 @@ export function placePointer(cx: number, cy: number, cz: number, vFovDeg: number
     dy *= 0.3;
     dx = Math.sign(dx) * Math.max(Math.abs(dx), Math.abs(dy) * 2, 1e-6) * 1e6;
   }
-  const ox = vp.width / 2;
-  const oy = vp.height / 2;
+  // from the centre of the free area: with a tall docked board the screen centre is inside the
+  // keep-out zone and the edge maths would flip sign (pointers flew off screen)
+  const ox = (vp.left + vp.width - vp.right) / 2;
+  const oy = (vp.top + vp.height - vp.bottom) / 2;
   const tx = dx > 0 ? (vp.width - vp.right - ox) / dx : dx < 0 ? (vp.left - ox) / dx : Infinity;
   const ty = dy > 0 ? (vp.height - vp.bottom - oy) / dy : dy < 0 ? (vp.top - oy) / dy : Infinity;
   const t = Math.min(tx, ty);

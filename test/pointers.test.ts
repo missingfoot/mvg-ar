@@ -15,7 +15,7 @@ describe('placePointer', () => {
     const p = placePointer(100, 0, -10, FOV, vp);
     expect(p.onScreen).toBe(false);
     expect(p.x).toBeCloseTo(390);
-    expect(p.y).toBeCloseTo(400);
+    expect(p.y).toBeCloseTo(375) // middle of the free area (50..700);
     if (!p.onScreen) expect(p.angle).toBeCloseTo(0);
   });
   it('above the view goes to the top margin, pointing up', () => {
@@ -34,6 +34,20 @@ describe('placePointer', () => {
   it('respects the bottom margin', () => {
     const p = placePointer(0, -100, -10, FOV, vp);
     expect(p.y).toBeCloseTo(700);
+  });
+});
+
+describe('placePointer with a tall bottom sheet', () => {
+  it('keeps pointers for stations behind you on screen when the sheet covers more than half', () => {
+    const tall: Viewport = { width: 390, height: 844, top: 90, bottom: 470, left: 12, right: 12 };
+    for (const [x, y] of [[1, -0.2], [-1, -0.2], [1, 0.2], [-1, 0.2]]) {
+      const p = placePointer(x * 100, y * 100, 50, FOV, tall);
+      expect(p.onScreen).toBe(false);
+      expect(p.x).toBeGreaterThanOrEqual(tall.left - 0.01);
+      expect(p.x).toBeLessThanOrEqual(tall.width - tall.right + 0.01);
+      expect(p.y).toBeGreaterThanOrEqual(tall.top - 0.01);
+      expect(p.y).toBeLessThanOrEqual(tall.height - tall.bottom + 0.01);
+    }
   });
 });
 
