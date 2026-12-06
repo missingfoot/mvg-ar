@@ -76,6 +76,88 @@ export function uSign(): THREE.Sprite {
 }
 
 /** Lift sign: blue square, white lift car with up/down arrows (shared texture). */
+/**
+ * Small icon strip for an entrance pole: escalator (with direction arrows relative to the street:
+ * down into the station, up out of it) and step-free (wheelchair symbol). Cached per combination.
+ */
+const amenityTex = new Map<string, { tex: THREE.CanvasTexture; aspect: number }>();
+export function amenitySign(escalator: 'down' | 'up' | 'both' | 'yes' | undefined, stepFree: boolean): { sprite: THREE.Sprite; aspect: number } | null {
+  const icons = [escalator ? `esc-${escalator}` : '', stepFree ? 'wc' : ''].filter(Boolean);
+  if (!icons.length) return null;
+  const key = icons.join('|');
+  let t = amenityTex.get(key);
+  if (!t) {
+    const S = 128;
+    const { c, ctx } = canvas(S * icons.length + 8 * (icons.length - 1), S);
+    icons.forEach((icon, k) => {
+      const x0 = k * (S + 8);
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, x0 + 2, 2, S - 4, S - 4, 16);
+      ctx.fill();
+      ctx.fillStyle = UBAHN_BLUE;
+      roundRect(ctx, x0 + 8, 8, S - 16, S - 16, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (icon.startsWith('esc')) {
+        // stairs rising to the right
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(x0 + 22, 100);
+        for (let i = 0; i < 4; i++) {
+          ctx.lineTo(x0 + 22 + i * 16, 100 - i * 16 - 16);
+          ctx.lineTo(x0 + 38 + i * 16, 100 - i * 16 - 16);
+        }
+        ctx.stroke();
+        const arrow = (x: number, y: number, up: boolean) => {
+          ctx.beginPath();
+          ctx.moveTo(x - 12, y + (up ? 8 : -8));
+          ctx.lineTo(x + 12, y + (up ? 8 : -8));
+          ctx.lineTo(x, y + (up ? -10 : 10));
+          ctx.closePath();
+          ctx.fill();
+        };
+        const dir = icon.slice(4);
+        if (dir === 'up') arrow(x0 + 34, 40, true);
+        if (dir === 'down') arrow(x0 + 34, 40, false);
+        if (dir === 'both') {
+          arrow(x0 + 28, 32, true);
+          arrow(x0 + 28, 58, false);
+        }
+      } else {
+        // wheelchair (simplified international symbol of access)
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(x0 + 58, 34, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x0 + 56, 50);
+        ctx.lineTo(x0 + 58, 76);
+        ctx.lineTo(x0 + 84, 76);
+        ctx.lineTo(x0 + 94, 98);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x0 + 57, 62);
+        ctx.lineTo(x0 + 76, 62);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x0 + 56, 82, 22, Math.PI * 0.7, Math.PI * 2.2);
+        ctx.stroke();
+      }
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    t = { tex, aspect: c.width / c.height };
+    amenityTex.set(key, t);
+  }
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: t.tex, transparent: true, depthTest: false, depthWrite: false }));
+  sprite.renderOrder = 10;
+  sprite.center.set(0.5, 1); // hangs below the U sign
+  return { sprite, aspect: t.aspect };
+}
+
 export function liftSign(): THREE.Sprite {
   if (!liftTex) {
     const { c, ctx } = canvas(128, 128);

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { pointAt, type Network } from '../core/network.ts';
 import { geoToLocal } from '../core/geo.ts';
 import type { EntranceData } from '../core/types.ts';
-import { keepScreenSize, liftSign, textPlate, uSign } from './labels.ts';
+import { amenitySign, keepScreenSize, liftSign, textPlate, uSign } from './labels.ts';
 
 
 const POLE_HEIGHT = 2.6;
@@ -22,6 +22,8 @@ interface Item {
   platform: THREE.Vector3 | null;
   obj: THREE.Group | null;
   sign?: THREE.Sprite;
+  /** escalator / step-free icons under the sign */
+  icons?: { sprite: THREE.Sprite; aspect: number } | null;
   plate?: { sprite: THREE.Sprite; aspect: number };
 }
 
@@ -70,11 +72,16 @@ export class EntranceLayer {
     g.add(pole);
     it.sign = it.e.kind === 'lift' ? liftSign() : uSign();
     g.add(it.sign);
+    const isEntrance = it.e.kind === 'entrance';
+    it.icons = isEntrance ? amenitySign(it.e.escalator, !!it.e.wheelchair) : null;
+    if (it.icons) g.add(it.icons.sprite);
     const what = it.e.kind === 'lift' ? 'Lift' : it.e.ref ? `Exit ${it.e.ref}` : 'Entrance';
-    const extra = it.e.kind === 'entrance' && it.e.wheelchair ? ' · step-free' : '';
+    const esc = { down: 'escalator down', up: 'escalator up only', both: 'escalators down & up', yes: 'escalator' } as const;
+    const extra = isEntrance ? ([it.e.escalator && esc[it.e.escalator], it.e.wheelchair && 'step-free'].filter(Boolean) as string[]) : [];
     it.plate = textPlate([
       { text: stationName, bold: true },
-      { text: `${what}${extra}`, colour: '#0065ae' },
+      { text: what, colour: '#0065ae' },
+      ...extra.map((text) => ({ text, colour: '#0065ae' })),
       ...(lines.length ? [{ text: lines.join(' · '), colour: '#555c68' }] : []),
     ]);
     g.add(it.plate.sprite);
@@ -117,6 +124,12 @@ export class EntranceLayer {
       keepScreenSize(it.sign!, 1, d3, vFov, 0.035, 0.8);
       const hs = it.sign!.scale.y;
       it.sign!.position.y = POLE_HEIGHT + hs / 2;
+      if (it.icons) {
+        // icon strip just under the sign, 80 % of its height
+        const ih = hs * 0.8;
+        it.icons.sprite.scale.set(ih * it.icons.aspect, ih, 1);
+        it.icons.sprite.position.y = POLE_HEIGHT - hs * 0.08;
+      }
       const plate = it.plate!;
       plate.sprite.visible = d < this.plateRange;
       if (plate.sprite.visible) {

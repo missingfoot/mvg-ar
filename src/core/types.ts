@@ -60,6 +60,11 @@ export interface EntranceData {
   wheelchair?: boolean;
   /** entrance=exit in OSM */
   exitOnly?: boolean;
+  /**
+   * Escalator at this entrance (OSM highway=steps + conveying, touching or ending within 15 m of
+   * the entrance): which way it carries you relative to the street. 'yes' = direction not mapped.
+   */
+  escalator?: 'down' | 'up' | 'both' | 'yes';
   /** DGM5 ground height (m above sea level) */
   ground?: number;
 }

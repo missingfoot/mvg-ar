@@ -21,6 +21,32 @@ node(r.areas)["highway"="elevator"]->.lifts;
 .lifts out body;
 `;
 
+/** escalators (moving stairs) within 60 m of a subway entrance, with node ids and geometry */
+const ESCALATOR_QUERY = `[out:json][timeout:180];
+node["railway"="subway_entrance"](${BBOX})->.entrances;
+way(around.entrances:60)["highway"="steps"]["conveying"];
+out body geom;
+`;
+const ESCALATOR_MATCH_M = 15;
+
+/**
+ * Which way an escalator way carries you relative to an entrance at one of its ends:
+ * moving away from the entrance = down into the station (the entrance is at street level).
+ */
+export function escalatorDirection(conveying: string, entranceAtStart: boolean): 'down' | 'up' | 'both' | 'yes' {
+  if (conveying === 'reversible') return 'both';
+  if (conveying !== 'forward' && conveying !== 'backward') return 'yes';
+  const awayFromEntrance = (conveying === 'forward') === entranceAtStart;
+  return awayFromEntrance ? 'down' : 'up';
+}
+
+function mergeEscalator(a: EntranceData['escalator'], b: EntranceData['escalator']): EntranceData['escalator'] {
+  if (!a || a === b) return b;
+  if (a === 'yes') return b;
+  if (b === 'yes') return a;
+  return 'both'; // down + up, or anything with 'both'
+}
+
 export async function buildEntrances(
   rawDir: string,
   refresh: boolean,
@@ -78,6 +104,31 @@ export async function buildEntrances(
       wheelchair: t.wheelchair === 'yes' || kind === 'lift' ? true : t.wheelchair === 'no' ? false : undefined,
       exitOnly: t.entrance === 'exit' || undefined,
     });
+  }
+  // escalators: attach each to the entrance at (or within 15 m of) one of its ends
+  try {
+    const esc = await overpass(ESCALATOR_QUERY, `${rawDir}/overpass-escalators.json`, refresh);
+    let attached = 0;
+    for (const w of esc.elements as OsmElement[]) {
+      if (w.type !== 'way' || !w.geometry?.length) continue;
+      const conveying = w.tags?.conveying ?? 'yes';
+      const ends = [w.geometry[0], w.geometry[w.geometry.length - 1]];
+      let best: { e: EntranceData; atStart: boolean; d: number } | null = null;
+      for (const e of entrances) {
+        if (e.kind !== 'entrance') continue;
+        ends.forEach((p, k) => {
+          const d = haversine(p, e);
+          if (d <= ESCALATOR_MATCH_M && (!best || d < best.d)) best = { e, atStart: k === 0, d };
+        });
+      }
+      if (!best) continue;
+      const b = best as { e: EntranceData; atStart: boolean };
+      b.e.escalator = mergeEscalator(b.e.escalator, escalatorDirection(conveying, b.atStart));
+      attached++;
+    }
+    console.log(`  escalators: ${esc.elements.length} near entrances, ${attached} attached to an entrance`);
+  } catch (e) {
+    warnings.push(`escalators unavailable (${(e as Error).message})`);
   }
   if (dropped) warnings.push(`${dropped} subway entrances/lifts more than ${NEAREST_MAX_M} m from any U-Bahn station, ignored`);
   console.log(

@@ -25,7 +25,7 @@ its foundations.
 | 3 | Shared-platform warning (U1/U2, U3/U6, U4/U5) | S | route-ahead | – | ✅ done |
 | 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
 | 5 | Tickets: help panel (plain UI, not AR) pointing to the MVGO app, plus a one-time nudge at your first station | S | – | "seen it" tips | ✅ done |
-| 6 | Entrance details on tap (lift, escalator, exit only) | M | – | **tap-to-inspect** | – |
+| 6 | Entrance icons on the poles: escalator (with direction) and step-free; tap-to-inspect dropped for now | S | – | escalator data | ✅ done |
 | 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | ✅ done |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
@@ -116,6 +116,26 @@ ones.
   - "No direct train to X from here" when nothing goes there. Journeys with changes are item 7b.
 - The destination is kept in localStorage and shown as a green chip at the top: tap it to change
   it, ✕ to clear it.
+
+### Entrance icons: escalators and step-free (2026-12-06)
+Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:
+- Under the U sign: an **escalator** icon (arrows: ↓ down into the station, ↑ up only, both, or
+  none if the direction isn't mapped) and a **wheelchair** icon for step-free entrances. The text
+  plate within 150 m repeats them in words.
+- **Data:**
+  - escalators are OSM `highway=steps` + `conveying=*` ways within 60 m of an entrance, attached
+    to the entrance when one of their ends is within 15 m (separate Overpass query, cached in
+    `data/raw/overpass-escalators.json`);
+  - direction: `forward`/`backward` relative to the way, turned into "away from the entrance =
+    down" (assumes the entrance is at street level); `reversible` = both;
+  - several escalators at one entrance combine ("down" + "up" = both).
+- **Result:** 842 escalators near entrances, 550 attached. Of 633 entrances: 276 both
+  directions, 30 up only, 13 down only, 116 escalator with unmapped direction, 198 none.
+  Step-free: 270 yes, 398 no, 15 unknown.
+- **Not shown:**
+  - exit-only entrances: OSM has none tagged in Munich (0 of 683);
+  - escalators inside the station (mezzanine to platform): only the street-level end is matched.
+- Lifts already have their own pole with the lift sign.
 
 ## Summary so far
 
