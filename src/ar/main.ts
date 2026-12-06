@@ -643,9 +643,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
     enterPlatform(p, true);
   };
+  const rideFwd = new THREE.Vector3();
   const alignNow = () => {
     let bearing: number;
-    if (platform) bearing = platform.bearing;
+    // on the train: the way it's going right now (the boarding platform's may be round a curve)
+    if (rideBearing !== null) bearing = rideBearing;
+    else if (platform) bearing = platform.bearing;
     else {
       const near = nearestTrack(engine.net, camLocal.east, camLocal.north);
       if (!near || near.horizontal > 60) {
@@ -1246,6 +1249,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let ridePhase: RideStatus['phase'] | null = null;
   /** on the train, underground: your eye moves with it (local metres; y in the network's frame) */
   let rideEye: { east: number; north: number; y: number } | null = null;
+  /** compass bearing the train is travelling, degrees (G2): "Line up" on the train uses it */
+  let rideBearing: number | null = null;
   /** trains you said you're not on: never assumed again */
   const notOn = new Set<string>();
   /** the planned first ride while you wait for it (the plan moves on to the next train once it leaves) */
@@ -1295,6 +1300,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const r0 = plan?.rides[0];
     if (r0 && r0.depMs > now && hereComplex?.name === r0.fromName) waitingFor = r0;
   }
+  const lineUp = document.createElement('button');
+  lineUp.textContent = 'Line up';
+  lineUp.setAttribute('aria-label', 'Point the phone along the train, then tap to line the picture up');
+  lineUp.addEventListener('click', () => alignNow());
   function renderRide() {
     const el = $('ride');
     el.hidden = !ride;
@@ -1325,7 +1334,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       notOn.add(key);
       endRide(null);
     });
-    head.append(b, hs, x);
+    head.append(b, hs);
+    // underground on the move: the compass is no use in a train, so offer to line the picture up
+    // with the track (point the phone along the carriage and tap)
+    const underway = posMode !== 'gps' && st.phase !== 'waiting';
+    if (underway) head.append(lineUp);
+    head.append(x);
     const main = document.createElement('div');
     main.className = 'rm';
     const sub = document.createElement('div');
@@ -1348,7 +1362,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     el.className = st.phase === 'at' ? 'now' : st.phase === 'next' ? 'soon' : '';
     sub.hidden = !sub.textContent;
     // rebuilt every second: only touch the DOM on a change, so a tap on the button isn't lost
-    const sig = `${el.className}|${hs.textContent}|${x.textContent}|${main.textContent}|${sub.textContent}`;
+    const sig = `${el.className}|${hs.textContent}|${x.textContent}|${underway}|${main.textContent}|${sub.textContent}`;
     if (el.dataset.sig !== sig) el.replaceChildren(head, main, sub);
     el.dataset.sig = sig;
   }
@@ -1525,11 +1539,15 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // on the train, underground (nothing else says where you are): you move with it, standing on
     // its floor. Its timetable position, so it can be a little off.
     rideEye = null;
+    rideBearing = null;
     if (ride && ridePhase !== 'waiting' && posMode !== 'gps') {
       const obj = trains.group.children.find((o) => (o.userData.train as Train | undefined)?.id === ride!.tripKey);
       if (obj) {
         const rail = obj.position.y - TRAIN_DIMENSIONS.height / 2;
         rideEye = { east: obj.position.x, north: -obj.position.z, y: rail + PLATFORM_ABOVE_RAIL + EYE_HEIGHT };
+        // the train's nose (+z in its own frame) is the way it's going
+        const fwd = rideFwd.set(0, 0, 1).applyQuaternion(obj.quaternion);
+        rideBearing = bearingOf(fwd.x, fwd.z);
         if (Math.hypot(rideEye.east - camLocal.east, rideEye.north - camLocal.north) > 1) placeAt(rideEye.east, rideEye.north);
       }
     }

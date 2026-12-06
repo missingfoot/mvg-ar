@@ -51,8 +51,8 @@ its foundations.
 | Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | ✅ done |
 | Q4 | Depth cues outdoors: a shaft from each underground station up to street level (backlog 4) | S | – | ✅ done |
 | G1 | Track path between stations (`pathAlong`); your route drawn along the tunnels, map and camera | M | 7b | ✅ done |
-| G2 | Track direction at your train's position (from G1), for a heading that ignores the compass | S | G1, 7c | – |
-| B1 | In-train heading: track direction + gyro instead of the compass while riding (backlog 2) | M | G2 | – |
+| G2 | Track direction at your train's position, for a heading that ignores the compass | S | G1, 7c | ✅ done |
+| B1 | In-train heading: track direction + gyro instead of the compass while riding (backlog 2) | M | G2 | 🟡 first step: Line up on the train |
 | B2 | Ride view: the tunnel from inside as a tinted tube you travel through (backlog 1) | L | B1 | – |
 | B3 | Walking directions to and from stations (street routing) | L | – | – |
 | B4 | Following your train above ground too (GPS + timetable) | M | 7c | – |
@@ -1122,6 +1122,18 @@ hangs below the shafts.
   most), and not at all while you ride.
 - Real-data tests check that the path runs Münchner Freiheit → Giselastraße → Universität on the
   U6, heading south, with no gaps over 15 m, and north for the reverse trip.
+
+### Lining up on the train (G2, B1 first step, 2026-12-06)
+
+- **G2:** while riding underground, the app keeps the bearing your train is travelling (from its
+  model's orientation on the track).
+- **B1, first step:** the ride strip has **Line up**. Point the phone along the carriage and tap.
+  The picture is aligned to the train's current direction, not the boarding platform's (which can
+  be round a curve). After that the held compass plus the gyroscope carry the heading, as on the
+  platform.
+- **Not yet (rest of B1):** re-aligning by itself. The app can't tell which way the phone points
+  inside the carriage without the compass. A later idea: on long straight stretches, assume the
+  phone stays still relative to the train, and correct gyro drift from the track bearing.
 
 ## Open questions / next steps
 
