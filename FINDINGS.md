@@ -2,6 +2,18 @@
 
 Running notes, updated after each step. Newest facts win; dates are when they were checked.
 
+## Design principle: built for a visitor, not a local (2026-12-06)
+The user is a **traveller who doesn't know the Munich U-Bahn**. Nothing on screen may depend on
+local knowledge, such as:
+- what the line colours mean;
+- which end station is "my direction";
+- that lines share tracks;
+- how tickets work;
+- jargon like "timetable vs live".
+
+When in doubt, say it in plain words or show it, the way the line badges replaced the colour-only
+caps.
+
 ## Summary so far
 
 | Area | Status | Notes |
