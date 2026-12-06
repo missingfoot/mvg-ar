@@ -37,6 +37,10 @@ its foundations.
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
 | 7d | Best exit at the destination | M | 6, 7a | – | – |
+| 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
+| 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | – |
+| 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | – | – |
+| 11 | Tap a station or train in the camera for a short card about it | M | – | – | – |
 
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
 centre stations):
@@ -889,6 +893,15 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
   streets are now built to 5.3 km.
 - **The ball:** it's sized by its real distance from the camera, so it doesn't balloon when the
   camera is close.
+
+### Recent destinations (2026-12-06)
+
+- **Recent list:** every destination you pick is saved, newest first, up to 8 (`src/core/recents.ts`,
+  localStorage `mvg-ar.recents`). With the search box empty, "Where to?" shows them as a "Recent"
+  list. A tap picks one again; ✕ removes it.
+- **Stale entries:** entries for stations that no longer exist in the data are skipped when loading.
+- **Addresses (item 9):** an entry will also keep where the place itself is, so the app can later
+  show the walk from the station.
 
 ## Open questions / next steps
 

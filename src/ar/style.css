@@ -115,6 +115,9 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
   border: 1px solid #39445c; border-radius: 10px; }
 #whereResults { margin-top: 8px; }
 .wr { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; }
+.wrHead { color: #9aa4b8; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 10px 2px 2px; }
+.wrRow { display: flex; align-items: center; gap: 6px; } .wrRow .wr { flex: 1; min-width: 0; }
+.wrDel { flex: none; width: 44px; height: 44px; padding: 0; font-size: 16px; color: #9aa4b8; background: transparent; border: none; }
 .wr small { display: block; color: #9aa4b8; font-size: 12px; } .wr.note { opacity: .85; cursor: default; }
 /* your train: a green band across the whole board, square, no side bar */
 .row-dep.go { background: rgba(46,204,113,.14); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }

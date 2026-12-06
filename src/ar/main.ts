@@ -15,6 +15,7 @@ import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/in
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
 import { LAYERS, loadLayers, saveLayers } from './layers.ts';
+import { addRecent, loadRecents, removeRecent, saveRecents, type Recent } from '../core/recents.ts';
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
@@ -803,10 +804,15 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   // --- destination: "Where to?" -----------------------------------------------------------
   const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
   let dest: { name: string; label: string; ids: Set<string> } | null = null;
+  /** destinations picked before, newest first: one tap away when the search box is empty */
+  let recents: Recent[] = loadRecents().filter((r) => stationNames.includes(r.name));
   const setDest = (name: string | null, label?: string, refresh = true) => {
     dest = name ? { name, label: label ?? name, ids: new Set(data.stations.filter((st) => st.name === name).map((st) => st.id)) } : null;
-    if (dest) localStorage.setItem(DEST, JSON.stringify({ name: dest.name, label: dest.label }));
-    else localStorage.removeItem(DEST);
+    if (dest) {
+      localStorage.setItem(DEST, JSON.stringify({ name: dest.name, label: dest.label }));
+      recents = addRecent(recents, { name: dest.name, label: dest.label });
+      saveRecents(recents);
+    } else localStorage.removeItem(DEST);
     $('destChip').hidden = !dest;
     $('destText').textContent = dest ? `To ${dest.label}` : '';
     $('whereBtn').classList.toggle('on', !!dest);
@@ -828,6 +834,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   };
   function renderResults(q: string) {
     const box = $('whereResults');
+    if (!q.trim()) return renderRecents(box);
     const results = q.trim() ? search(q, stationNames) : [];
     box.replaceChildren(
       ...results.map((r) => {
@@ -846,6 +853,42 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }),
     );
     if (q.trim() && !results.length) box.textContent = 'No U-Bahn station or place found.';
+  }
+  function renderRecents(box: HTMLElement) {
+    if (!recents.length) {
+      box.replaceChildren();
+      return;
+    }
+    const head = document.createElement('div');
+    head.className = 'wrHead';
+    head.textContent = 'Recent';
+    box.replaceChildren(
+      head,
+      ...recents.map((r) => {
+        const row = document.createElement('div');
+        row.className = 'wrRow';
+        const b = document.createElement('button');
+        b.className = 'wr';
+        b.innerHTML = '<span></span><small></small>';
+        b.firstElementChild!.textContent = r.label;
+        b.lastElementChild!.textContent = r.label === r.name ? 'U-Bahn station' : `U-Bahn: ${r.name}`;
+        b.addEventListener('click', () => {
+          setDest(r.name, r.label);
+          showWhere(false);
+        });
+        const x = document.createElement('button');
+        x.className = 'wrDel';
+        x.setAttribute('aria-label', `Remove ${r.label}`);
+        x.textContent = '✕';
+        x.addEventListener('click', () => {
+          recents = removeRecent(recents, r.label);
+          saveRecents(recents);
+          renderRecents(box);
+        });
+        row.append(b, x);
+        return row;
+      }),
+    );
   }
   $('whereIn').addEventListener('input', () => renderResults($<HTMLInputElement>('whereIn').value));
   $('whereBtn').addEventListener('click', () => showWhere($('where').hidden === true));
