@@ -840,6 +840,22 @@ It's now an HTML pin in the same layer as the landmark pins, drawn above station
   `TrainLayer.marked`.
 - **Unchanged:** ordinary trains keep their sprite labels, and the debug map is unchanged.
 
+### Start screen (2026-12-06)
+
+- **One tap asks for everything:** Start asks for motion (the compass), camera and location together,
+  so you can allow them all at once. iOS only asks for motion from a tap, so a start tap can't be
+  avoided the first time.
+- **Skipped when it isn't needed:** on load, the app asks for motion without a tap. Once motion has
+  been allowed, iOS answers straight away, so the app goes straight in with no start screen. How
+  long iOS keeps that answer isn't documented and hasn't been measured on the phone.
+- **Moved to Settings › Advanced:** the location picker (fake GPS) moved into Calibrate, and the
+  desktop debug map link moved there too. `?fake=Marienplatz` still works for testing.
+- **Drag-to-look:** the fallback for computers without a compass now starts counting only after
+  motion is allowed, so it can't switch on while the start screen waits.
+- **Camera and location are remembered by Safari, not by the page.** To stop Safari asking every
+  time, use the aA button in the address bar, then Website Settings, then set Camera and Location to
+  Allow. Or set them for all sites in the Settings app, under Safari.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

@@ -17,18 +17,15 @@
     <link rel="stylesheet" href="/src/ar/style.css" />
   </head>
   <body>
+    <!-- Start: one tap asks for everything at once (camera, location, motion). Skipped when the
+         compass is already allowed, so a reload goes straight in. -->
     <div id="start">
       <div class="card">
         <h1>U-Bahn x-ray</h1>
-        <p>See Munich U-Bahn tunnels and trains under your feet. Hold the phone upright (portrait) and look at the ground.</p>
-        <label>Location
-          <select id="locSelect"><option value="gps">Real GPS</option></select>
-        </label>
-        <button id="startBtn">Start</button>
-        <p class="small">Tapping Start asks for <b>motion &amp; orientation</b>, <b>camera</b> and <b>location</b> access. All three are needed.
-          Station depths are <b>placeholders</b>, not real figures.</p>
+        <p id="startMsg">Loading…</p>
+        <button id="startBtn" hidden>Start</button>
+        <p id="startHint" class="small" hidden>Allow <b>camera</b>, <b>location</b> and <b>motion</b> when asked: the app needs all three.</p>
         <p id="startErr" class="err"></p>
-        <p class="small"><a href="/debug">Desktop debug map</a></p>
       </div>
     </div>
 
@@ -103,7 +100,8 @@
           <button id="lockBtn">Lock</button>
           <button id="calBtn">Calibrate</button>
         </div>
-        <p class="src">Calibrate opens sliders at the bottom of the screen, so you can line things up while looking.</p>
+        <p class="src">Calibrate opens sliders at the bottom of the screen, so you can line things up while looking.
+          Fake GPS locations are in there too. <a href="/debug">Desktop debug map</a></p>
         <h3>Data and credits</h3>
         <p class="src credits">Timetable: MVV (CC BY) · Map/track: © OpenStreetMap contributors · Live: mvg.de ·
           Terrain: DGM5 © Bayerische Vermessungsverwaltung (CC BY 4.0)</p>

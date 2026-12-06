@@ -7,27 +7,67 @@
  * LocAR puts it; heading calibration rotates content around the camera (LocAR smooths the camera
  * quaternion itself, so we must not modify it).
  */
-import * as LocAR from 'locar';
-import * as THREE from 'three';
-import { Engine, loadData, type AppData } from '../app/engine.ts';
-import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
-import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
-import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
-import { formatDistance } from '../render/labels.ts';
-import { LAYERS, loadLayers, saveLayers } from './layers.ts';
-import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
-import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
-import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
-import type { Train } from '../core/trains.ts';
-import { describeArrival, RouteIndex } from '../core/route.ts';
-import { search } from '../core/destination.ts';
-import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
-import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
-import { StreetLayer } from '../render/streets.ts';
-import { EntranceLayer } from '../render/entrances.ts';
-import { DomBoards, type BoardContent } from './boards.ts';
+import * as LocAR from "locar";
+import * as THREE from "three";
+import { Engine, loadData, type AppData } from "../app/engine.ts";
+import {
+  geoToLocal,
+  localProjection,
+  localToGeo,
+  ORIGIN,
+} from "../core/geo.ts";
+import {
+  buildInterestIndex,
+  DEFAULT_INTEREST,
+  selectStations,
+} from "../core/interest.ts";
+import { ELEVATION_DATUM, nearestTrack, pointAt } from "../core/network.ts";
+import { formatDistance } from "../render/labels.ts";
+import { LAYERS, loadLayers, saveLayers } from "./layers.ts";
+import {
+  airportLandmark,
+  centreLandmark,
+  type Landmark,
+} from "../core/landmarks.ts";
+import {
+  edgeOf,
+  placePointer,
+  pointerStyle,
+  spreadOnEdges,
+  type Viewport,
+} from "../core/pointers.ts";
+import {
+  alignToTrack,
+  angleDiff,
+  bearingOf,
+  findPlatform,
+  GpsMonitor,
+  HeadingGuard,
+  type GpsState,
+  type Platform,
+} from "../core/positioning.ts";
+import type { Train } from "../core/trains.ts";
+import { describeArrival, RouteIndex } from "../core/route.ts";
+import { search } from "../core/destination.ts";
+import {
+  applyLog,
+  observation,
+  PLATFORM_ABOVE_RAIL,
+  type DepthMethod,
+  type DepthObservation,
+} from "../core/depthlog.ts";
+import {
+  AR_TUNNEL,
+  buildStations,
+  buildTunnels,
+  TrainLayer,
+} from "../render/objects.ts";
+import { StreetLayer } from "../render/streets.ts";
+import { EntranceLayer } from "../render/entrances.ts";
+import { DomBoards, type BoardContent } from "./boards.ts";
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
 const RANGE_M = 500;
 const ENTRANCE_RANGE_M = 300;
 /** map view: trains, stations, tunnels and streets drawn this far from you, metres: looking straight
@@ -63,9 +103,14 @@ const EYE_HEIGHT = 1.6;
 /** LocAR's accuracy filter, metres */
 const GPS_MIN_ACCURACY = 60;
 const DEFAULT_HFOV_PORTRAIT = 53;
-const STORE = 'mvg-ar-calibration';
+const STORE = "mvg-ar-calibration";
 
-const TEST_SPOTS = ['Marienplatz', 'Odeonsplatz', 'Sendlinger Tor', 'Münchner Freiheit'];
+const TEST_SPOTS = [
+  "Marienplatz",
+  "Odeonsplatz",
+  "Sendlinger Tor",
+  "Münchner Freiheit",
+];
 
 interface Calibration {
   heading: number;
@@ -83,18 +128,29 @@ const DEFAULT_LEAD_S = 20;
 
 function loadCal(): Calibration {
   try {
-    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S, ...JSON.parse(localStorage.getItem(STORE) ?? '{}') };
+    return {
+      heading: 0,
+      vertical: 0,
+      fov: DEFAULT_HFOV_PORTRAIT,
+      lead: DEFAULT_LEAD_S,
+      ...JSON.parse(localStorage.getItem(STORE) ?? "{}"),
+    };
   } catch {
-    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S };
+    return {
+      heading: 0,
+      vertical: 0,
+      fov: DEFAULT_HFOV_PORTRAIT,
+      lead: DEFAULT_LEAD_S,
+    };
   }
 }
 
-const DEPTH_LOG = 'mvg-ar.depthLog';
-const TICKET_HINT = 'mvg-ar.ticketHintSeen';
-const DEST = 'mvg-ar.destination';
+const DEPTH_LOG = "mvg-ar.depthLog";
+const TICKET_HINT = "mvg-ar.ticketHintSeen";
+const DEST = "mvg-ar.destination";
 function loadDepthLog(): DepthObservation[] {
   try {
-    const v = JSON.parse(localStorage.getItem(DEPTH_LOG) ?? '[]');
+    const v = JSON.parse(localStorage.getItem(DEPTH_LOG) ?? "[]");
     return Array.isArray(v) ? v : [];
   } catch {
     return [];
@@ -105,19 +161,26 @@ function saveDepthLog(log: DepthObservation[]) {
 }
 /** share sheet on the phone (AirDrop, Mail, Files...), download elsewhere */
 async function exportDepthLog(log: DepthObservation[]) {
-  const json = JSON.stringify({ note: 'mvg-ar depth log: save as data/manual/depth-log.json and run npm run data', observations: log }, null, 1);
-  const file = new File([json], 'depth-log.json', { type: 'application/json' });
+  const json = JSON.stringify(
+    {
+      note: "mvg-ar depth log: save as data/manual/depth-log.json and run npm run data",
+      observations: log,
+    },
+    null,
+    1,
+  );
+  const file = new File([json], "depth-log.json", { type: "application/json" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'mvg-ar depth log' });
+      await navigator.share({ files: [file], title: "mvg-ar depth log" });
       return;
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
+      if ((e as Error).name === "AbortError") return;
     }
   }
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
-  a.download = 'depth-log.json';
+  a.download = "depth-log.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -129,44 +192,70 @@ function spotsFrom(data: AppData) {
   });
 }
 
-async function boot() {
-  const dataP = loadData();
-  const data = await dataP;
-  const spots = spotsFrom(data);
-  for (const sel of [$<HTMLSelectElement>('locSelect'), $<HTMLSelectElement>('locSelect2')]) {
-    if (sel.id === 'locSelect2') sel.innerHTML = '<option value="gps">Real GPS</option>';
-    for (const s of spots) sel.insertAdjacentHTML('beforeend', `<option value="${s.name}">Fake GPS: ${s.name}</option>`);
-  }
-  const params = new URLSearchParams(location.search);
-  if (params.get('fake')) $<HTMLSelectElement>('locSelect').value = params.get('fake')!;
+type DOEStatic = { requestPermission?: () => Promise<string> } | undefined;
 
-  $('startBtn').addEventListener('click', () => {
-    // iOS: requestPermission must be called synchronously inside the tap handler.
-    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
-    const permission: Promise<string> = DOE?.requestPermission ? DOE.requestPermission().catch((e) => `error: ${e}`) : Promise.resolve('granted');
-    start(data, spots, $<HTMLSelectElement>('locSelect').value, permission).catch((e) => {
-      $('startErr').textContent = String((e as Error).message ?? e);
+/**
+ * Start. The app needs camera, location and motion (compass) together, so they're asked together,
+ * from one Start tap: iOS only asks for motion from a tap. If motion is already allowed (iOS answers
+ * without a tap then, e.g. after a reload), there's no start screen at all. Camera and location are
+ * remembered by Safari, not by the page (see FINDINGS.md: "Start screen").
+ */
+async function boot() {
+  const data = await loadData();
+  const spots = spotsFrom(data);
+  const sel = $<HTMLSelectElement>('locSelect2');
+  sel.innerHTML = '<option value="gps">Real GPS</option>';
+  for (const s of spots) sel.insertAdjacentHTML('beforeend', `<option value="${s.name}">Fake GPS: ${s.name}</option>`);
+  const params = new URLSearchParams(location.search);
+  // ?fake=Marienplatz for testing; otherwise real GPS
+  const loc = params.get('fake') ?? 'gps';
+  const go = (permission: Promise<string>) => {
+    $('startErr').textContent = '';
+    start(data, spots, loc, permission).catch((e) => {
       $('start').hidden = false;
+      $('startMsg').textContent = 'Couldn’t start.';
+      $('startErr').textContent = String((e as Error).message ?? e);
+      $('startBtn').hidden = false;
     });
+  };
+  const DOE = window.DeviceOrientationEvent as unknown as DOEStatic;
+  const ask = DOE?.requestPermission?.bind(DOE);
+  $('startBtn').addEventListener('click', () => {
+    // iOS: requestPermission must be called synchronously inside the tap handler
+    go(ask ? ask().catch((e) => `error: ${e}`) : Promise.resolve('granted'));
   });
-  if (params.has('autostart')) $('startBtn').click(); // desktop testing
+  if (!ask) return go(Promise.resolve('granted'));
+  // already allowed? then go straight in; otherwise wait for the Start tap
+  const already = await ask().catch(() => 'needs tap');
+  if (already === 'granted') return go(Promise.resolve('granted'));
+  $('startMsg').textContent = 'See Munich’s U-Bahn tunnels and trains through the ground, live.';
+  $('startBtn').hidden = $('startHint').hidden = false;
 }
 
-async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: string, permission: Promise<string>) {
-  $('start').hidden = true;
+async function start(
+  data: AppData,
+  spots: ReturnType<typeof spotsFrom>,
+  loc: string,
+  permission: Promise<string>,
+) {
+  $("start").hidden = true;
   // absolute heights: the tunnels keep the real terrain shape (DGM5), and the scene is shifted so
   // the ground where you stand is at your feet
   // depths measured on this phone (depth log) replace the estimates straight away
   const baseDepths = data.depths;
   let depthLog = loadDepthLog();
   data.depths = applyLog(baseDepths, depthLog);
-  const engine = new Engine(data, { trackOffset: 2, heightMode: 'absolute' });
+  const engine = new Engine(data, { trackOffset: 2, heightMode: "absolute" });
   const cal = loadCal();
 
   const app = new LocAR.App({
     cameraOptions: { hFov: cal.fov, near: 0.3, far: 3000 },
     gpsOptions: { gpsMinDistance: 2, gpsMinAccuracy: GPS_MIN_ACCURACY },
-    deviceOrientationOptions: { enabled: true, enablePermissionDialog: false, smoothingFactor: 0.25 },
+    deviceOrientationOptions: {
+      enabled: true,
+      enablePermissionDialog: false,
+      smoothingFactor: 0.25,
+    },
     projection: localProjection,
   });
   const { camera, scene, renderer } = app;
@@ -176,11 +265,20 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   dl.position.set(1, 3, 2);
   scene.add(dl);
 
-  const locar = await app.start().catch((e: { code?: string; message?: string }) => {
-    throw new Error(`${e.code ?? 'error'}: ${e.message ?? e}\nCamera access is required (HTTPS, and allow camera in Safari settings).`);
+  const locar = await app
+    .start()
+    .catch((e: { code?: string; message?: string }) => {
+      throw new Error(
+        `${e.code ?? "error"}: ${e.message ?? e}\nCamera access is required (HTTPS, and allow camera in Safari settings).`,
+      );
+    });
+  void permission.then((perm) => {
+    if (perm !== "granted")
+      message(
+        `Motion & orientation permission: ${perm}. Heading will not follow the phone.\nReload and allow access, or use drag-to-look.`,
+        8000,
+      );
   });
-  const perm = await permission;
-  if (perm !== 'granted') message(`Motion & orientation permission: ${perm}. Heading will not follow the phone.\nReload and allow access, or use drag-to-look.`, 8000);
 
   // --- scene graph: pivot (at camera, rotated by heading offset) > content (local frame) --------
   const pivot = new THREE.Group();
@@ -196,13 +294,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   trains.domMarks = true; // your / missed train: a pin on a stick (updateTrainPins)
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
-  let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
-  const colourOf = (line: string) => engine.net.lines.get(line)?.colour ?? '#888888';
+  let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) =>
+    engine.groundY(east, north),
+  );
+  const colourOf = (line: string) =>
+    engine.net.lines.get(line)?.colour ?? "#888888";
   const stationById = new Map(data.stations.map((st) => [st.id, st]));
   // next stop, "via Marienplatz", short trips: what a visitor needs to pick the right train
   const routes = new RouteIndex(data.schedule.patterns);
-  const nameOf = (id: string) => stationById.get(id)?.name ?? '';
-  const boards = new DomBoards($('boards'), $('dock'), colourOf, (a, here) => describeArrival(a, routes, nameOf, here));
+  const nameOf = (id: string) => stationById.get(id)?.name ?? "";
+  const boards = new DomBoards($("boards"), $("dock"), colourOf, (a, here) =>
+    describeArrival(a, routes, nameOf, here),
+  );
   /** Departures button: boards and station arrows on/off */
   /** departure boards and station arrows: always on (the old Departures toggle is gone) */
   const boardsOn = true;
@@ -212,7 +315,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let mapOn = false;
   const stationInfo = (id: string) => {
     const st = stationById.get(id);
-    return { name: st?.name ?? '', lines: st?.lines ?? [] };
+    return { name: st?.name ?? "", lines: st?.lines ?? [] };
   };
   // Station complexes: OSM often maps each platform level as its own station node (Odeonsplatz
   // U3/U6 and U4/U5); one countdown board per station name covers all of them.
@@ -228,8 +331,15 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const complexOf = new Map<string, Complex>();
   for (const st of data.stations) {
     const l = geoToLocal(st.lat, st.lon);
-    let c = complexes.find((x) => x.name === st.name && Math.hypot(x.east - l.east, x.north - l.north) < 400);
-    if (!c) complexes.push((c = { name: st.name, ids: [], parts: [], east: 0, north: 0 }));
+    let c = complexes.find(
+      (x) =>
+        x.name === st.name &&
+        Math.hypot(x.east - l.east, x.north - l.north) < 400,
+    );
+    if (!c)
+      complexes.push(
+        (c = { name: st.name, ids: [], parts: [], east: 0, north: 0 }),
+      );
     c.ids.push(st.id);
     c.parts.push({ east: l.east, north: l.north });
     c.east += (l.east - c.east) / c.ids.length; // running centroid
@@ -237,7 +347,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     complexOf.set(st.id, c);
   }
   /** horizontal distance from you to the nearest part of a station */
-  const distTo = (c: Complex) => Math.min(...c.parts.map((p) => Math.hypot(p.east - camLocal.east, p.north - camLocal.north)));
+  const distTo = (c: Complex) =>
+    Math.min(
+      ...c.parts.map((p) =>
+        Math.hypot(p.east - camLocal.east, p.north - camLocal.north),
+      ),
+    );
   /** station you're at (board in front of you), and stations that currently have a board */
   let hereComplex: Complex | null = null;
   const boardNames = new Set<string>();
@@ -248,10 +363,26 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   // --- map view: a tilted overview, north up, with your position and view cone ------------------
   // A second camera in the pivot frame (centred on you, axes = local east/up/south), so it follows
   // you; it looks down at about 55°.
-  const mapCam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 5, 10000);
+  const mapCam = new THREE.PerspectiveCamera(
+    40,
+    innerWidth / innerHeight,
+    5,
+    10000,
+  );
   pivot.add(mapCam);
-  const youMat = new THREE.MeshBasicMaterial({ color: '#2f8cff', transparent: true, opacity: 0.35, depthTest: false, side: THREE.DoubleSide });
-  const coneGeom = new THREE.CircleGeometry(160, 24, Math.PI / 2 - THREE.MathUtils.degToRad(30), THREE.MathUtils.degToRad(60));
+  const youMat = new THREE.MeshBasicMaterial({
+    color: "#2f8cff",
+    transparent: true,
+    opacity: 0.35,
+    depthTest: false,
+    side: THREE.DoubleSide,
+  });
+  const coneGeom = new THREE.CircleGeometry(
+    160,
+    24,
+    Math.PI / 2 - THREE.MathUtils.degToRad(30),
+    THREE.MathUtils.degToRad(60),
+  );
   coneGeom.rotateX(-Math.PI / 2); // flat on the ground, the fan pointing north (-z)
   const you = new THREE.Group();
   const cone = new THREE.Mesh(coneGeom, youMat);
@@ -261,24 +392,35 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const YOU_R = 9;
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(YOU_R, 24, 16),
-    new THREE.MeshPhongMaterial({ color: '#2f8cff', emissive: '#0b3d91', specular: '#ffffff', shininess: 60, depthTest: false }),
+    new THREE.MeshPhongMaterial({
+      color: "#2f8cff",
+      emissive: "#0b3d91",
+      specular: "#ffffff",
+      shininess: 60,
+      depthTest: false,
+    }),
   );
   ball.position.y = YOU_R;
   ball.renderOrder = 12;
   const glowTex = (() => {
-    const c = document.createElement('canvas');
+    const c = document.createElement("canvas");
     c.width = c.height = 64;
-    const g = c.getContext('2d')!;
+    const g = c.getContext("2d")!;
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(80,160,255,0.9)');
-    r.addColorStop(0.35, 'rgba(47,140,255,0.45)');
-    r.addColorStop(1, 'rgba(47,140,255,0)');
+    r.addColorStop(0, "rgba(80,160,255,0.9)");
+    r.addColorStop(0.35, "rgba(47,140,255,0.45)");
+    r.addColorStop(1, "rgba(47,140,255,0)");
     g.fillStyle = r;
     g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   })();
   const glow = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthTest: false, depthWrite: false }),
+    new THREE.SpriteMaterial({
+      map: glowTex,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    }),
   );
   glow.position.y = YOU_R;
   glow.renderOrder = 11;
@@ -287,7 +429,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   pivot.add(you);
   // faint streets (OSM), under everything else
   // built once out to the horizon range (cheap to draw, avoids rebuilding while you tilt)
-  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north), MAP_RANGE_HORIZON_M + 300, 800);
+  const streets = new StreetLayer(
+    data.streets,
+    (east, north) => engine.groundY(east, north),
+    MAP_RANGE_HORIZON_M + 300,
+    800,
+  );
   streets.group.visible = false;
   content.add(streets.group);
   // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
@@ -300,23 +447,32 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** how far the map draws, metres: further when looking towards the horizon */
   let mapRange = MAP_RANGE_M;
   /** distance haze in the map, so the far edge melts into the background */
-  const mapFog = new THREE.Fog('#141821', 1000, 3000);
+  const mapFog = new THREE.Fog("#141821", 1000, 3000);
   const tmpDir = new THREE.Vector3();
   /** each frame in map mode, before trains are placed: the overview camera follows you */
   function placeMapCam() {
     pivot.updateMatrixWorld(true);
     mapCam.aspect = innerWidth / innerHeight;
     // far enough that MAP_HALF_WIDTH_M fits either side on a narrow portrait screen
-    let dist = MAP_HALF_WIDTH_M / (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
+    let dist =
+      MAP_HALF_WIDTH_M /
+      (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
     // tilt follows the phone, like looking at a map on a table: phone pointed at the ground = straight
     // down, raised towards the horizon = looking across. Clamped so it never goes flat or flips.
     camera.getWorldDirection(tmpDir);
-    const phoneDown = -THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(tmpDir.y, -1, 1)));
-    const want = THREE.MathUtils.clamp(phoneDown, MAP_TILT_MIN_DEG, MAP_TILT_MAX_DEG);
+    const phoneDown = -THREE.MathUtils.radToDeg(
+      Math.asin(THREE.MathUtils.clamp(tmpDir.y, -1, 1)),
+    );
+    const want = THREE.MathUtils.clamp(
+      phoneDown,
+      MAP_TILT_MIN_DEG,
+      MAP_TILT_MAX_DEG,
+    );
     mapTilt += (want - mapTilt) * 0.2;
     const tilt = THREE.MathUtils.degToRad(mapTilt);
     // nearer when looking across, so the low view isn't a thin strip far away; and draw further
-    const down = (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG); // 0 horizon .. 1 down
+    const down =
+      (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG); // 0 horizon .. 1 down
     dist *= 0.4 + 0.6 * down;
     mapRange = MAP_RANGE_HORIZON_M + (MAP_RANGE_M - MAP_RANGE_HORIZON_M) * down;
     const f = tunnels.fade;
@@ -333,7 +489,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     mapHeading = (mapHeading + diff * 0.2 + 360) % 360;
     const h = THREE.MathUtils.degToRad(mapHeading);
     const back = dist * Math.cos(tilt);
-    mapCam.position.set(-Math.sin(h) * back, dist * Math.sin(tilt), Math.cos(h) * back);
+    mapCam.position.set(
+      -Math.sin(h) * back,
+      dist * Math.sin(tilt),
+      Math.cos(h) * back,
+    );
     mapCam.far = dist + mapRange * 1.5;
     // the "you" marker keeps about the same size on screen
     you.scale.setScalar(dist / 1000);
@@ -345,14 +505,14 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
   function setMap(on: boolean) {
     mapOn = on;
-    $('mapBtn').classList.toggle('on', on);
-    $('mapBtn').textContent = on ? 'Camera' : 'Map';
-    document.body.classList.toggle('mapmode', on);
-    scene.background = on ? new THREE.Color('#141821') : null;
+    $("mapBtn").classList.toggle("on", on);
+    $("mapBtn").textContent = on ? "Camera" : "Map";
+    document.body.classList.toggle("mapmode", on);
+    scene.background = on ? new THREE.Color("#141821") : null;
     scene.fog = on ? mapFog : null;
     you.visible = on;
-    $('mapNorth').hidden = !on;
-    $('mapCredit').hidden = !on;
+    $("mapNorth").hidden = !on;
+    $("mapCredit").hidden = !on;
     if (on) mapHeading = headingDeg; // start facing where you look
     applyLayers();
     trains.view!.cam = on ? mapWorld : camWorld; // labels are sized for the camera that draws them
@@ -367,13 +527,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       f.widen.value = on ? 2.5 : 1;
     }
     // your station's docked board would cover half the map
-    $('dockWrap').hidden = on;
+    $("dockWrap").hidden = on;
     trains.highlightLabelRange = on ? 4000 : 1500;
   }
   /** what Settings' switches change outside the per-frame code */
   function applyLayers() {
     streets.group.visible = mapOn && layers.streets;
-    $('mapLabels').hidden = !mapOn || !layers.mapNames;
+    $("mapLabels").hidden = !mapOn || !layers.mapNames;
     // in the map only your (or missed) trains keep a label; same in the camera with labels off
     trains.view!.labelRange = mapOn || !layers.trainLabels ? 0 : 400;
   }
@@ -382,16 +542,19 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // you: at your height (street, or the platform underground); the cone turns with the phone
     you.position.set(0, camera.position.y - EYE_HEIGHT + 0.5, 0);
     // the glow breathes gently, so you spot yourself at a glance
-    glow.scale.setScalar(YOU_R * (5.5 + 0.8 * Math.sin(performance.now() / 450)));
+    glow.scale.setScalar(
+      YOU_R * (5.5 + 0.8 * Math.sin(performance.now() / 450)),
+    );
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
     // compass: N points to north on the turned map
-    $('mapCredit').style.bottom = `${$('sheet').getBoundingClientRect().height + 4}px`;
-    $('mapNorth').style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
+    $("mapCredit").style.bottom =
+      `${$("sheet").getBoundingClientRect().height + 4}px`;
+    $("mapNorth").style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
     // station names
     const v = new THREE.Vector3();
     const keep = new Set<string>();
     // keep names clear of the badges and destination chip at the top
-    const topLimit = $('stack').getBoundingClientRect().bottom + 24;
+    const topLimit = $("stack").getBoundingClientRect().bottom + 24;
     for (const c of complexes) {
       const dc = distTo(c);
       if (dc > mapRange) continue;
@@ -403,17 +566,20 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       keep.add(c.name);
       let el = mapLabelEls.get(c.name);
       if (!el) {
-        el = document.createElement('div');
-        el.className = 'ml';
+        el = document.createElement("div");
+        el.className = "ml";
         el.textContent = c.name;
-        $('mapLabels').append(el);
+        $("mapLabels").append(el);
         mapLabelEls.set(c.name, el);
       }
-      el.classList.toggle('dest', !!dest && dest.name === c.name);
-      el.style.opacity = dc > 2000 ? '0.6' : ''; // far away: dimmer, so near names stand out
+      el.classList.toggle("dest", !!dest && dest.name === c.name);
+      el.style.opacity = dc > 2000 ? "0.6" : ""; // far away: dimmer, so near names stand out
       // centred over the station, but kept on screen
       const w = el.offsetWidth;
-      const x = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, ((v.x + 1) / 2) * innerWidth));
+      const x = Math.min(
+        innerWidth - 4 - w / 2,
+        Math.max(4 + w / 2, ((v.x + 1) / 2) * innerWidth),
+      );
       el.style.transform = `translate(${x.toFixed(0)}px, ${(((1 - v.y) / 2) * innerHeight).toFixed(0)}px) translate(-50%, -120%)`;
     }
     for (const [name, el] of mapLabelEls) el.hidden = !keep.has(name);
@@ -443,44 +609,65 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!dest) return null;
     const m = engine.trainMark(t, boardingIds(), dest.ids, MISSED_SHOW_MS);
     if (!m) return null;
-    if (m.kind === 'yours') return { kind: 'yours', fade: 1 };
-    return { kind: 'missed', fade: Math.min(1, (MISSED_SHOW_MS - m.sinceMs) / MISSED_FADE_MS) };
+    if (m.kind === "yours") return { kind: "yours", fade: 1 };
+    return {
+      kind: "missed",
+      fade: Math.min(1, (MISSED_SHOW_MS - m.sinceMs) / MISSED_FADE_MS),
+    };
   };
 
   // --- GPS / fake GPS / underground ---------------------------------------------------------
   // We run our own watchPosition and forward accepted fixes to LocAR via fakeGps(), so we decide
   // which fixes move the camera. Underground, iOS degrades to Wi-Fi/cell fixes (50-1000 m) or
   // stops; we then freeze the position (or snap to the station platform) and freeze the compass.
-  type Mode = 'gps' | 'frozen' | 'platform';
-  let posMode: Mode = 'gps';
+  type Mode = "gps" | "frozen" | "platform";
+  let posMode: Mode = "gps";
   let platform: Platform | null = null;
   let manualPlatform = false;
   let frozenAlpha: number | null = null; // LocAR alphaOffset (rad) held while the compass is untrusted
-  let gpsState: GpsState = 'good';
+  let gpsState: GpsState = "good";
   const monitor = new GpsMonitor();
   const guard = new HeadingGuard();
   let fix: { lat: number; lon: number; acc: number; at: number } | null = null;
   let locked = false;
-  let fake = loc !== 'gps' ? spots.find((s) => s.name === loc) ?? null : null;
+  let fake = loc !== "gps" ? (spots.find((s) => s.name === loc) ?? null) : null;
   let watchId: number | null = null;
 
   const onFix = (p: GeolocationPosition) => {
     const c = p.coords;
-    fix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, at: Date.now() };
-    monitor.add({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: fix.at });
-    if (fake || locked || posMode !== 'gps') return;
-    if (monitor.state(fix.at) === 'lost') return;
+    fix = {
+      lat: c.latitude,
+      lon: c.longitude,
+      acc: c.accuracy,
+      at: Date.now(),
+    };
+    monitor.add({
+      lat: c.latitude,
+      lon: c.longitude,
+      acc: c.accuracy,
+      t: fix.at,
+    });
+    if (fake || locked || posMode !== "gps") return;
+    if (monitor.state(fix.at) === "lost") return;
     locar.fakeGps(c.longitude, c.latitude, null, c.accuracy); // LocAR still applies its accuracy filter
   };
   const startWatch = () => {
     if (watchId !== null || !navigator.geolocation) return;
-    watchId = navigator.geolocation.watchPosition(onFix, (e) => {
-      // 2 (unavailable) and 3 (timeout) are normal underground; GpsMonitor turns them into 'lost'
-      if (e.code === e.PERMISSION_DENIED) message('Location permission denied: allow location for this site in Safari settings.', 8000);
-    }, {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-    });
+    watchId = navigator.geolocation.watchPosition(
+      onFix,
+      (e) => {
+        // 2 (unavailable) and 3 (timeout) are normal underground; GpsMonitor turns them into 'lost'
+        if (e.code === e.PERMISSION_DENIED)
+          message(
+            "Location permission denied: allow location for this site in Safari settings.",
+            8000,
+          );
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+      },
+    );
   };
   const stopWatch = () => {
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
@@ -491,8 +678,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     locar.fakeGps(g.lon, g.lat, null, 0);
   };
   const useLocation = async (name: string) => {
-    fake = name === 'gps' ? null : spots.find((s) => s.name === name) ?? null;
-    $<HTMLSelectElement>('locSelect2').value = name;
+    fake = name === "gps" ? null : (spots.find((s) => s.name === name) ?? null);
+    $<HTMLSelectElement>("locSelect2").value = name;
     if (fake) {
       exitSpecialMode();
       stopWatch();
@@ -505,10 +692,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** Hold the compass at its last trusted value; heading then follows the gyroscope only. */
   const freezeHeading = (asOf: number) => {
     if (frozenAlpha !== null) return;
-    frozenAlpha = guard.trusted(asOf) ?? app.deviceOrientationControls?.alphaOffset ?? null;
+    frozenAlpha =
+      guard.trusted(asOf) ?? app.deviceOrientationControls?.alphaOffset ?? null;
   };
   const enterPlatform = (p: Platform, manual: boolean) => {
-    posMode = 'platform';
+    posMode = "platform";
     platform = p;
     manualPlatform = manual;
     placeAt(p.east, p.north);
@@ -516,12 +704,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     showBanner();
   };
   const enterFrozen = () => {
-    posMode = 'frozen';
+    posMode = "frozen";
     freezeHeading(monitor.lastGood?.t ?? Date.now());
     showBanner();
   };
   function exitSpecialMode() {
-    posMode = 'gps';
+    posMode = "gps";
     platform = null;
     manualPlatform = false;
     frozenAlpha = null;
@@ -534,7 +722,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const here = ref ?? localToGeo(camLocal.east, camLocal.north);
     const p = findPlatform(engine.net, here.lat, here.lon, 400);
     if (!p) {
-      message('No underground station within 400 m.', 3000);
+      message("No underground station within 400 m.", 3000);
       return;
     }
     enterPlatform(p, true);
@@ -545,55 +733,65 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     else {
       const near = nearestTrack(engine.net, camLocal.east, camLocal.north);
       if (!near || near.horizontal > 60) {
-        message('Stand within 60 m of a U-Bahn line (or on a platform) to line up.', 3000);
+        message(
+          "Stand within 60 m of a U-Bahn line (or on a platform) to line up.",
+          3000,
+        );
         return;
       }
       const tp = pointAt(engine.net, near.line, 0, near.s, 0);
       bearing = bearingOf(tp.dirX, tp.dirZ);
     }
     camera.getWorldDirection(tmp);
-    const raw = (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) + 360) % 360;
+    const raw =
+      (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) + 360) % 360;
     setHeadingCal(Math.round(alignToTrack(raw, bearing) * 2) / 2);
-    message('Lined up: the tunnel now runs the way you are pointing.', 2500);
+    message("Lined up: the tunnel now runs the way you are pointing.", 2500);
   };
   /** where a station's depth comes from, in a few words */
   function depthKind(stationId: string) {
-    if (depthLog.some((o) => o.stationId === stationId)) return 'your measurement';
+    if (depthLog.some((o) => o.stationId === stationId))
+      return "your measurement";
     const d = engine.data.depths[stationId];
-    if (d && !d.source.startsWith('AUTO')) return d.confidence === 'sourced' ? 'measured' : 'hand estimate';
-    return d?.confidence === 'sourced' ? 'published depth' : 'estimated depth, ±5 m';
+    if (d && !d.source.startsWith("AUTO"))
+      return d.confidence === "sourced" ? "measured" : "hand estimate";
+    return d?.confidence === "sourced"
+      ? "published depth"
+      : "estimated depth, ±5 m";
   }
   function showBanner() {
-    const b = $('banner');
-    if (posMode === 'gps' || fake || locked) {
+    const b = $("banner");
+    if (posMode === "gps" || fake || locked) {
       b.hidden = true;
       return;
     }
     b.hidden = false;
-    $('bannerText').textContent =
-      posMode === 'platform'
+    $("bannerText").textContent =
+      posMode === "platform"
         ? `You're on the ${platform!.line} platform at ${platform!.name}, about ${platform!.depth.toFixed(0)} m underground (${depthKind(platform!.stationId)}). If the picture looks turned, point the phone along the tracks and tap "Line up".`
-        : "No GPS down here, so your position is paused where you last had a signal. On a platform? Tap \"I'm on a platform\".";
-    $('bannerAlign').hidden = posMode !== 'platform';
-    $('bannerSnap').hidden = posMode !== 'frozen';
+        : 'No GPS down here, so your position is paused where you last had a signal. On a platform? Tap "I\'m on a platform".';
+    $("bannerAlign").hidden = posMode !== "platform";
+    $("bannerSnap").hidden = posMode !== "frozen";
   }
 
   // --- depth log: measure a station's depth on the spot -------------------------------------
   /** the platform the measurement is for: your platform in platform mode, else the nearest within 300 m */
   const depthTarget = () => {
-    if (posMode === 'platform' && platform) return platform;
+    if (posMode === "platform" && platform) return platform;
     const g = localToGeo(camLocal.east, camLocal.north);
     return findPlatform(engine.net, g.lat, g.lon, 300);
   };
   function showDepthInfo() {
     const p = depthTarget();
     const d = p ? engine.data.depths[p.stationId] : undefined;
-    const mine = p ? depthLog.filter((o) => o.stationId === p.stationId).length : 0;
-    $('depthInfo').textContent = p
-      ? `${p.name} (${p.line}): rail ${p.depth.toFixed(1)} m below street, ${mine ? `your measurement${mine > 1 ? `s (${mine})` : ''}` : d?.confidence === 'sourced' ? 'published figure' : 'estimate'}. Enter street → platform floor:`
-      : 'Depth log: go to (or above) an underground station to measure it.';
-    $<HTMLButtonElement>('depthSave').disabled = !p;
-    $('depthExport').textContent = `Export log (${depthLog.length})`;
+    const mine = p
+      ? depthLog.filter((o) => o.stationId === p.stationId).length
+      : 0;
+    $("depthInfo").textContent = p
+      ? `${p.name} (${p.line}): rail ${p.depth.toFixed(1)} m below street, ${mine ? `your measurement${mine > 1 ? `s (${mine})` : ""}` : d?.confidence === "sourced" ? "published figure" : "estimate"}. Enter street → platform floor:`
+      : "Depth log: go to (or above) an underground station to measure it.";
+    $<HTMLButtonElement>("depthSave").disabled = !p;
+    $("depthExport").textContent = `Export log (${depthLog.length})`;
   }
   function rebuildDepths() {
     engine.data.depths = applyLog(baseDepths, depthLog);
@@ -601,7 +799,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     content.remove(tunnels.group, stations.group, entrances.group);
     tunnels = buildTunnels(engine.net, AR_TUNNEL);
     stations = buildStations(engine.net, { opacity: 0.6 });
-    entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
+    entrances = new EntranceLayer(engine.net, data.entrances, (east, north) =>
+      engine.groundY(east, north),
+    );
     content.add(tunnels.group, stations.group, entrances.group);
     if (mapOn) setMap(true); // new tunnels need the map's fade settings
     if (platform) {
@@ -611,20 +811,28 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     showBanner();
     showDepthInfo();
   }
-  $('depthSave').addEventListener('click', () => {
+  $("depthSave").addEventListener("click", () => {
     const p = depthTarget();
-    const v = Number($<HTMLInputElement>('depthIn').value.replace(',', '.'));
-    const method = $<HTMLSelectElement>('depthMethod').value as DepthMethod;
-    if (!p || !Number.isFinite(v) || v <= 0) return message('Enter a number first.', 2000);
+    const v = Number($<HTMLInputElement>("depthIn").value.replace(",", "."));
+    const method = $<HTMLSelectElement>("depthMethod").value as DepthMethod;
+    if (!p || !Number.isFinite(v) || v <= 0)
+      return message("Enter a number first.", 2000);
     const o = observation(p.stationId, p.name, method, v);
-    if (o.platformDepth > 60) return message('That is deeper than any Munich station (max ~40 m).', 3000);
+    if (o.platformDepth > 60)
+      return message(
+        "That is deeper than any Munich station (max ~40 m).",
+        3000,
+      );
     depthLog = [...depthLog, o];
     saveDepthLog(depthLog);
-    $<HTMLInputElement>('depthIn').value = '';
+    $<HTMLInputElement>("depthIn").value = "";
     rebuildDepths();
-    message(`Saved: ${p.name} platform ${o.platformDepth} m below street.`, 2500);
+    message(
+      `Saved: ${p.name} platform ${o.platformDepth} m below street.`,
+      2500,
+    );
   });
-  $('depthUndo').addEventListener('click', () => {
+  $("depthUndo").addEventListener("click", () => {
     if (!depthLog.length) return;
     const last = depthLog[depthLog.length - 1];
     depthLog = depthLog.slice(0, -1);
@@ -632,44 +840,59 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     rebuildDepths();
     message(`Removed ${last.name} (${last.platformDepth} m).`, 2500);
   });
-  $('depthExport').addEventListener('click', () => exportDepthLog(depthLog));
+  $("depthExport").addEventListener("click", () => exportDepthLog(depthLog));
 
-  await useLocation(fake ? fake.name : 'gps');
-  if (!fake) message('Waiting for GPS…', 4000);
+  await useLocation(fake ? fake.name : "gps");
+  if (!fake) message("Waiting for GPS…", 4000);
 
   // --- desktop fallback: drag to look if no orientation events arrive -------------------------
   let orientationEvents = 0;
   const countOrientation = (e: DeviceOrientationEvent) => {
     if (e.alpha !== null || e.beta !== null) orientationEvents++; // desktop browsers fire empty events
   };
-  addEventListener('deviceorientation', countOrientation);
-  addEventListener('deviceorientationabsolute', countOrientation as EventListener);
+  addEventListener("deviceorientation", countOrientation);
+  addEventListener(
+    "deviceorientationabsolute",
+    countOrientation as EventListener,
+  );
   const look = { yaw: 0, pitch: -0.6, dragging: false, x: 0, y: 0 };
   Object.assign(window, { look, engine, camera, scene }); // console debugging
-  setTimeout(() => {
-    if (orientationEvents > 0) return;
-    document.body.classList.add('desktop');
-    app.deviceOrientationControls?.disconnect();
-    message('No orientation sensor: drag to look around.', 3000);
-    const el = renderer.domElement;
-    el.addEventListener('pointerdown', (e) => Object.assign(look, { dragging: true, x: e.clientX, y: e.clientY }));
-    addEventListener('pointerup', () => (look.dragging = false));
-    addEventListener('pointermove', (e) => {
-      if (!look.dragging) return;
-      look.yaw += (e.clientX - look.x) * 0.004;
-      look.pitch = Math.max(-1.5, Math.min(1.5, look.pitch + (e.clientY - look.y) * 0.004));
-      look.x = e.clientX;
-      look.y = e.clientY;
-    });
-  }, 2500);
+  // (counted from when motion access is granted: on iPhone that can wait for the first tap)
+  const desktopCheck = (ms: number) =>
+    setTimeout(() => {
+      if (orientationEvents > 0) return;
+      document.body.classList.add("desktop");
+      app.deviceOrientationControls?.disconnect();
+      message("No orientation sensor: drag to look around.", 3000);
+      const el = renderer.domElement;
+      el.addEventListener("pointerdown", (e) =>
+        Object.assign(look, { dragging: true, x: e.clientX, y: e.clientY }),
+      );
+      addEventListener("pointerup", () => (look.dragging = false));
+      addEventListener("pointermove", (e) => {
+        if (!look.dragging) return;
+        look.yaw += (e.clientX - look.x) * 0.004;
+        look.pitch = Math.max(
+          -1.5,
+          Math.min(1.5, look.pitch + (e.clientY - look.y) * 0.004),
+        );
+        look.x = e.clientX;
+        look.y = e.clientY;
+      });
+    }, ms);
+  void permission.then(() => desktopCheck(2500));
 
   // --- UI: calibration, HUD, lock ------------------------------------------------------------
-  $('sheet').hidden = false;
-  const bindRange = (id: keyof Calibration, fmt: (v: number) => string, apply: () => void) => {
+  $("sheet").hidden = false;
+  const bindRange = (
+    id: keyof Calibration,
+    fmt: (v: number) => string,
+    apply: () => void,
+  ) => {
     const input = $<HTMLInputElement>(id);
     input.value = String(cal[id]);
     $(`${id}Out`).textContent = fmt(cal[id]);
-    input.addEventListener('input', () => {
+    input.addEventListener("input", () => {
       cal[id] = Number(input.value);
       $(`${id}Out`).textContent = fmt(cal[id]);
       localStorage.setItem(STORE, JSON.stringify(cal));
@@ -683,159 +906,210 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   };
   const setHeadingCal = (v: number) => {
     cal.heading = v;
-    $<HTMLInputElement>('heading').value = String(v);
-    $<HTMLInputElement>('heading').dispatchEvent(new Event('input'));
+    $<HTMLInputElement>("heading").value = String(v);
+    $<HTMLInputElement>("heading").dispatchEvent(new Event("input"));
   };
-  $('alignBtn').addEventListener('click', alignNow);
-  $('bannerAlign').addEventListener('click', alignNow);
-  $('snapBtn').addEventListener('click', snapToPlatform);
-  $('bannerSnap').addEventListener('click', snapToPlatform);
-  $('bannerExit').addEventListener('click', () => {
+  $("alignBtn").addEventListener("click", alignNow);
+  $("bannerAlign").addEventListener("click", alignNow);
+  $("snapBtn").addEventListener("click", snapToPlatform);
+  $("bannerSnap").addEventListener("click", snapToPlatform);
+  $("bannerExit").addEventListener("click", () => {
     exitSpecialMode();
-    if (monitor.state(Date.now()) !== 'good') {
-      message('GPS is still weak here; the position may jump.', 3000);
+    if (monitor.state(Date.now()) !== "good") {
+      message("GPS is still weak here; the position may jump.", 3000);
     }
   });
-  bindRange('heading', (v) => `${v > 0 ? '+' : ''}${v}°`, () => {});
-  bindRange('vertical', (v) => `${v > 0 ? '+' : ''}${v} m`, () => {});
-  bindRange('fov', (v) => `${v}°`, applyFov);
+  bindRange(
+    "heading",
+    (v) => `${v > 0 ? "+" : ""}${v}°`,
+    () => {},
+  );
+  bindRange(
+    "vertical",
+    (v) => `${v > 0 ? "+" : ""}${v} m`,
+    () => {},
+  );
+  bindRange("fov", (v) => `${v}°`, applyFov);
   const applyLead = () => (engine.leadMs = cal.lead * 1000);
-  bindRange('lead', (v) => `${v > 0 ? '+' : ''}${v} s`, applyLead);
+  bindRange("lead", (v) => `${v > 0 ? "+" : ""}${v} s`, applyLead);
   applyLead();
-  $('resetCal').addEventListener('click', () => {
-    Object.assign(cal, { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S });
+  $("resetCal").addEventListener("click", () => {
+    Object.assign(cal, {
+      heading: 0,
+      vertical: 0,
+      fov: DEFAULT_HFOV_PORTRAIT,
+      lead: DEFAULT_LEAD_S,
+    });
     localStorage.removeItem(STORE);
-    for (const k of ['heading', 'vertical', 'fov', 'lead'] as const) {
+    for (const k of ["heading", "vertical", "fov", "lead"] as const) {
       $<HTMLInputElement>(k).value = String(cal[k]);
-      $<HTMLInputElement>(k).dispatchEvent(new Event('input'));
+      $<HTMLInputElement>(k).dispatchEvent(new Event("input"));
     }
   });
   // calibration sliders sit in the bottom sheet, so you can line things up while looking
   const showCal = (on: boolean) => {
-    $('cal').hidden = !on;
-    $('calBtn').classList.toggle('on', on);
+    $("cal").hidden = !on;
+    $("calBtn").classList.toggle("on", on);
     if (on) {
       showSettings(false);
       showDepthInfo();
     }
   };
-  $('calBtn').addEventListener('click', () => showCal($('cal').hidden === true));
-  $('calDone').addEventListener('click', () => showCal(false));
-  $('mapBtn').addEventListener('click', () => setMap(!mapOn));
+  $("calBtn").addEventListener("click", () =>
+    showCal($("cal").hidden === true),
+  );
+  $("calDone").addEventListener("click", () => showCal(false));
+  $("mapBtn").addEventListener("click", () => setMap(!mapOn));
   // --- destination: "Where to?" -----------------------------------------------------------
-  const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
+  const stationNames = [...new Set(data.stations.map((st) => st.name))].sort(
+    (a, b) => a.localeCompare(b, "de"),
+  );
   let dest: { name: string; label: string; ids: Set<string> } | null = null;
   const setDest = (name: string | null, label?: string, refresh = true) => {
-    dest = name ? { name, label: label ?? name, ids: new Set(data.stations.filter((st) => st.name === name).map((st) => st.id)) } : null;
-    if (dest) localStorage.setItem(DEST, JSON.stringify({ name: dest.name, label: dest.label }));
+    dest = name
+      ? {
+          name,
+          label: label ?? name,
+          ids: new Set(
+            data.stations.filter((st) => st.name === name).map((st) => st.id),
+          ),
+        }
+      : null;
+    if (dest)
+      localStorage.setItem(
+        DEST,
+        JSON.stringify({ name: dest.name, label: dest.label }),
+      );
     else localStorage.removeItem(DEST);
-    $('destChip').hidden = !dest;
-    $('destText').textContent = dest ? `To ${dest.label}` : '';
-    $('whereBtn').classList.toggle('on', !!dest);
+    $("destChip").hidden = !dest;
+    $("destText").textContent = dest ? `To ${dest.label}` : "";
+    $("whereBtn").classList.toggle("on", !!dest);
     if (refresh && boardsOn) updateBoards();
   };
   try {
-    const saved = JSON.parse(localStorage.getItem(DEST) ?? 'null') as { name: string; label: string } | null;
-    if (saved && stationNames.includes(saved.name)) setDest(saved.name, saved.label, false); // boards fill in on their first update
+    const saved = JSON.parse(localStorage.getItem(DEST) ?? "null") as {
+      name: string;
+      label: string;
+    } | null;
+    if (saved && stationNames.includes(saved.name))
+      setDest(saved.name, saved.label, false); // boards fill in on their first update
   } catch {
     localStorage.removeItem(DEST);
   }
   const showWhere = (on: boolean) => {
-    $('where').hidden = !on;
+    $("where").hidden = !on;
     if (on) {
-      $<HTMLInputElement>('whereIn').value = '';
-      renderResults('');
-      setTimeout(() => $('whereIn').focus(), 50);
+      $<HTMLInputElement>("whereIn").value = "";
+      renderResults("");
+      setTimeout(() => $("whereIn").focus(), 50);
     }
   };
   function renderResults(q: string) {
-    const box = $('whereResults');
+    const box = $("whereResults");
     const results = q.trim() ? search(q, stationNames) : [];
     box.replaceChildren(
       ...results.map((r) => {
-        const b = document.createElement('button');
-        b.className = r.station ? 'wr' : 'wr note';
-        b.innerHTML = '<span></span><small></small>';
+        const b = document.createElement("button");
+        b.className = r.station ? "wr" : "wr note";
+        b.innerHTML = "<span></span><small></small>";
         b.firstElementChild!.textContent = r.label;
         b.lastElementChild!.textContent = r.detail;
         if (r.station) {
-          b.addEventListener('click', () => {
-            setDest(r.station, r.station === r.label ? r.label : `${r.label} (${r.station})`);
+          b.addEventListener("click", () => {
+            setDest(
+              r.station,
+              r.station === r.label ? r.label : `${r.label} (${r.station})`,
+            );
             showWhere(false);
           });
         }
         return b;
       }),
     );
-    if (q.trim() && !results.length) box.textContent = 'No U-Bahn station or place found.';
+    if (q.trim() && !results.length)
+      box.textContent = "No U-Bahn station or place found.";
   }
-  $('whereIn').addEventListener('input', () => renderResults($<HTMLInputElement>('whereIn').value));
-  $('whereBtn').addEventListener('click', () => showWhere($('where').hidden === true));
-  $('whereClose').addEventListener('click', () => showWhere(false));
-  $('where').addEventListener('click', (e) => {
-    if (e.target === $('where')) showWhere(false);
+  $("whereIn").addEventListener("input", () =>
+    renderResults($<HTMLInputElement>("whereIn").value),
+  );
+  $("whereBtn").addEventListener("click", () =>
+    showWhere($("where").hidden === true),
+  );
+  $("whereClose").addEventListener("click", () => showWhere(false));
+  $("where").addEventListener("click", (e) => {
+    if (e.target === $("where")) showWhere(false);
   });
-  $('destText').addEventListener('click', () => showWhere(true));
-  $('destClear').addEventListener('click', () => setDest(null));
+  $("destText").addEventListener("click", () => showWhere(true));
+  $("destClear").addEventListener("click", () => setDest(null));
 
   // tickets: a plain help panel (not AR) pointing to the MVGO app
   const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ios =
+    /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua);
-  $('mvgoIos').hidden = android;
-  $('mvgoAndroid').hidden = ios;
+  $("mvgoIos").hidden = android;
+  $("mvgoAndroid").hidden = ios;
   const showTickets = (on: boolean) => {
-    $('tickets').hidden = !on;
-    $('ticketsBtn').classList.toggle('on', on);
+    $("tickets").hidden = !on;
+    $("ticketsBtn").classList.toggle("on", on);
   };
-  $('ticketsBtn').addEventListener('click', () => showTickets($('tickets').hidden === true));
-  $('ticketsClose').addEventListener('click', () => showTickets(false));
-  $('tickets').addEventListener('click', (e) => {
-    if (e.target === $('tickets')) showTickets(false); // tap outside the card
+  $("ticketsBtn").addEventListener("click", () =>
+    showTickets($("tickets").hidden === true),
+  );
+  $("ticketsClose").addEventListener("click", () => showTickets(false));
+  $("tickets").addEventListener("click", (e) => {
+    if (e.target === $("tickets")) showTickets(false); // tap outside the card
   });
 
   // --- Settings: layer switches on top, developer tools (HUD, GPS lock, calibration) below ---------
   const showSettings = (on: boolean) => {
-    $('settings').hidden = !on;
-    $('setBtn').classList.toggle('on', on);
+    $("settings").hidden = !on;
+    $("setBtn").classList.toggle("on", on);
   };
-  $('setBtn').addEventListener('click', () => showSettings($('settings').hidden === true));
-  $('settingsClose').addEventListener('click', () => showSettings(false));
-  $('settings').addEventListener('click', (e) => {
-    if (e.target === $('settings')) showSettings(false); // tap outside the card
+  $("setBtn").addEventListener("click", () =>
+    showSettings($("settings").hidden === true),
+  );
+  $("settingsClose").addEventListener("click", () => showSettings(false));
+  $("settings").addEventListener("click", (e) => {
+    if (e.target === $("settings")) showSettings(false); // tap outside the card
   });
   for (const l of LAYERS) {
-    const row = document.createElement('label');
-    row.className = 'layer';
-    row.innerHTML = '<div class="lt"><b></b><small></small></div><span class="switch"><input type="checkbox" /><span></span></span>';
-    row.querySelector('b')!.textContent = l.title;
-    row.querySelector('small')!.textContent = l.hint;
-    const input = row.querySelector('input')!;
+    const row = document.createElement("label");
+    row.className = "layer";
+    row.innerHTML =
+      '<div class="lt"><b></b><small></small></div><span class="switch"><input type="checkbox" /><span></span></span>';
+    row.querySelector("b")!.textContent = l.title;
+    row.querySelector("small")!.textContent = l.hint;
+    const input = row.querySelector("input")!;
     input.checked = layers[l.key];
     input.dataset.layer = l.key;
-    input.addEventListener('change', () => {
+    input.addEventListener("change", () => {
       layers[l.key] = input.checked;
       saveLayers(layers);
       applyLayers();
       if (boardsOn) pickBoards();
     });
-    $('layerList').append(row);
+    $("layerList").append(row);
   }
   applyLayers();
-  $('hudBtn').addEventListener('click', () => {
-    $('hud').hidden = !$('hud').hidden;
-    $('hudBtn').classList.toggle('on', !$('hud').hidden);
+  $("hudBtn").addEventListener("click", () => {
+    $("hud").hidden = !$("hud").hidden;
+    $("hudBtn").classList.toggle("on", !$("hud").hidden);
   });
-  $('lockBtn').addEventListener('click', () => {
+  $("lockBtn").addEventListener("click", () => {
     locked = !locked;
-    $('lockBtn').classList.toggle('on', locked);
-    $('lockBtn').textContent = locked ? 'Locked' : 'Lock';
+    $("lockBtn").classList.toggle("on", locked);
+    $("lockBtn").textContent = locked ? "Locked" : "Lock";
     if (locked) stopWatch();
     else if (!fake) startWatch();
     showBanner();
   });
-  $<HTMLSelectElement>('locSelect2').value = fake ? fake.name : 'gps';
-  $<HTMLSelectElement>('locSelect2').addEventListener('change', (e) => void useLocation((e.target as HTMLSelectElement).value));
+  $<HTMLSelectElement>("locSelect2").value = fake ? fake.name : "gps";
+  $<HTMLSelectElement>("locSelect2").addEventListener(
+    "change",
+    (e) => void useLocation((e.target as HTMLSelectElement).value),
+  );
 
   // --- live polling: area of interest around the user, cone in viewing direction ---------------
   const idx = buildInterestIndex(data.stations, data.lines);
@@ -863,15 +1137,16 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
     }
     // orientation
-    if (document.body.classList.contains('desktop')) {
-      camera.rotation.set(look.pitch, -look.yaw, 0, 'YXZ');
+    if (document.body.classList.contains("desktop")) {
+      camera.rotation.set(look.pitch, -look.yaw, 0, "YXZ");
     } else {
       const doc = app.deviceOrientationControls;
       if (doc) {
         // iOS: LocAR recomputes alphaOffset from webkitCompassHeading on every event. Re-assert the
         // held value right before update() so the camera uses gyro-relative alpha + frozen offset.
         if (frozenAlpha !== null) doc.alphaOffset = frozenAlpha;
-        else if (gpsState === 'good' && !fake && doc.deviceOrientation) guard.record(Date.now(), doc.alphaOffset);
+        else if (gpsState === "good" && !fake && doc.deviceOrientation)
+          guard.record(Date.now(), doc.alphaOffset);
         doc.update();
       }
     }
@@ -881,7 +1156,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     camLocal.north = -(camera.position.z - originWorld[1]);
 
     // ground under you (terrain model), looked up again after moving a couple of metres
-    if (Math.hypot(camLocal.east - groundAt.east, camLocal.north - groundAt.north) > 2) {
+    if (
+      Math.hypot(
+        camLocal.east - groundAt.east,
+        camLocal.north - groundAt.north,
+      ) > 2
+    ) {
       groundAt.east = camLocal.east;
       groundAt.north = camLocal.north;
       groundAt.y = engine.groundY(camLocal.east, camLocal.north);
@@ -889,17 +1169,27 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // eye height: street level, or standing on the platform (content is shifted down by the ground
     // height, so a content-frame height h appears at h - ground)
     camera.position.y =
-      posMode === 'platform' && platform ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT - groundAt.y : EYE_HEIGHT;
+      posMode === "platform" && platform
+        ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT - groundAt.y
+        : EYE_HEIGHT;
 
     // pivot at camera, rotated by the heading calibration; content offset back to the local frame
     pivot.position.set(camera.position.x, 0, camera.position.z);
     pivot.rotation.y = THREE.MathUtils.degToRad(-cal.heading);
-    content.position.set(originWorld[0] - camera.position.x, cal.vertical - groundAt.y, originWorld[1] - camera.position.z);
+    content.position.set(
+      originWorld[0] - camera.position.x,
+      cal.vertical - groundAt.y,
+      originWorld[1] - camera.position.z,
+    );
 
     // compass heading of the view direction (for HUD and interest cone)
     camera.getWorldDirection(tmp);
     // content is rotated clockwise by cal.heading, so in the content frame we look cal.heading less
-    headingDeg = (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) - cal.heading + 360) % 360;
+    headingDeg =
+      (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) -
+        cal.heading +
+        360) %
+      360;
 
     // camera in world and content frames (for label sizing)
     camera.getWorldPosition(camWorld);
@@ -922,16 +1212,26 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const d = Math.hypot(pos.x - camLocal.east, -pos.z - camLocal.north);
       if (d < RANGE_M) inRange++;
       // your trains (to the destination) stay visible further out, so you can watch them coming
-      const ok = d < (mapOn ? mapRange : RANGE_M) || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
+      const ok =
+        d < (mapOn ? mapRange : RANGE_M) ||
+        (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
       return ok;
     });
     // tunnels thin out and fade with distance (shader), hidden only once fully faded
     tunnels.fade?.cam.copy(camContent);
     for (const c of tunnels.chunks) {
-      c.mesh.visible = Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) - c.radius < (tunnels.fade?.end ?? RANGE_M);
+      c.mesh.visible =
+        Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) -
+          c.radius <
+        (tunnels.fade?.end ?? RANGE_M);
     }
     for (const m of stations.markers) {
-      m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < (mapOn ? mapRange : RANGE_M) + 100;
+      m.mesh.visible =
+        Math.hypot(
+          m.position.x - camLocal.east,
+          -m.position.z - camLocal.north,
+        ) <
+        (mapOn ? mapRange : RANGE_M) + 100;
     }
 
     updatePointers();
@@ -951,77 +1251,96 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const t = Date.now();
     gpsState = monitor.state(t);
     if (!fake && !locked) {
-      if (gpsState === 'lost' && posMode === 'gps' && monitor.lastGood) {
+      if (gpsState === "lost" && posMode === "gps" && monitor.lastGood) {
         const g = monitor.lastGood;
         const p = findPlatform(engine.net, g.lat, g.lon, 150);
         if (p) enterPlatform(p, false);
         else enterFrozen();
-      } else if (gpsState === 'good' && posMode !== 'gps' && !manualPlatform) {
+      } else if (gpsState === "good" && posMode !== "gps" && !manualPlatform) {
         exitSpecialMode();
-        message('GPS back: following your position again.', 2500);
+        message("GPS back: following your position again.", 2500);
       }
     }
 
     // live polling selection
-    const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
+    const sel = selectStations(
+      idx,
+      { ...camLocal, headingDeg },
+      Date.now(),
+      memory,
+      { ...DEFAULT_INTEREST, budget: 5 },
+    );
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
     if (boardsOn) updateBoards();
 
     const dataMode = engine.mode;
-    $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;
-    $('badge').textContent = dataMode === 'live' ? 'live' : 'scheduled times';
+    $("badge").className =
+      `badge ${dataMode === "live" ? "live" : dataMode === "partial" ? "partial" : "sim"}`;
+    $("badge").textContent = dataMode === "live" ? "live" : "scheduled times";
     const liveIn = current.filter((t) => t.isLive).length;
-    $('inrange').textContent = `${inRange} train${inRange === 1 ? '' : 's'} in ${RANGE_M} m`;
+    $("inrange").textContent =
+      `${inRange} train${inRange === 1 ? "" : "s"} in ${RANGE_M} m`;
 
-    if (!$('hud').hidden) {
+    if (!$("hud").hidden) {
       const near = nearestTrack(engine.net, camLocal.east, camLocal.north);
-      const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+      const euler = new THREE.Euler().setFromQuaternion(
+        camera.quaternion,
+        "YXZ",
+      );
       const lastKnown = locar.getLastKnownLocation();
       const s = engine.stats;
       const closest = current
         .map((t) => ({ t, d: localDistanceTo(t) }))
         .filter((x) => x.d < RANGE_M)
         .sort((a, b) => a.d - b.d)[0];
-      $('hud').textContent = [
-        `${fake ? `FAKE GPS (${fake.name})` : `GPS ${gpsState}`}${locked ? ' · LOCKED' : ''} · mode ${posMode}${platform ? ` (${platform.name})` : ''}${frozenAlpha !== null ? ' · compass held' : ''}`,
-        `lat ${lastKnown?.latitude.toFixed(6) ?? '–'}  lon ${lastKnown?.longitude.toFixed(6) ?? '–'}`,
-        `accuracy ${fix ? `${Math.round(fix.acc)} m, ${Math.round((Date.now() - fix.at) / 1000)} s ago` : fake ? 'fake' : '–'}`,
+      $("hud").textContent = [
+        `${fake ? `FAKE GPS (${fake.name})` : `GPS ${gpsState}`}${locked ? " · LOCKED" : ""} · mode ${posMode}${platform ? ` (${platform.name})` : ""}${frozenAlpha !== null ? " · compass held" : ""}`,
+        `lat ${lastKnown?.latitude.toFixed(6) ?? "–"}  lon ${lastKnown?.longitude.toFixed(6) ?? "–"}`,
+        `accuracy ${fix ? `${Math.round(fix.acc)} m, ${Math.round((Date.now() - fix.at) / 1000)} s ago` : fake ? "fake" : "–"}`,
         `local E ${camLocal.east.toFixed(0)} m  N ${camLocal.north.toFixed(0)} m from Marienplatz`,
         `ground ${(groundAt.y + ELEVATION_DATUM).toFixed(1)} m above sea level (DGM5)`,
-        `heading ${headingDeg.toFixed(0)}° (cal ${cal.heading >= 0 ? '+' : ''}${cal.heading}°)  pitch ${THREE.MathUtils.radToDeg(euler.x).toFixed(0)}°`,
-        `compass ${app.deviceOrientationControls?.deviceOrientation ? `${app.deviceOrientationControls.getCorrectedHeading().toFixed(0)}°` : 'none'}  events ${orientationEvents}`,
-        near ? `nearest tunnel ${near.line}: ${near.horizontal.toFixed(0)} m away, ${near.depth.toFixed(1)} m deep` : '',
+        `heading ${headingDeg.toFixed(0)}° (cal ${cal.heading >= 0 ? "+" : ""}${cal.heading}°)  pitch ${THREE.MathUtils.radToDeg(euler.x).toFixed(0)}°`,
+        `compass ${app.deviceOrientationControls?.deviceOrientation ? `${app.deviceOrientationControls.getCorrectedHeading().toFixed(0)}°` : "none"}  events ${orientationEvents}`,
+        near
+          ? `nearest tunnel ${near.line}: ${near.horizontal.toFixed(0)} m away, ${near.depth.toFixed(1)} m deep`
+          : "",
         `trains in range ${inRange} (${liveIn} live overall)`,
-        closest ? `closest ${closest.t.line} → ${closest.t.headsign} ${closest.d.toFixed(0)} m${closest.t.isLive ? ' LIVE' : ''}` : '',
+        closest
+          ? `closest ${closest.t.line} → ${closest.t.headsign} ${closest.d.toFixed(0)} m${closest.t.isLive ? " LIVE" : ""}`
+          : "",
         `fov ${camera.fov.toFixed(1)}° v · vertical ${cal.vertical} m`,
         `live ${s.liveStatus}: ${s.polled} stations, ${s.requests} req, ${s.corrections} matched (${s.realtimeCorrections} rt)`,
-        `polling: ${sel.selection.map((x) => x.name).join(', ')}`,
+        `polling: ${sel.selection.map((x) => x.name).join(", ")}`,
       ]
         .filter(Boolean)
-        .join('\n');
+        .join("\n");
     }
   }
 
   // --- station pointers: small edge arrows towards nearby stations that are off screen -----------
   // Nearest station green, others white fading with distance. Each carries the station's name and
   // distance, so you know what's there without turning round.
-  const ptrRoot = $('pointers');
+  const ptrRoot = $("pointers");
   const ptrEls: HTMLElement[] = [];
   const ptrTmp = new THREE.Vector3();
   let nearby: { c: Complex; d: number }[] = [];
   let lastNearby = 0;
   // Landmarks (city centre = Hauptbahnhof, airport): a pin with a line down to the spot when it's on
   // screen, an amber edge arrow when it isn't. Shown at any distance, in the camera and the map.
-  const hbf = complexes.find((c) => c.name === 'Hauptbahnhof');
-  const landmarks: Landmark[] = [airportLandmark(), ...(hbf ? [centreLandmark(hbf.east, hbf.north)] : [])];
-  const lmRoot = $('landmarks');
+  const hbf = complexes.find((c) => c.name === "Hauptbahnhof");
+  const landmarks: Landmark[] = [
+    airportLandmark(),
+    ...(hbf ? [centreLandmark(hbf.east, hbf.north)] : []),
+  ];
+  const lmRoot = $("landmarks");
   const lmEls = new Map<string, HTMLElement>();
   for (const l of landmarks) {
-    const el = document.createElement('div');
-    el.className = 'lm';
-    el.innerHTML = '<div class="lmL"><b></b><small></small></div><div class="lmLine"></div><div class="lmDot"></div>';
-    el.querySelector('b')!.textContent = l.title;
+    const el = document.createElement("div");
+    el.className = "lm";
+    el.innerHTML =
+      '<div class="lmL"><b></b><small></small></div><div class="lmLine"></div><div class="lmDot"></div>';
+    el.querySelector("b")!.textContent = l.title;
     el.hidden = true;
     lmRoot.append(el);
     lmEls.set(l.key, el);
@@ -1032,8 +1351,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const tpTmp = new THREE.Vector3();
   function updateTrainPins() {
     const cam = mapOn ? mapCam : camera;
-    const top = $('stack').getBoundingClientRect().bottom + 8;
-    const bottom = innerHeight - $('sheet').getBoundingClientRect().height;
+    const top = $("stack").getBoundingClientRect().bottom + 8;
+    const bottom = innerHeight - $("sheet").getBoundingClientRect().height;
     const keep = new Set<string>();
     for (const m of trains.marked) {
       tpTmp.copy(m.world).project(cam);
@@ -1045,26 +1364,30 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       keep.add(t.id);
       let el = tpEls.get(t.id);
       if (!el) {
-        el = document.createElement('div');
-        el.className = 'tp';
-        el.innerHTML = '<div class="tpL"><span class="tpB"></span><span class="tpH"></span><span class="tpT"></span></div><div class="tpLine"></div><div class="tpDot"></div>';
+        el = document.createElement("div");
+        el.className = "tp";
+        el.innerHTML =
+          '<div class="tpL"><span class="tpB"></span><span class="tpH"></span><span class="tpT"></span></div><div class="tpLine"></div><div class="tpDot"></div>';
         lmRoot.append(el);
         tpEls.set(t.id, el);
       }
-      el.classList.toggle('missed', m.mark === 'missed');
-      const badge = el.querySelector<HTMLElement>('.tpB')!;
+      el.classList.toggle("missed", m.mark === "missed");
+      const badge = el.querySelector<HTMLElement>(".tpB")!;
       badge.textContent = t.line;
       badge.style.background = m.colour;
-      el.querySelector('.tpH')!.textContent = t.headsign;
-      el.querySelector('.tpT')!.textContent = m.mark === 'yours' ? 'your train' : 'missed';
-      el.style.opacity = m.mark === 'missed' ? m.fade.toFixed(2) : '';
+      el.querySelector(".tpH")!.textContent = t.headsign;
+      el.querySelector(".tpT")!.textContent =
+        m.mark === "yours" ? "your train" : "missed";
+      el.style.opacity = m.mark === "missed" ? m.fade.toFixed(2) : "";
       // stick: long enough to lift the label clear of the station names, never into the badges
       const line = Math.max(10, Math.min(mapOn ? 64 : 80, y - top - 30));
       (el.children[1] as HTMLElement).style.height = `${line}px`;
       const w = el.offsetWidth;
       const cx = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, x));
       el.style.transform = `translate(${cx.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -100%)`;
-      (el.children[1] as HTMLElement).style.transform = (el.children[2] as HTMLElement).style.transform = `translateX(${(x - cx).toFixed(0)}px)`;
+      (el.children[1] as HTMLElement).style.transform = (
+        el.children[2] as HTMLElement
+      ).style.transform = `translateX(${(x - cx).toFixed(0)}px)`;
     }
     for (const [id, el] of tpEls) {
       if (keep.has(id)) continue;
@@ -1087,13 +1410,31 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         .slice(0, MAX_POINTERS);
       nearestName = nearby[0]?.c.name ?? null;
     }
-    const sheetH = $('sheet').getBoundingClientRect().height;
+    const sheetH = $("sheet").getBoundingClientRect().height;
     // below the badges and the destination chip, above the bottom sheet
-    const top = Math.min(innerHeight / 2, Math.max(60, $('stack').getBoundingClientRect().bottom + 12));
-    const vp: Viewport = { width: innerWidth, height: innerHeight, top, bottom: sheetH + 10, left: 12, right: 12 };
+    const top = Math.min(
+      innerHeight / 2,
+      Math.max(60, $("stack").getBoundingClientRect().bottom + 12),
+    );
+    const vp: Viewport = {
+      width: innerWidth,
+      height: innerHeight,
+      top,
+      bottom: sheetH + 10,
+      left: 12,
+      right: 12,
+    };
     cam.updateMatrixWorld();
     const withBoard = boards.onScreen();
-    const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
+    const off: {
+      x: number;
+      y: number;
+      angle: number;
+      colour: string;
+      opacity: number;
+      scale: number;
+      label: string;
+    }[] = [];
     for (const l of landmarks) {
       const el = lmEls.get(l.key)!;
       const d = Math.hypot(l.east - camLocal.east, l.north - camLocal.north);
@@ -1105,11 +1446,19 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, cam.fov, vp);
       const label = `${l.title} · ${formatDistance(d)}`;
       if (!pl.onScreen) {
-        off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: 1.2, label, colour: '#f5b041', opacity: 1 });
+        off.push({
+          x: pl.x,
+          y: pl.y,
+          angle: pl.angle,
+          scale: 1.2,
+          label,
+          colour: "#f5b041",
+          opacity: 1,
+        });
         continue;
       }
       el.hidden = false;
-      const small = el.querySelector('small')!;
+      const small = el.querySelector("small")!;
       const sub = `${l.sub} · ${formatDistance(d)}`;
       if (small.textContent !== sub) small.textContent = sub;
       // line down to the spot: long in the camera (it stands up out of the skyline), shorter on the
@@ -1120,7 +1469,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const w = el.offsetWidth;
       const x = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, pl.x));
       el.style.transform = `translate(${x.toFixed(0)}px, ${pl.y.toFixed(0)}px) translate(-50%, -100%)`;
-      (el.children[1] as HTMLElement).style.transform = (el.children[2] as HTMLElement).style.transform = `translateX(${(pl.x - x).toFixed(0)}px)`;
+      (el.children[1] as HTMLElement).style.transform = (
+        el.children[2] as HTMLElement
+      ).style.transform = `translateX(${(pl.x - x).toFixed(0)}px)`;
     }
     (mapOn || !layers.arrows ? [] : nearby).forEach(({ c, d }, rank) => {
       ptrTmp.set(c.east, engine.groundY(c.east, c.north) + 3, -c.north);
@@ -1129,15 +1480,22 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, camera.fov, vp);
       if (pl.onScreen || withBoard.has(c.name)) return;
       const label = `${c.name} · ${formatDistance(d)}`;
-      off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: rank === 0 ? 1.35 : 1, label, ...pointerStyle(rank, d, POINTER_RANGE_M) });
+      off.push({
+        x: pl.x,
+        y: pl.y,
+        angle: pl.angle,
+        scale: rank === 0 ? 1.35 : 1,
+        label,
+        ...pointerStyle(rank, d, POINTER_RANGE_M),
+      });
     });
     spreadOnEdges(off, vp, 34, 150);
     while (ptrEls.length < off.length) {
-      const el = document.createElement('div');
-      el.className = 'ptr';
-      el.append(document.createElement('div'), document.createElement('div'));
-      (el.children[0] as HTMLElement).className = 'tri';
-      (el.children[1] as HTMLElement).className = 'pl';
+      const el = document.createElement("div");
+      el.className = "ptr";
+      el.append(document.createElement("div"), document.createElement("div"));
+      (el.children[0] as HTMLElement).className = "tri";
+      (el.children[1] as HTMLElement).className = "pl";
       ptrRoot.appendChild(el);
       ptrEls.push(el);
     }
@@ -1155,16 +1513,19 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       // the name sits on the screen side of the arrow
       const edge = edgeOf(o.x, o.y, vp);
       if (pl.dataset.edge !== edge) pl.dataset.edge = edge;
-      pl.style.left = pl.style.top = pl.style.bottom = '';
+      pl.style.left = pl.style.top = pl.style.bottom = "";
     });
     // names along the top/bottom edge: one row each (arrows there sit close together), kept on screen
-    for (const edge of ['top', 'bottom'] as const) {
-      const on = off.map((o, i) => ({ o, el: ptrEls[i] })).filter(({ o }) => edgeOf(o.x, o.y, vp) === edge);
+    for (const edge of ["top", "bottom"] as const) {
+      const on = off
+        .map((o, i) => ({ o, el: ptrEls[i] }))
+        .filter(({ o }) => edgeOf(o.x, o.y, vp) === edge);
       on.sort((a, b) => a.o.x - b.o.x);
       on.forEach(({ o, el }, row) => {
         const pl = el.children[1] as HTMLElement;
         const w = pl.offsetWidth;
-        const left = Math.min(innerWidth - 6 - w, Math.max(6, o.x - w / 2)) - o.x;
+        const left =
+          Math.min(innerWidth - 6 - w, Math.max(6, o.x - w / 2)) - o.x;
         pl.style.left = `${left.toFixed(0)}px`;
         pl.style[edge] = `${14 + row * 22}px`;
       });
@@ -1181,8 +1542,17 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const wanted: BoardContent[] = [];
     const now = engine.clock.now() + engine.leadMs; // same "now" the arrivals were computed with
     const arrivalsAt = (c: Complex) =>
-      c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
-    let here: Complex | null = posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;
+      c.ids
+        .flatMap((id) => engine.arrivals(id))
+        .sort(
+          (a, b) =>
+            a.line.localeCompare(b.line, "en", { numeric: true }) ||
+            a.dir - b.dir,
+        );
+    let here: Complex | null =
+      posMode === "platform" && platform
+        ? (complexOf.get(platform.stationId) ?? null)
+        : null;
     if (!here) {
       // standing at (or on top of) a station
       let best = 60;
@@ -1194,15 +1564,28 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     hereComplex = here;
     // first time at a station: one nudge towards the ticket help (no gates, easy to get wrong)
     if (here && !localStorage.getItem(TICKET_HINT)) {
-      localStorage.setItem(TICKET_HINT, '1');
-      message('First U-Bahn trip? There are no ticket gates, but you need a ticket before the platform. Tap "Tickets" below.', 7000);
+      localStorage.setItem(TICKET_HINT, "1");
+      message(
+        'First U-Bahn trip? There are no ticket gates, but you need a ticket before the platform. Tap "Tickets" below.',
+        7000,
+      );
     }
     // your own station: docked at the bottom of the screen, like a departure screen
-    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here), dest });
+    if (here)
+      wanted.push({
+        id: here.name,
+        name: here.name,
+        pos: null,
+        groups: arrivalsAt(here),
+        dest,
+      });
     boardPool.length = 0;
     if (!here) {
       const near = complexes
-        .map((c) => ({ c, d: Math.hypot(c.east - camLocal.east, c.north - camLocal.north) }))
+        .map((c) => ({
+          c,
+          d: Math.hypot(c.east - camLocal.east, c.north - camLocal.north),
+        }))
         .filter((x) => x.d <= BOARD_RANGE_M)
         .sort((a, b) => a.d - b.d)
         .slice(0, BOARD_POOL);
@@ -1212,7 +1595,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
           id: c.name,
           name: c.name,
           // a few degrees above the horizon, so it's in view when looking towards the station
-          pos: new THREE.Vector3(c.east, engine.groundY(c.east, c.north) + Math.min(40, 3 + d * 0.1), -c.north),
+          pos: new THREE.Vector3(
+            c.east,
+            engine.groundY(c.east, c.north) + Math.min(40, 3 + d * 0.1),
+            -c.north,
+          ),
           groups: arrivalsAt(c),
           distance: distTo(c),
           nearest: c.name === nearestName,
@@ -1244,12 +1631,22 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
     // stations within the visible width plus half a board, so a board is already placed just off
     // screen and slides in as you turn, instead of popping in
-    const hFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+    const hFov = THREE.MathUtils.radToDeg(
+      2 *
+        Math.atan(
+          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect,
+        ),
+    );
     const boardFrac = Math.min(1, 270 / innerWidth);
     const cone = Math.min(BOARD_CONE_DEG, (hFov / 2) * (1 + boardFrac) + 6);
     const cands: { name: string; angle: number; d: number }[] = [];
     for (const { c, d } of boardPool) {
-      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(c.east - camLocal.east, c.north - camLocal.north)) + 360) % 360;
+      const bearing =
+        (THREE.MathUtils.radToDeg(
+          Math.atan2(c.east - camLocal.east, c.north - camLocal.north),
+        ) +
+          360) %
+        360;
       const angle = angleDiff(bearing, headingDeg);
       if (Math.abs(angle) <= cone) cands.push({ name: c.name, angle, d });
     }
@@ -1261,16 +1658,20 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
 
   function localDistanceTo(t: Train) {
-    const o = trains.objects.find((x) => (x.userData.train as Train | undefined)?.id === t.id);
-    return o ? Math.hypot(o.position.x - camLocal.east, -o.position.z - camLocal.north) : Infinity;
+    const o = trains.objects.find(
+      (x) => (x.userData.train as Train | undefined)?.id === t.id,
+    );
+    return o
+      ? Math.hypot(o.position.x - camLocal.east, -o.position.z - camLocal.north)
+      : Infinity;
   }
 
-  addEventListener('resize', () => applyFov());
+  addEventListener("resize", () => applyFov());
 }
 
 let msgTimer: ReturnType<typeof setTimeout> | null = null;
 function message(text: string, ms: number) {
-  const el = $('msg');
+  const el = $("msg");
   el.textContent = text;
   el.hidden = false;
   if (msgTimer) clearTimeout(msgTimer);
@@ -1278,5 +1679,5 @@ function message(text: string, ms: number) {
 }
 
 boot().catch((e) => {
-  $('startErr').textContent = String((e as Error).stack ?? e);
+  $("startErr").textContent = String((e as Error).stack ?? e);
 });
