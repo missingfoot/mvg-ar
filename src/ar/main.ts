@@ -9,7 +9,7 @@
  */
 import * as LocAR from 'locar';
 import * as THREE from 'three';
-import { Engine, loadData, type AppData } from '../app/engine.ts';
+import { Engine, loadData, type AppData, TRAIN_DIMENSIONS } from '../app/engine.ts';
 import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
@@ -20,6 +20,7 @@ import { airportLandmark, centreLandmark, type Landmark } from '../core/landmark
 import { bestExit, type ExitAdvice } from '../core/exits.ts';
 import { addPin, hasPin, loadPins, removePin, savePins, type Pin } from '../core/pins.ts';
 import { pickTarget, trainFacts, type TapTarget } from '../core/identify.ts';
+import { rideStatus, type RideStatus } from '../core/ride.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -30,7 +31,7 @@ import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/ob
 import { StreetLayer } from '../render/streets.ts';
 import { EntranceLayer } from '../render/entrances.ts';
 import { DomBoards, type BoardContent } from './boards.ts';
-import { pickJourney, planJourneys, walkSec, type Journey } from '../core/journey.ts';
+import { pickJourney, planJourneys, walkSec, type Journey, type Ride } from '../core/journey.ts';
 import { searchPlaces, type Place } from '../core/geocode.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -530,6 +531,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     return boarding.ids;
   };
   trains.highlight = (t) => {
+    // on the train: that's the one
+    if (ride) return t.id === ride.tripKey ? { kind: 'yours', fade: 1 } : null;
     if (!dest) return null;
     // with a journey plan: the train for its first ride (from its station, to where you change)
     const r0 = plan?.rides[0];
@@ -657,7 +660,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
   function showBanner() {
     const b = $('banner');
-    if (posMode === 'gps' || fake || locked) {
+    // (on the train, the ride strip says where you are)
+    if (posMode === 'gps' || fake || locked || ride) {
       b.hidden = true;
       return;
     }
@@ -1080,6 +1084,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       return renderPlan();
     }
     if (planFor === dest.label && Math.abs(now - planAt) < 20_000) return;
+    // on the train the plan stays as it was (your position doesn't move underground)
+    if (ride && plan) return renderPlan();
     planFor = dest.label;
     planAt = now;
     const place = dest.place;
@@ -1179,6 +1185,122 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const r = plan.rides[i];
     const next = plan.rides[i + 1];
     return { name: r.toName, ids: idsOf(r.toName), then: next ? `change to ${next.line}` : undefined };
+  }
+
+  // --- on the train (7c): "get off in 3 stops" -----------------------------------------------
+  // Underground nothing tells us where the train is, so this follows its timetable (with live
+  // delays). It starts when you say "I'm on this train" (tap the train), or by itself when you
+  // were waiting on the platform (platform mode) and the train the plan picked leaves: assumed,
+  // with "Not on it" to undo. When it leaves your stop, you're put on that platform.
+  let ride: { tripKey: string; offId: string | null; boardId: string | null; assumed: boolean } | null = null;
+  let ridePhase: RideStatus['phase'] | null = null;
+  /** on the train, underground: your eye moves with it (local metres; y in the network's frame) */
+  let rideEye: { east: number; north: number; y: number } | null = null;
+  /** trains you said you're not on: never assumed again */
+  const notOn = new Set<string>();
+  /** the planned first ride while you wait for it (the plan moves on to the next train once it leaves) */
+  let waitingFor: Ride | null = null;
+  function startRide(tripKey: string, assumed: boolean) {
+    const trip = engine.tripInfo(tripKey);
+    if (!trip) return;
+    const now = engine.clock.now() + engine.leadMs;
+    // where to get off: the plan's stop for this train, else your destination if it goes there
+    const r = plan?.rides.find((x) => x.tripKey === tripKey);
+    const ahead = trip.stations.slice(Math.max(0, trip.dep.findIndex((d) => d > now)));
+    const offId = r?.to ?? (dest ? ahead.find((id) => dest!.ids.has(id)) : undefined) ?? null;
+    ride = { tripKey, offId, boardId: r?.from ?? null, assumed };
+    renderRide();
+    showBanner();
+  }
+  /** `offId`: the stop the ride ended at, to put you on its platform (underground) */
+  function endRide(offId: string | null) {
+    ride = null;
+    ridePhase = null;
+    rideEye = null;
+    planFor = '';
+    renderRide();
+    showBanner();
+    if (posMode === 'gps') return;
+    // not on it after all (or stopped following): back to the platform you were on
+    if (!offId) {
+      if (platform) placeAt(platform.east, platform.north);
+      return;
+    }
+    const st = stationById.get(offId);
+    const p = st && findPlatform(engine.net, st.lat, st.lon, 80);
+    if (p) {
+      enterPlatform(p, false);
+      message(`You’re at ${p.name}.`, 3000);
+    }
+  }
+  function autoRide(now: number) {
+    if (ride) return;
+    const w = waitingFor;
+    if (w && now >= w.depMs) {
+      waitingFor = null;
+      if (now < w.depMs + 120_000 && posMode === 'platform' && hereComplex?.name === w.fromName && !notOn.has(w.tripKey)) {
+        return startRide(w.tripKey, true);
+      }
+    }
+    const r0 = plan?.rides[0];
+    if (r0 && r0.depMs > now && hereComplex?.name === r0.fromName) waitingFor = r0;
+  }
+  function renderRide() {
+    const el = $('ride');
+    el.hidden = !ride;
+    if (!ride) return;
+    const trip = engine.tripInfo(ride.tripKey);
+    const now = engine.clock.now() + engine.leadMs;
+    const st = trip ? rideStatus(trip, ride.offId, ride.boardId, now, nameOf) : null;
+    if (!trip || !st || st.phase === 'past') return endRide(st?.off.id ?? null);
+    ridePhase = st.phase;
+    const toEnd = !ride.offId;
+    const i = plan ? plan.rides.findIndex((r) => r.tripKey === ride!.tripKey) : -1;
+    const then = i >= 0 ? plan!.rides[i + 1] : undefined;
+    const lastLeg = i >= 0 && !then;
+    // head: [U6] → Klinikum Großhadern            [Not on it] / [✕]
+    const head = document.createElement('div');
+    head.className = 'rh';
+    const b = document.createElement('span');
+    b.className = 'pb';
+    b.textContent = trip.line;
+    b.style.background = colourOf(trip.line);
+    const hs = document.createElement('span');
+    hs.textContent = `→ ${trip.headsign}${ride.assumed ? ' · you’re on it?' : ''}`;
+    const x = document.createElement('button');
+    x.textContent = ride.assumed ? 'Not on it' : '✕';
+    x.setAttribute('aria-label', ride.assumed ? 'I’m not on this train' : 'Stop following this train');
+    const key = ride.tripKey;
+    x.addEventListener('click', () => {
+      notOn.add(key);
+      endRide(null);
+    });
+    head.append(b, hs, x);
+    const main = document.createElement('div');
+    main.className = 'rm';
+    const sub = document.createElement('div');
+    sub.className = 'rs';
+    const stops = (n: number) => `${n} stop${n === 1 ? '' : 's'}`;
+    const exitTip = lastLeg && exitAdv ? `${exitAdv.trainEnd && exitAdv.trainEnd !== 'middle' ? `ride at the ${exitAdv.trainEnd}, ` : ''}${exitAdv.name}` : '';
+    const thenTip = then ? `then ${then.line} → ${then.headsign}, leaves ${clock(then.depMs)}` : '';
+    const inMin = (ms: number) => (ms - now < 45_000 ? 'now' : `in ${Math.round((ms - now) / 60_000)} min`);
+    if (st.phase === 'at') {
+      main.textContent = toEnd ? `End of the line: ${st.off.name}` : `Get off here: ${st.off.name}`;
+      sub.textContent = [exitTip, thenTip].filter(Boolean).join(' · ');
+    } else if (st.phase === 'next') {
+      main.textContent = toEnd ? `Next stop: ${st.off.name} (end)` : `Next stop: ${st.off.name}, get off`;
+      sub.textContent = [`arrives ${inMin(st.off.arrMs)}`, exitTip, thenTip].filter(Boolean).join(' · ');
+    } else {
+      main.textContent = `${toEnd ? 'Ends at' : 'Get off at'} ${st.off.name} · ${stops(st.stops)} · ${clock(st.off.arrMs)}`;
+      const nx = st.phase === 'waiting' ? 'leaves soon' : st.next ? `next: ${st.next.name} ${inMin(st.next.arrMs)}` : '';
+      sub.textContent = [nx, exitTip].filter(Boolean).join(' · ');
+    }
+    el.className = st.phase === 'at' ? 'now' : st.phase === 'next' ? 'soon' : '';
+    sub.hidden = !sub.textContent;
+    // rebuilt every second: only touch the DOM on a change, so a tap on the button isn't lost
+    const sig = `${el.className}|${hs.textContent}|${x.textContent}|${main.textContent}|${sub.textContent}`;
+    if (el.dataset.sig !== sig) el.replaceChildren(head, main, sub);
+    el.dataset.sig = sig;
   }
 
   // tickets: a plain help panel (not AR) pointing to the MVGO app
@@ -1291,8 +1413,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
     // eye height: street level, or standing on the platform (content is shifted down by the ground
     // height, so a content-frame height h appears at h - ground)
-    camera.position.y =
-      posMode === 'platform' && platform ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT - groundAt.y : EYE_HEIGHT;
+    camera.position.y = rideEye
+      ? rideEye.y - groundAt.y
+      : posMode === 'platform' && platform
+        ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT - groundAt.y
+        : EYE_HEIGHT;
 
     // pivot at camera, rotated by the heading calibration; content offset back to the local frame
     pivot.position.set(camera.position.x, 0, camera.position.z);
@@ -1328,6 +1453,23 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const ok = d < (mapOn ? mapRange : RANGE_M) || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
       return ok;
     });
+    // on the train, underground (nothing else says where you are): you move with it, standing on
+    // its floor. Its timetable position, so it can be a little off.
+    rideEye = null;
+    if (ride && ridePhase !== 'waiting' && posMode !== 'gps') {
+      const obj = trains.group.children.find((o) => (o.userData.train as Train | undefined)?.id === ride!.tripKey);
+      if (obj) {
+        const rail = obj.position.y - TRAIN_DIMENSIONS.height / 2;
+        rideEye = { east: obj.position.x, north: -obj.position.z, y: rail + PLATFORM_ABOVE_RAIL + EYE_HEIGHT };
+        if (Math.hypot(rideEye.east - camLocal.east, rideEye.north - camLocal.north) > 1) placeAt(rideEye.east, rideEye.north);
+      }
+    }
+    // you're inside it: in the camera, its walls would fill the screen (the map still shows it)
+    const inside = rideEye && !mapOn ? ride!.tripKey : null;
+    for (const o of trains.group.children) {
+      const id = (o.userData.train as Train | undefined)?.id;
+      if (id) o.visible = id !== inside;
+    }
     // tunnels thin out and fade with distance (shader), hidden only once fully faded
     tunnels.fade?.cam.copy(camContent);
     for (const c of tunnels.chunks) {
@@ -1370,7 +1512,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
+    autoRide(engine.clock.now() + engine.leadMs);
     updatePlan();
+    renderRide();
     if (boardsOn) updateBoards();
 
     const dataMode = engine.mode;
@@ -1586,6 +1730,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
           parts.push(n);
         }
       } else if (t.state === 'terminus') parts.push(row('', 'Ends here', ''));
+      if (trip) {
+        const on = ride?.tripKey === t.id;
+        const go = document.createElement('button');
+        go.className = 'icGo';
+        go.textContent = on ? 'I’m not on this train' : 'I’m on this train';
+        go.addEventListener('click', () => {
+          if (on) endRide(null);
+          else startRide(t.id, false);
+          hideCard();
+        });
+        parts.push(go);
+      }
     } else {
       const c = cardFor.c;
       title.textContent = c.name;
@@ -1755,8 +1911,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const now = engine.clock.now() + engine.leadMs; // same "now" the arrivals were computed with
     const arrivalsAt = (c: Complex) =>
       c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
-    let here: Complex | null = posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;
-    if (!here) {
+    // on the move (on the train): no station is "yours" until you get there
+    const moving = !!ride && (ridePhase === 'riding' || ridePhase === 'next');
+    let here: Complex | null = !moving && posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;
+    if (!here && !moving) {
       // standing at (or on top of) a station
       let best = 60;
       for (const c of complexes) {

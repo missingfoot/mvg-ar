@@ -35,7 +35,7 @@ its foundations.
 | 6 | Entrance icons on the poles: escalator (with direction) and step-free; tap-to-inspect dropped for now | S | – | escalator data | ✅ done |
 | 7a | Choose a destination → highlight trains that go there directly (boards and the trains themselves) | M | route-ahead | destination state | ✅ done |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner (`src/core/journey.ts`) | ✅ done |
-| 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
+| 7c | On the train: "get off in 3 stops" (timetable-based; the inside-the-tunnel view is still backlog) | L | 7b, ride-mode backlog | `src/core/ride.ts` | ✅ done |
 | 7d | Best exit at the destination (addresses): which exit, which end of the train, a green pin | M | 6, 7a | `src/core/exits.ts` | ✅ done |
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
 | 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | ✅ done |
@@ -937,8 +937,7 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
 
 **Not yet:**
 - The route isn't drawn on the tunnels.
-- On the train, the plan only moves on once your position does: underground that's 7c (riding
-  mode).
+- On the train, the plan only moves on once your position does: see 7c below.
 
 ### Address search (item 9, 2026-12-06)
 
@@ -1019,6 +1018,39 @@ modal: you keep looking, it updates every second, and it goes away with ✕ or a
 - In the camera, only stations within 1.5 km can be tapped: further ones bunch up on the horizon,
   and tapping the sky kept picking one.
 - Boards, buttons and the other panels keep their own taps.
+
+### On the train: when to get off (7c, 2026-12-06)
+
+Underground nothing tells the phone where the train is, so ride mode follows the train's
+timetable (delay-adjusted when there's live data). It can be a little off, more so with no live
+data.
+
+- **Starting it:**
+  - Tap a train, then "I'm on this train".
+  - Or by itself: you're on a platform (platform mode, so underground), and the train the plan
+    picked leaves your station. That's an assumption, so the strip says "you're on it?" with a
+    "Not on it" button. A train you say you're not on is never assumed again.
+- **The strip** (under the journey summary, replacing the platform banner):
+  - On the way: "Get off at Olympiazentrum · 4 stops · 09:13", "next: Bonner Platz in 2 min".
+  - Amber: "Next stop: Olympiazentrum, get off · arrives in 1 min".
+  - Green: "Get off here: Olympiazentrum".
+  - With an address destination it adds the exit tip from 7d ("ride at the back, north-east
+    exit"); at a change, "then U3 → Moosach, leaves 09:18".
+  - Without a destination on that line it counts to the end of the line.
+- **Where you are:** underground (not in GPS mode) your position moves with the train's
+  timetable position, at the height of its floor. The docked board waits until you arrive. In the
+  camera your own train is hidden (you'd see its walls). The plan isn't recalculated while you
+  ride.
+- **Getting off:** once the train leaves your stop, the ride ends and you're put on that
+  station's platform. At a change, the next leg then starts the same way when its train leaves.
+  "Not on it" or ✕ puts you back on the platform you were on.
+- **Checked** in Chromium, Monday 09:03 at Münchner Freiheit (platform mode) to Olympiazentrum.
+  The ride started when the planned U3 left. The strip went 4 → 3 → 2 stops, then amber, then green
+  at 09:13. You were then on the U3 platform at Olympiazentrum.
+- **Not yet:**
+  - The view from inside the tunnel is the normal tube, seen from within (backlog "Ride mode" 1).
+  - Above ground, the GPS position is used and the train isn't followed.
+  - No vibration or sound at "next stop" (Safari doesn't support vibration).
 
 ## Open questions / next steps
 
