@@ -168,8 +168,17 @@ export class BoardLayer {
     }
   }
 
+  /** show only these boards (by id); the rest stay drawn but hidden */
+  show(ids: Set<string>) {
+    for (const [id, b] of this.boards) b.sprite.visible = ids.has(id);
+  }
+
+  place(id: string, pos: THREE.Vector3) {
+    this.boards.get(id)?.sprite.position.copy(pos);
+  }
+
   /** keep sizes right every frame (positions/text change once a second) */
   rescale(cam: THREE.Vector3, vFov: number) {
-    for (const b of this.boards.values()) keepScreenSize(b.sprite, b.aspect, Math.max(1, b.sprite.position.distanceTo(cam)), vFov, 0.45, 3.5);
+    for (const b of this.boards.values()) if (b.sprite.visible) keepScreenSize(b.sprite, b.aspect, Math.max(1, b.sprite.position.distanceTo(cam)), vFov, 0.45, 3.5);
   }
 }

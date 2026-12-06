@@ -10,6 +10,7 @@ import { buildOsm } from './osm.ts';
 import { buildEntrances } from './entrances.ts';
 import { buildTerrain } from './terrain.ts';
 import { estimateDepths } from './depths.ts';
+import { combine, type DepthObservation } from '../src/core/depthlog.ts';
 
 const RAW = 'data/raw';
 const BUILD = 'data/build';
@@ -72,6 +73,18 @@ async function main() {
   const est = await estimateDepths(RAW, refresh, osm.stations, existing, osm.lines);
   warnings.push(...est.warnings);
   const depths = est.depths;
+  // measurements exported from the phone (Calibrate > Export log) override everything else
+  const logPath = `${MANUAL}/depth-log.json`;
+  if (existsSync(logPath)) {
+    const log = JSON.parse(readFileSync(logPath, 'utf8')) as { observations: DepthObservation[] };
+    const measured = combine(log.observations ?? []);
+    for (const [id, d] of measured) {
+      if (!osm.stations.some((s) => s.id === id)) warnings.push(`depth-log.json: ${d.name} (${id}) is no longer in OSM data`);
+      const { count: _count, ...rest } = d;
+      depths[id] = rest;
+    }
+    console.log(`  depth log: ${log.observations?.length ?? 0} measurements for ${measured.size} stations applied`);
+  }
   console.log(`  depths: ${JSON.stringify(est.counts)}`);
   const orphans = Object.keys(depths).filter((id) => !osm.stations.some((s) => s.id === id));
   for (const id of orphans) warnings.push(`station-depths.json has ${id} (${depths[id].name}) which is no longer in OSM data`);

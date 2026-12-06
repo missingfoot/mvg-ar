@@ -59,6 +59,19 @@
           <button id="snapBtn">Snap to platform</button>
         </div>
         <button id="resetCal">Reset calibration</button>
+        <div id="depthBox">
+          <div id="depthInfo"></div>
+          <div class="row">
+            <input id="depthIn" type="text" inputmode="decimal" placeholder="e.g. 12" />
+            <select id="depthMethod">
+              <option value="altimeter">m (altimeter)</option>
+              <option value="steps">steps</option>
+              <option value="estimate">m (guess)</option>
+            </select>
+            <button id="depthSave">Save</button>
+          </div>
+          <div class="row"><button id="depthUndo">Undo last</button><button id="depthExport">Export log</button></div>
+        </div>
       </div>
       <div class="attr">Timetable: MVV (CC BY) · Map/track: © OpenStreetMap contributors · Live: mvg.de · Terrain: DGM5 © Bayerische Vermessungsverwaltung (CC BY 4.0)</div>
     </div>

@@ -16,6 +16,7 @@ import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
+import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
 import { BoardLayer, EntranceLayer } from '../render/entrances.ts';
 
@@ -26,12 +27,13 @@ const BOARD_RANGE_M = 700;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 30;
 const MAX_BOARDS = 2;
+/** boards kept drawn for nearby stations, so they appear instantly when you pan */
+const BOARD_POOL = 8;
 /** off-screen / on-screen station pointers */
 const POINTER_RANGE_M = 1500;
 const MAX_POINTERS = 6;
 const EYE_HEIGHT = 1.6;
 /** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
-const PLATFORM_ABOVE_RAIL = 1.1;
 /** LocAR's accuracy filter, metres */
 const GPS_MIN_ACCURACY = 60;
 const DEFAULT_HFOV_PORTRAIT = 53;
@@ -51,6 +53,37 @@ function loadCal(): Calibration {
   } catch {
     return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT };
   }
+}
+
+const DEPTH_LOG = 'mvg-ar.depthLog';
+function loadDepthLog(): DepthObservation[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(DEPTH_LOG) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+function saveDepthLog(log: DepthObservation[]) {
+  localStorage.setItem(DEPTH_LOG, JSON.stringify(log));
+}
+/** share sheet on the phone (AirDrop, Mail, Files...), download elsewhere */
+async function exportDepthLog(log: DepthObservation[]) {
+  const json = JSON.stringify({ note: 'mvg-ar depth log: save as data/manual/depth-log.json and run npm run data', observations: log }, null, 1);
+  const file = new File([json], 'depth-log.json', { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'mvg-ar depth log' });
+      return;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = 'depth-log.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 function spotsFrom(data: AppData) {
@@ -87,6 +120,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   $('start').hidden = true;
   // absolute heights: the tunnels keep the real terrain shape (DGM5), and the scene is shifted so
   // the ground where you stand is at your feet
+  // depths measured on this phone (depth log) replace the estimates straight away
+  const baseDepths = data.depths;
+  let depthLog = loadDepthLog();
+  data.depths = applyLog(baseDepths, depthLog);
   const engine = new Engine(data, { trackOffset: 2, heightMode: 'absolute' });
   const cal = loadCal();
 
@@ -114,15 +151,15 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const content = new THREE.Group();
   pivot.add(content);
   scene.add(pivot);
-  const tunnels = buildTunnels(engine.net, AR_TUNNEL);
-  const stations = buildStations(engine.net, { opacity: 0.6 });
+  let tunnels = buildTunnels(engine.net, AR_TUNNEL);
+  let stations = buildStations(engine.net, { opacity: 0.6 });
   const trains = new TrainLayer(() => engine.net);
   trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
   trains.labels = true;
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
-  const entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
+  let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
   const colourOf = (line: string) => engine.net.lines.get(line)?.colour ?? '#888888';
   const boards = new BoardLayer(colourOf);
   const stationById = new Map(data.stations.map((st) => [st.id, st]));
@@ -270,6 +307,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     setHeadingCal(Math.round(alignToTrack(raw, bearing) * 2) / 2);
     message('Aligned: the tunnel now runs where you are pointing.', 2500);
   };
+  /** where a station's depth comes from, in a few words */
+  function depthKind(stationId: string) {
+    if (depthLog.some((o) => o.stationId === stationId)) return 'your measurement';
+    const d = engine.data.depths[stationId];
+    if (d && !d.source.startsWith('AUTO')) return d.confidence === 'sourced' ? 'measured' : 'hand estimate';
+    return d?.confidence === 'sourced' ? 'published depth' : 'estimated depth, ±5 m';
+  }
   function showBanner() {
     const b = $('banner');
     if (posMode === 'gps' || fake || locked) {
@@ -279,11 +323,66 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     b.hidden = false;
     $('bannerText').textContent =
       posMode === 'platform'
-        ? `Platform mode: ${platform!.name} (${platform!.line}), ${platform!.depth.toFixed(0)} m deep (estimated depth). Point the phone along the track and tap Align.`
+        ? `Platform mode: ${platform!.name} (${platform!.line}), ${platform!.depth.toFixed(0)} m deep (${depthKind(platform!.stationId)}). Point the phone along the track and tap Align.`
         : 'GPS lost: position frozen. Compass held at its last outdoor value.';
     $('bannerAlign').hidden = posMode !== 'platform';
     $('bannerSnap').hidden = posMode !== 'frozen';
   }
+
+  // --- depth log: measure a station's depth on the spot -------------------------------------
+  /** the platform the measurement is for: your platform in platform mode, else the nearest within 300 m */
+  const depthTarget = () => {
+    if (posMode === 'platform' && platform) return platform;
+    const g = localToGeo(camLocal.east, camLocal.north);
+    return findPlatform(engine.net, g.lat, g.lon, 300);
+  };
+  function showDepthInfo() {
+    const p = depthTarget();
+    const d = p ? engine.data.depths[p.stationId] : undefined;
+    const mine = p ? depthLog.filter((o) => o.stationId === p.stationId).length : 0;
+    $('depthInfo').textContent = p
+      ? `${p.name} (${p.line}): rail ${p.depth.toFixed(1)} m below street, ${mine ? `your measurement${mine > 1 ? `s (${mine})` : ''}` : d?.confidence === 'sourced' ? 'published figure' : 'estimate'}. Enter street → platform floor:`
+      : 'Depth log: go to (or above) an underground station to measure it.';
+    $<HTMLButtonElement>('depthSave').disabled = !p;
+    $('depthExport').textContent = `Export log (${depthLog.length})`;
+  }
+  function rebuildDepths() {
+    engine.data.depths = applyLog(baseDepths, depthLog);
+    engine.setNetworkOptions({});
+    content.remove(tunnels.group, stations.group, entrances.group);
+    tunnels = buildTunnels(engine.net, AR_TUNNEL);
+    stations = buildStations(engine.net, { opacity: 0.6 });
+    entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
+    content.add(tunnels.group, stations.group, entrances.group);
+    if (platform) {
+      const g = localToGeo(platform.east, platform.north);
+      platform = findPlatform(engine.net, g.lat, g.lon, 400) ?? platform;
+    }
+    showBanner();
+    showDepthInfo();
+  }
+  $('depthSave').addEventListener('click', () => {
+    const p = depthTarget();
+    const v = Number($<HTMLInputElement>('depthIn').value.replace(',', '.'));
+    const method = $<HTMLSelectElement>('depthMethod').value as DepthMethod;
+    if (!p || !Number.isFinite(v) || v <= 0) return message('Enter a number first.', 2000);
+    const o = observation(p.stationId, p.name, method, v);
+    if (o.platformDepth > 60) return message('That is deeper than any Munich station (max ~40 m).', 3000);
+    depthLog = [...depthLog, o];
+    saveDepthLog(depthLog);
+    $<HTMLInputElement>('depthIn').value = '';
+    rebuildDepths();
+    message(`Saved: ${p.name} platform ${o.platformDepth} m below street.`, 2500);
+  });
+  $('depthUndo').addEventListener('click', () => {
+    if (!depthLog.length) return;
+    const last = depthLog[depthLog.length - 1];
+    depthLog = depthLog.slice(0, -1);
+    saveDepthLog(depthLog);
+    rebuildDepths();
+    message(`Removed ${last.name} (${last.platformDepth} m).`, 2500);
+  });
+  $('depthExport').addEventListener('click', () => exportDepthLog(depthLog));
 
   await useLocation(fake ? fake.name : 'gps');
   if (!fake) message('Waiting for GPS…', 4000);
@@ -361,6 +460,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   $('calBtn').addEventListener('click', () => {
     $('cal').hidden = !$('cal').hidden;
     $('calBtn').classList.toggle('on', !$('cal').hidden);
+    if (!$('cal').hidden) showDepthInfo();
   });
   $('timesBtn').addEventListener('click', () => {
     boards.group.visible = !boards.group.visible;
@@ -451,6 +551,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     content.updateMatrixWorld(true);
     content.worldToLocal(camContent.copy(camWorld));
     entrances.update(camContent, ENTRANCE_RANGE_M, camera.fov, stationInfo);
+    if (boards.group.visible) pickBoards();
     boards.rescale(camContent, camera.fov);
 
     // trains within range
@@ -590,13 +691,15 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     });
   }
 
-  /** Countdown boards for the stations you're looking at (and your own platform in platform mode). */
+  /**
+   * Countdown boards. Once a second every station within BOARD_RANGE_M gets its board drawn (up to
+   * BOARD_POOL); which of them are shown is decided every frame from where you're looking
+   * (pickBoards), so a board is there the moment you pan to it.
+   */
+  const boardPool: { c: Complex; d: number }[] = [];
   function updateBoards() {
     const wanted: Parameters<BoardLayer['update']>[0] = [];
     const now = engine.clock.now();
-    const h = THREE.MathUtils.degToRad(headingDeg);
-    /** 15 m in front of you, bottom edge a little below eye level (your own station) */
-    const inFront = () => new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 1.2, camContent.z - Math.cos(h) * 15);
     const arrivalsAt = (c: Complex) =>
       c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
     let here: Complex | null = posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;
@@ -608,41 +711,62 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         if (d < best) [best, here] = [d, c];
       }
     }
-    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here), distance: distTo(here), nearest: false });
     hereComplex = here;
-    const cands: { c: Complex; angle: number; d: number }[] = [];
-    for (const c of complexes) {
-      if (c === here) continue;
-      const de = c.east - camLocal.east;
-      const dn = c.north - camLocal.north;
-      const d = Math.hypot(de, dn);
-      if (d > BOARD_RANGE_M) continue;
-      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(de, dn)) + 360) % 360;
+    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here), distance: distTo(here), nearest: false });
+    boardPool.length = 0;
+    if (!here) {
+      const near = complexes
+        .map((c) => ({ c, d: Math.hypot(c.east - camLocal.east, c.north - camLocal.north) }))
+        .filter((x) => x.d <= BOARD_RANGE_M)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, BOARD_POOL);
+      for (const { c, d } of near) {
+        boardPool.push({ c, d });
+        wanted.push({
+          id: c.name,
+          name: c.name,
+          // a few degrees above the horizon, so it's in view when looking towards the station
+          pos: new THREE.Vector3(c.east, engine.groundY(c.east, c.north) + Math.min(40, 3 + d * 0.1), -c.north),
+          groups: arrivalsAt(c),
+          distance: distTo(c),
+          nearest: c.name === nearestName,
+        });
+      }
+    }
+    boards.update(wanted, camContent, camera.fov, now);
+    pickBoards();
+  }
+  /** 15 m in front of you, bottom edge a little below eye level (your own station) */
+  function inFront() {
+    const h = THREE.MathUtils.degToRad(headingDeg);
+    return new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 1.2, camContent.z - Math.cos(h) * 15);
+  }
+  /** every frame: which boards to show for the current view direction */
+  function pickBoards() {
+    boardNames.clear();
+    if (hereComplex) {
+      // your own station's board stays in front of you as you turn
+      boards.show(new Set([hereComplex.name]));
+      boards.place(hereComplex.name, inFront());
+      boardNames.add(hereComplex.name);
+      return;
+    }
+    const cands: { name: string; angle: number; d: number }[] = [];
+    for (const { c, d } of boardPool) {
+      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(c.east - camLocal.east, c.north - camLocal.north)) + 360) % 360;
       const angle = angleDiff(bearing, headingDeg);
-      if (Math.abs(angle) <= BOARD_CONE_DEG) cands.push({ c, angle, d });
+      if (Math.abs(angle) <= BOARD_CONE_DEG) cands.push({ name: c.name, angle, d });
     }
     cands.sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle) || a.d - b.d);
-    // standing at a station: just that board. Otherwise up to MAX_BOARDS that don't overlap.
+    // up to MAX_BOARDS that don't overlap
     const picked: typeof cands = [];
     for (const c of cands) {
-      if (wanted.length + picked.length >= (here ? 1 : MAX_BOARDS)) break;
+      if (picked.length >= MAX_BOARDS) break;
       if (picked.some((p) => Math.abs(p.angle - c.angle) < 15)) continue;
       picked.push(c);
     }
-    for (const { c, d } of picked) {
-      wanted.push({
-        id: c.name,
-        name: c.name,
-        // a few degrees above the horizon, so it's in view when looking towards the station
-        pos: new THREE.Vector3(c.east, engine.groundY(c.east, c.north) + Math.min(40, 3 + d * 0.1), -c.north),
-        groups: arrivalsAt(c),
-        distance: distTo(c),
-        nearest: c.name === nearestName,
-      });
-    }
-    boardNames.clear();
-    for (const w of wanted) boardNames.add(w.name);
-    boards.update(wanted, camContent, camera.fov, now);
+    for (const p of picked) boardNames.add(p.name);
+    boards.show(boardNames);
   }
 
   function localDistanceTo(t: Train) {

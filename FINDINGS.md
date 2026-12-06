@@ -441,6 +441,40 @@ iPhone barometer (e.g. a relative-altitude app, ±1 m), then add ~1.1 m for plat
 run `npm run data` and redeploy. If a measured depth needs a ramp steeper than 4 % from the portal,
 the build prints a warning (the portal cap only applies to estimates, never to your value).
 
+### Depth log: measuring as you travel (2026-12-06)
+A web page can't read the iPhone's barometer (Safari has no API for it), and GPS altitude is
+gone underground, so depth can't be recorded fully automatically. Instead, measure on the spot:
+- **Calibrate → depth box** shows the station it applies to: your platform in platform mode, or
+  else the nearest underground station within 300 m. It also shows the current depth and where
+  that figure comes from.
+- Enter **street → platform floor** in one of these ways:
+  - metres from an altimeter app: start it at street level and read the change on the platform;
+    ±1 m;
+  - the number of **steps** (× 0.16 m); escalators don't work for this;
+  - a guess in metres.
+  The app adds 1.1 m from the platform to the rail (assumption).
+- The new depth applies at once: the tunnels are rebuilt, and the banner says "your measurement".
+  The log is kept on the phone (localStorage) and survives reloads. **Undo last** removes the
+  latest entry.
+- Several measurements of one station are combined with the **median**. Altimeter readings win
+  over step counts, and step counts over guesses.
+- **Export log** opens the iOS share sheet (AirDrop, Mail, Files). Save the file as
+  `data/manual/depth-log.json` (or send it to me). `npm run data` then writes the measurements into
+  `station-depths.json` as hand values, and they override every estimate for everyone.
+- The measurement belongs to one line's platform (e.g. Sendlinger Tor U1/U2 and U3/U6 are
+  measured separately); the depth box names the line.
+
+Suspicious estimates worth measuring first: **Karlsplatz U4/U5 31.5 m** (OSM level −5; the
+Stachus basement levels probably inflate it), Hauptbahnhof and Marienplatz 26 m (level −4), and
+Alte Heide 13 m (capped).
+
+### Station boards while panning (2026-12-06)
+Before, boards were only picked once a second, for stations within 30° of the view at that moment.
+Panning quickly showed nothing until you stopped. Now every station within 700 m (up to 8) has its
+board drawn once a second, and which ones are shown (up to 2 within 30°) is decided **every
+frame**. A board appears the moment you turn to it. Your own station's board now follows smoothly
+in front of you instead of jumping once a second.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
