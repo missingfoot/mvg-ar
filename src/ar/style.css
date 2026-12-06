@@ -54,6 +54,15 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #depthIn { width: 80px; flex: none; padding: 8px; font-size: 16px; } #depthMethod { flex: 1; padding: 8px; }
 #adv { margin-top: 8px; }
 /* departure boards (src/ar/boards.ts) */
+/* landmarks (city centre, airport): amber pin, label on a line down to the spot; above station names and arrows */
+#landmarks { position: fixed; inset: 0; z-index: 1420; pointer-events: none; overflow: hidden; }
+.lm { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.lmL { background: #f5b041; color: #2a1a00; border-radius: 8px; padding: 4px 9px 5px; text-align: center; line-height: 1.15;
+  white-space: nowrap; box-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.lmL b { display: block; font-size: 14px; font-weight: 800; }
+.lmL small { display: block; font-size: 11px; font-weight: 600; opacity: .8; }
+.lmLine { width: 2px; background: #f5b041; box-shadow: 0 0 3px rgba(0,0,0,.6); }
+.lmDot { width: 9px; height: 9px; margin-top: -4px; margin-bottom: -4px; border-radius: 50%; background: #f5b041; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
 #boards { position: fixed; inset: 0; z-index: 1300; pointer-events: none; overflow: hidden; }
 #boards .board { position: absolute; left: 0; top: 0; width: min(270px, 72vw); will-change: transform;
   pointer-events: auto; transition: opacity .2s; }

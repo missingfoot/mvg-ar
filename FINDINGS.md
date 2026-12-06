@@ -782,6 +782,26 @@ unchanged.
 - **Front arrow:** a 3D arrow (shaft + cone, about 5.6 m) in the line colour, 1 m ahead of the
   front, points the way the train is travelling.
 
+### City centre and airport landmarks (2026-12-06)
+
+Two amber pins, so a visitor always knows which way the centre and the airport are, in the camera
+and in the map:
+
+- **City centre = Hauptbahnhof.** It's placed at the Hauptbahnhof U-Bahn station's position from the
+  network data, so it isn't the exact main hall, but it's close enough to represent the centre.
+- **Airport.** It's placed at Munich Airport's published reference point, 48°21′14″N 11°47′10″E (as
+  given on Wikipedia), between the terminals and about 28 km NE of Marienplatz. This is an assumed
+  point, good enough for "which way" and the distance.
+- **On screen:** the pin is a label (name, then the place and its distance) on a line down to the
+  spot, ending in a dot. The line is 90 px in the camera view and 46 px in the map, and it shortens
+  so the label never goes up into the badges.
+- **Off screen:** an amber edge arrow shows the name and distance. Landmarks are shown at any
+  distance, and they're the only arrows in the map.
+- **Close by:** a pin is hidden within 150 m of the spot.
+- **Layering:** pins are drawn above station names and arrows, but below the top badges and the
+  bottom sheet.
+- **Not handled:** Earth's curvature (about 60 m of drop at 28 km, about 0.1° in view).
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

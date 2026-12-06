@@ -14,6 +14,7 @@ import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts'
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
+import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -950,13 +951,26 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const ptrTmp = new THREE.Vector3();
   let nearby: { c: Complex; d: number }[] = [];
   let lastNearby = 0;
+  // Landmarks (city centre = Hauptbahnhof, airport): a pin with a line down to the spot when it's on
+  // screen, an amber edge arrow when it isn't. Shown at any distance, in the camera and the map.
+  const hbf = complexes.find((c) => c.name === 'Hauptbahnhof');
+  const landmarks: Landmark[] = [airportLandmark(), ...(hbf ? [centreLandmark(hbf.east, hbf.north)] : [])];
+  const lmRoot = $('landmarks');
+  const lmEls = new Map<string, HTMLElement>();
+  for (const l of landmarks) {
+    const el = document.createElement('div');
+    el.className = 'lm';
+    el.innerHTML = '<div class="lmL"><b></b><small></small></div><div class="lmLine"></div><div class="lmDot"></div>';
+    el.querySelector('b')!.textContent = l.title;
+    el.hidden = true;
+    lmRoot.append(el);
+    lmEls.set(l.key, el);
+  }
+  /** don't pin the spot you're standing on */
+  const LANDMARK_MIN_M = 150;
   function updatePointers() {
-    if (!boardsOn || mapOn) {
-      ptrRoot.hidden = true;
-      return;
-    }
-    ptrRoot.hidden = false;
     const t = performance.now();
+    const cam = mapOn ? mapCam : camera;
     if (t - lastNearby > 500) {
       lastNearby = t;
       nearby = complexes
@@ -971,10 +985,38 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // below the badges and the destination chip, above the bottom sheet
     const top = Math.min(innerHeight / 2, Math.max(60, $('stack').getBoundingClientRect().bottom + 12));
     const vp: Viewport = { width: innerWidth, height: innerHeight, top, bottom: sheetH + 10, left: 12, right: 12 };
-    camera.updateMatrixWorld();
+    cam.updateMatrixWorld();
     const withBoard = boards.onScreen();
     const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
-    nearby.forEach(({ c, d }, rank) => {
+    for (const l of landmarks) {
+      const el = lmEls.get(l.key)!;
+      const d = Math.hypot(l.east - camLocal.east, l.north - camLocal.north);
+      el.hidden = true;
+      if (d < LANDMARK_MIN_M) continue;
+      ptrTmp.set(l.east, engine.groundY(l.east, l.north), -l.north);
+      content.localToWorld(ptrTmp);
+      cam.worldToLocal(ptrTmp);
+      const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, cam.fov, vp);
+      const label = `${l.title} · ${formatDistance(d)}`;
+      if (!pl.onScreen) {
+        off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: 1.2, label, colour: '#f5b041', opacity: 1 });
+        continue;
+      }
+      el.hidden = false;
+      const small = el.querySelector('small')!;
+      const sub = `${l.sub} · ${formatDistance(d)}`;
+      if (small.textContent !== sub) small.textContent = sub;
+      // line down to the spot: long in the camera (it stands up out of the skyline), shorter on the
+      // map; never reaching up into the badges
+      const want = mapOn ? 46 : 90;
+      const line = Math.max(10, Math.min(want, pl.y - vp.top - 40));
+      (el.children[1] as HTMLElement).style.height = `${line}px`;
+      const w = el.offsetWidth;
+      const x = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, pl.x));
+      el.style.transform = `translate(${x.toFixed(0)}px, ${pl.y.toFixed(0)}px) translate(-50%, -100%)`;
+      (el.children[1] as HTMLElement).style.transform = (el.children[2] as HTMLElement).style.transform = `translateX(${(pl.x - x).toFixed(0)}px)`;
+    }
+    (mapOn ? [] : nearby).forEach(({ c, d }, rank) => {
       ptrTmp.set(c.east, engine.groundY(c.east, c.north) + 3, -c.north);
       content.localToWorld(ptrTmp);
       camera.worldToLocal(ptrTmp);
