@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { joinLines, sharedPlatforms, type ArrivalInfo } from '../core/route.ts';
 import { countdown, type Arrival, type ArrivalGroup } from '../core/trains.ts';
+import { reaches } from '../core/destination.ts';
 import { formatDistance } from '../render/labels.ts';
 
 export interface BoardContent {
@@ -23,6 +24,8 @@ export interface BoardContent {
   nearest?: boolean;
   /** anchor in the content frame; null = docked at the bottom (your own station) */
   pos: THREE.Vector3 | null;
+  /** where the user is going: rows with trains that get there directly are marked */
+  dest?: { name: string; ids: Set<string> } | null;
 }
 
 /** marquee speed, px per second, and pause on the first stop before it starts moving */
@@ -61,6 +64,7 @@ interface Row {
   track: HTMLElement;
   then: HTMLElement;
   short: HTMLElement;
+  togo: HTMLElement;
   calling: string;
   anim: Animation | null;
 }
@@ -90,7 +94,11 @@ class Board {
     setText(this.distEl, c.distance === undefined ? '' : formatDistance(c.distance));
     this.distEl.classList.toggle('near', !!c.nearest);
     this.pos = c.pos;
-    const groups = c.groups.slice(0, maxRows);
+    const dest = c.dest && c.dest.name !== c.name ? c.dest : null;
+    // with a destination, trains that go there come first
+    const goes = (g: ArrivalGroup) => (dest ? g.arrivals.some((a) => reaches(a, dest.ids)) : false);
+    const sorted = dest ? [...c.groups].sort((x, y) => Number(goes(y)) - Number(goes(x))) : c.groups;
+    const groups = sorted.slice(0, maxRows);
     const keys = new Set<string>();
     groups.forEach((g, i) => {
       const key = `${g.line}|${g.dir}`;
@@ -98,7 +106,7 @@ class Board {
       let r = this.rows.get(key);
       if (!r) this.rows.set(key, (r = this.makeRow()));
       if (this.rowsEl.children[i] !== r.root) this.rowsEl.insertBefore(r.root, this.rowsEl.children[i] ?? null);
-      this.fillRow(r, g, c.name, now);
+      this.fillRow(r, g, c.name, now, dest);
     });
     for (const [key, r] of this.rows) {
       if (!keys.has(key)) {
@@ -110,10 +118,12 @@ class Board {
     else setText(this.more, c.groups.length > groups.length ? `+ ${c.groups.length - groups.length} more` : '');
     this.more.hidden = !this.more.textContent;
     const notes = sharedPlatforms(c.groups).map((l) => `${joinLines(l)} leave from the same platform: check the line number on the train`);
+    if (c.dest && c.dest.name === c.name) notes.unshift(`You're at ${c.name}.`);
+    else if (dest && c.groups.length && !c.groups.some(goes)) notes.unshift(`No direct train to ${dest.name} from here in the next 30 min.`);
     const nk = notes.join('|');
     if (this.notesEl.dataset.k !== nk) {
       this.notesEl.dataset.k = nk;
-      this.notesEl.replaceChildren(...notes.map((n) => el('div', 'note', n)));
+      this.notesEl.replaceChildren(...notes.map((n) => el('div', n.startsWith('No direct') || n.startsWith("You're at") ? 'note dest' : 'note', n)));
     }
   }
 
@@ -131,12 +141,27 @@ class Board {
     const then = el('div', 'then');
     right.append(cd, then);
     const short = el('div', 'short');
-    root.append(badge, main, right, short);
-    return { root, badge, head, cd, box, track, then, short, calling: '', anim: null };
+    const togo = el('div', 'togo');
+    root.append(badge, main, right, togo, short);
+    return { root, badge, head, cd, box, track, then, short, togo, calling: '', anim: null };
   }
 
-  private fillRow(r: Row, g: ArrivalGroup, hereName: string, now: number) {
+  private fillRow(r: Row, g: ArrivalGroup, hereName: string, now: number, dest: BoardContent['dest']) {
     const [a, b] = g.arrivals;
+    // destination: this train, or (short trips) only the one after it
+    const ma = dest && a ? reaches(a, dest.ids) : null;
+    const mb = dest && b && !ma ? reaches(b, dest.ids) : null;
+    r.root.classList.toggle('go', !!ma);
+    r.root.classList.toggle('nogo', !!dest && !ma && !mb);
+    const mins = (ms: number) => `${Math.max(1, Math.ceil((ms - now) / 60_000))} min`;
+    const togo = ma
+      ? `✓ To ${dest!.name}: ${ma.stops} stop${ma.stops > 1 ? 's' : ''}, there in ${mins(ma.arrMs)}`
+      : mb
+        ? `Not this one: the train in ${countdown(b!, now)} goes to ${dest!.name}`
+        : '';
+    setText(r.togo, togo);
+    r.togo.classList.toggle('later', !!mb);
+    r.togo.hidden = !togo;
     setText(r.badge, g.line);
     r.badge.style.background = this.colourOf(g.line);
     setText(r.head, a ? `→ ${a.headsign}` : '');

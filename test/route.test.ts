@@ -22,6 +22,7 @@ const arr = (line: string, dir: 0 | 1, ahead: string[]): Arrival => ({
   isLive: false,
   tripKey: line + ahead.join(),
   ahead,
+  aheadArr: ahead.map((_, i) => (i + 1) * 120_000),
 });
 const names: Record<string, string> = { a: 'Garching', b: 'Fröttmaning', c: 'Studentenstadt', m: 'Marienplatz', s: 'Sendlinger Tor', k: 'Klinikum' };
 const nameOf = (id: string) => names[id] ?? id;

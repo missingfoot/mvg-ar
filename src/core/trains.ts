@@ -370,6 +370,8 @@ export interface Arrival {
   tripKey: string;
   /** station ids this train calls at after this station, in order (last = where it ends) */
   ahead: string[];
+  /** delay-adjusted arrival at each of `ahead`, epoch ms */
+  aheadArr: number[];
 }
 
 export interface ArrivalGroup {
@@ -421,6 +423,7 @@ export function nextArrivals(
       isLive: corr.some((c) => c.realtime),
       tripKey: trip.key,
       ahead: p.stations.slice(i + 1),
+      aheadArr: t.arr.slice(i + 1),
     });
   }
   const out = [...groups.values()];

@@ -26,7 +26,7 @@ its foundations.
 | 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
 | 5 | Tickets: help panel (plain UI, not AR) pointing to the MVGO app, plus a one-time nudge at your first station | S | – | "seen it" tips | ✅ done |
 | 6 | Entrance details on tap (lift, escalator, exit only) | M | – | **tap-to-inspect** | – |
-| 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | – |
+| 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | ✅ done |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
 | 7d | Best exit at the destination | M | 6, 7a | – | – |
@@ -86,6 +86,36 @@ Facts in the panel, checked 2026-12-06:
 
 **Deliberately left out:** prices and zones. They change, and the app always shows the current
 ones.
+
+### Destination: "Where to?" (2026-12-06)
+- **Search** (`src/core/destination.ts`) forgives case, accents, ß/ss and ae/oe/ue, so
+  "muenchner", "munchner" and "Münchner" all match. Results rank starts-with first, then word start,
+  then anywhere.
+- **Landmarks** visitors know map to the nearest U-Bahn station. These pairings are hand-picked
+  from general knowledge, not from a dataset; please correct any:
+
+  | Landmark | Station |
+  |---|---|
+  | Allianz Arena | Fröttmaning |
+  | Olympic Park, BMW Welt | Olympiazentrum |
+  | Oktoberfest | Theresienwiese |
+  | Hofbräuhaus, Viktualienmarkt, old town | Marienplatz |
+  | English Garden | Universität |
+  | Residenz | Odeonsplatz |
+  | Pinakotheken | Theresienstraße |
+  | Main train station | Hauptbahnhof |
+  | Airport | not on the U-Bahn: the note says "S-Bahn S1 or S8" |
+- **Station notes:** Olympia-Einkaufszentrum is labelled as a shopping centre, not the Olympic Park.
+- **Boards:**
+  - Rows whose train calls at the destination are highlighted green and sorted first, with
+    "✓ To X: N stops, there in M min". The time comes from the timetable, delay-adjusted when
+    live.
+  - Other rows are dimmed.
+  - If only the second train of a row goes there (short trips), the row says "Not this one: the
+    train in N min goes to X".
+  - "No direct train to X from here" when nothing goes there. Journeys with changes are item 7b.
+- The destination is kept in localStorage and shown as a green chip at the top: tap it to change
+  it, ✕ to clear it.
 
 ## Summary so far
 

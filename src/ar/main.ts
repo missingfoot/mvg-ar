@@ -17,6 +17,7 @@ import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../cor
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { describeArrival, RouteIndex } from '../core/route.ts';
+import { search } from '../core/destination.ts';
 import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
 import { EntranceLayer } from '../render/entrances.ts';
@@ -59,6 +60,7 @@ function loadCal(): Calibration {
 
 const DEPTH_LOG = 'mvg-ar.depthLog';
 const TICKET_HINT = 'mvg-ar.ticketHintSeen';
+const DEST = 'mvg-ar.destination';
 function loadDepthLog(): DepthObservation[] {
   try {
     const v = JSON.parse(localStorage.getItem(DEPTH_LOG) ?? '[]');
@@ -476,6 +478,62 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('boards').hidden = !boardsOn;
     $('dockWrap').hidden = !boardsOn;
   });
+  // --- destination: "Where to?" -----------------------------------------------------------
+  const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
+  let dest: { name: string; label: string; ids: Set<string> } | null = null;
+  const setDest = (name: string | null, label?: string, refresh = true) => {
+    dest = name ? { name, label: label ?? name, ids: new Set(data.stations.filter((st) => st.name === name).map((st) => st.id)) } : null;
+    if (dest) localStorage.setItem(DEST, JSON.stringify({ name: dest.name, label: dest.label }));
+    else localStorage.removeItem(DEST);
+    $('destChip').hidden = !dest;
+    $('destText').textContent = dest ? `To ${dest.label}` : '';
+    $('whereBtn').classList.toggle('on', !!dest);
+    if (refresh && boardsOn) updateBoards();
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(DEST) ?? 'null') as { name: string; label: string } | null;
+    if (saved && stationNames.includes(saved.name)) setDest(saved.name, saved.label, false); // boards fill in on their first update
+  } catch {
+    localStorage.removeItem(DEST);
+  }
+  const showWhere = (on: boolean) => {
+    $('where').hidden = !on;
+    if (on) {
+      $<HTMLInputElement>('whereIn').value = '';
+      renderResults('');
+      setTimeout(() => $('whereIn').focus(), 50);
+    }
+  };
+  function renderResults(q: string) {
+    const box = $('whereResults');
+    const results = q.trim() ? search(q, stationNames) : [];
+    box.replaceChildren(
+      ...results.map((r) => {
+        const b = document.createElement('button');
+        b.className = r.station ? 'wr' : 'wr note';
+        b.innerHTML = '<span></span><small></small>';
+        b.firstElementChild!.textContent = r.label;
+        b.lastElementChild!.textContent = r.detail;
+        if (r.station) {
+          b.addEventListener('click', () => {
+            setDest(r.station, r.station === r.label ? r.label : `${r.label} (${r.station})`);
+            showWhere(false);
+          });
+        }
+        return b;
+      }),
+    );
+    if (q.trim() && !results.length) box.textContent = 'No U-Bahn station or place found.';
+  }
+  $('whereIn').addEventListener('input', () => renderResults($<HTMLInputElement>('whereIn').value));
+  $('whereBtn').addEventListener('click', () => showWhere($('where').hidden === true));
+  $('whereClose').addEventListener('click', () => showWhere(false));
+  $('where').addEventListener('click', (e) => {
+    if (e.target === $('where')) showWhere(false);
+  });
+  $('destText').addEventListener('click', () => showWhere(true));
+  $('destClear').addEventListener('click', () => setDest(null));
+
   // tickets: a plain help panel (not AR) pointing to the MVGO app
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -760,7 +818,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       message('First U-Bahn trip? There are no ticket gates, but you need a ticket before the platform. Tap "Tickets" below.', 7000);
     }
     // your own station: docked at the bottom of the screen, like a departure screen
-    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here) });
+    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here), dest });
     boardPool.length = 0;
     if (!here) {
       const near = complexes
@@ -778,6 +836,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
           groups: arrivalsAt(c),
           distance: distTo(c),
           nearest: c.name === nearestName,
+          dest,
         });
       }
     }
