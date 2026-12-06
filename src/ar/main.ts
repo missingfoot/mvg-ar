@@ -14,6 +14,7 @@ import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts'
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
+import { LAYERS, loadLayers, saveLayers } from './layers.ts';
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
@@ -204,6 +205,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** Departures button: boards and station arrows on/off */
   /** departure boards and station arrows: always on (the old Departures toggle is gone) */
   const boardsOn = true;
+  /** layers switched on and off in Settings */
+  const layers = loadLayers();
   /** map view: overview camera instead of the camera feed */
   let mapOn = false;
   const stationInfo = (id: string) => {
@@ -346,11 +349,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     document.body.classList.toggle('mapmode', on);
     scene.background = on ? new THREE.Color('#141821') : null;
     scene.fog = on ? mapFog : null;
-    you.visible = streets.group.visible = on;
-    $('mapLabels').hidden = !on;
+    you.visible = on;
     $('mapNorth').hidden = !on;
+    $('mapCredit').hidden = !on;
     if (on) mapHeading = headingDeg; // start facing where you look
-    trains.view!.labelRange = on ? 0 : 400; // in the map only your (or missed) trains keep a label
+    applyLayers();
     trains.view!.cam = on ? mapWorld : camWorld; // labels are sized for the camera that draws them
     // tunnels: fade out at the map's edge instead of a few hundred metres away, and drawn thicker
     const f = tunnels.fade;
@@ -366,6 +369,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('dockWrap').hidden = on;
     trains.highlightLabelRange = on ? 4000 : 1500;
   }
+  /** what Settings' switches change outside the per-frame code */
+  function applyLayers() {
+    streets.group.visible = mapOn && layers.streets;
+    $('mapLabels').hidden = !mapOn || !layers.mapNames;
+    // in the map only your (or missed) trains keep a label; same in the camera with labels off
+    trains.view!.labelRange = mapOn || !layers.trainLabels ? 0 : 400;
+  }
   function updateMap() {
     streets.update(camLocal.east, camLocal.north);
     // you: at your height (street, or the platform underground); the cone turns with the phone
@@ -374,6 +384,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     glow.scale.setScalar(YOU_R * (5.5 + 0.8 * Math.sin(performance.now() / 450)));
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
     // compass: N points to north on the turned map
+    $('mapCredit').style.bottom = `${$('sheet').getBoundingClientRect().height + 4}px`;
     $('mapNorth').style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
     // station names
     const v = new THREE.Vector3();
@@ -698,11 +709,17 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       $<HTMLInputElement>(k).dispatchEvent(new Event('input'));
     }
   });
-  $('calBtn').addEventListener('click', () => {
-    $('cal').hidden = !$('cal').hidden;
-    $('calBtn').classList.toggle('on', !$('cal').hidden);
-    if (!$('cal').hidden) showDepthInfo();
-  });
+  // calibration sliders sit in the bottom sheet, so you can line things up while looking
+  const showCal = (on: boolean) => {
+    $('cal').hidden = !on;
+    $('calBtn').classList.toggle('on', on);
+    if (on) {
+      showSettings(false);
+      showDepthInfo();
+    }
+  };
+  $('calBtn').addEventListener('click', () => showCal($('cal').hidden === true));
+  $('calDone').addEventListener('click', () => showCal(false));
   $('mapBtn').addEventListener('click', () => setMap(!mapOn));
   // --- destination: "Where to?" -----------------------------------------------------------
   const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
@@ -776,17 +793,34 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (e.target === $('tickets')) showTickets(false); // tap outside the card
   });
 
-  // developer tools (HUD, GPS lock, calibration, depth log) live behind "Advanced"
-  $('advBtn').addEventListener('click', () => {
-    const show = $('adv').hidden === true;
-    $('adv').hidden = !show;
-    $('advBtn').classList.toggle('on', show === true);
-    if (!show) {
-      $('hud').hidden = $('cal').hidden = true;
-      $('hudBtn').classList.remove('on');
-      $('calBtn').classList.remove('on');
-    }
+  // --- Settings: layer switches on top, developer tools (HUD, GPS lock, calibration) below ---------
+  const showSettings = (on: boolean) => {
+    $('settings').hidden = !on;
+    $('setBtn').classList.toggle('on', on);
+  };
+  $('setBtn').addEventListener('click', () => showSettings($('settings').hidden === true));
+  $('settingsClose').addEventListener('click', () => showSettings(false));
+  $('settings').addEventListener('click', (e) => {
+    if (e.target === $('settings')) showSettings(false); // tap outside the card
   });
+  for (const l of LAYERS) {
+    const row = document.createElement('label');
+    row.className = 'layer';
+    row.innerHTML = '<div class="lt"><b></b><small></small></div><span class="switch"><input type="checkbox" /><span></span></span>';
+    row.querySelector('b')!.textContent = l.title;
+    row.querySelector('small')!.textContent = l.hint;
+    const input = row.querySelector('input')!;
+    input.checked = layers[l.key];
+    input.dataset.layer = l.key;
+    input.addEventListener('change', () => {
+      layers[l.key] = input.checked;
+      saveLayers(layers);
+      applyLayers();
+      if (boardsOn) pickBoards();
+    });
+    $('layerList').append(row);
+  }
+  applyLayers();
   $('hudBtn').addEventListener('click', () => {
     $('hud').hidden = !$('hud').hidden;
     $('hudBtn').classList.toggle('on', !$('hud').hidden);
@@ -871,6 +905,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     trains.view!.vFov = camera.fov;
     content.updateMatrixWorld(true);
     content.worldToLocal(camContent.copy(camWorld));
+    entrances.group.visible = layers.entrances;
     entrances.update(camContent, ENTRANCE_RANGE_M, camera.fov, stationInfo);
     if (boardsOn) {
       pickBoards();
@@ -1015,7 +1050,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const el = lmEls.get(l.key)!;
       const d = Math.hypot(l.east - camLocal.east, l.north - camLocal.north);
       el.hidden = true;
-      if (d < LANDMARK_MIN_M) continue;
+      if (d < LANDMARK_MIN_M || !layers[l.key]) continue;
       ptrTmp.set(l.east, engine.groundY(l.east, l.north), -l.north);
       content.localToWorld(ptrTmp);
       cam.worldToLocal(ptrTmp);
@@ -1039,7 +1074,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       el.style.transform = `translate(${x.toFixed(0)}px, ${pl.y.toFixed(0)}px) translate(-50%, -100%)`;
       (el.children[1] as HTMLElement).style.transform = (el.children[2] as HTMLElement).style.transform = `translateX(${(pl.x - x).toFixed(0)}px)`;
     }
-    (mapOn ? [] : nearby).forEach(({ c, d }, rank) => {
+    (mapOn || !layers.arrows ? [] : nearby).forEach(({ c, d }, rank) => {
       ptrTmp.set(c.east, engine.groundY(c.east, c.north) + 3, -c.north);
       content.localToWorld(ptrTmp);
       camera.worldToLocal(ptrTmp);
@@ -1152,6 +1187,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (hereComplex) {
       // your own station's board is docked at the bottom
       boardNames.add(hereComplex.name);
+      boards.show(boardNames);
+      return;
+    }
+    if (!layers.boards) {
       boards.show(boardNames);
       return;
     }

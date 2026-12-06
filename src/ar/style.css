@@ -31,7 +31,6 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #cal input[type=range] { flex: 1; height: 32px; }
 #cal output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
 #cal select { flex: 1; padding: 8px; } #resetCal { width: 100%; margin-top: 4px; }
-.attr { font-size: 10px; color: #c8d0e0; opacity: .8; margin-top: 6px; text-align: center; }
 .row { display: flex; gap: 8px; margin-top: 8px; } .row button { flex: 1; padding: 8px 6px; font-size: 14px; }
 #stack { position: fixed; z-index: 1550; top: calc(env(safe-area-inset-top) + 44px); left: 8px; right: 8px;
   display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
@@ -93,7 +92,7 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 .more { color: #9aa4b8; font-size: 12px; padding: 3px 2px 0; }
 .note { margin-top: 5px; background: rgba(240,180,41,.16); color: #f0b429; border-radius: 8px; padding: 4px 7px; font-size: 12px; }
 /* tickets panel: plain UI over the camera, not AR */
-#tickets { position: fixed; inset: 0; z-index: 1700; background: rgba(0,0,0,.55); display: flex; align-items: flex-end;
+#tickets, #settings { position: fixed; inset: 0; z-index: 1700; background: rgba(0,0,0,.55); display: flex; align-items: flex-end;
   touch-action: pan-y; }
 .sheet-card { width: 100%; max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #141a26;
   border-radius: 18px 18px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 18px); font-size: 15px; line-height: 1.45; }
@@ -136,3 +135,18 @@ body.mapmode video { visibility: hidden; }
 #mapNorth::before { content: ''; position: absolute; left: 50%; top: 5px; margin-left: -5px;
   border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 13px solid #e74c3c; }
 #mapNorth span { position: absolute; left: 0; right: 0; top: 19px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; }
+
+/* settings: one row per layer, iOS-style switch on the right */
+.layer { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.layer .lt { flex: 1; } .layer .lt b { display: block; font-size: 15px; font-weight: 600; }
+.layer .lt small { display: block; color: #9aa4b8; font-size: 12px; margin-top: 2px; }
+.switch { position: relative; flex: none; width: 51px; height: 31px; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 16px; background: #3a4150; transition: background .2s; }
+.switch span::after { content: ''; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: transform .2s; }
+.switch input:checked + span { background: #2ecc71; }
+.switch input:checked + span::after { transform: translateX(20px); }
+#cal .sheet-head { margin-bottom: 6px; }
+.sheet-card .credits { margin-top: 4px; }
+#mapCredit { position: fixed; z-index: 1360; left: 8px; bottom: 80px; font-size: 9px; color: rgba(255,255,255,.45); pointer-events: none; }

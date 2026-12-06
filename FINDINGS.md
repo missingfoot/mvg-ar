@@ -806,6 +806,23 @@ and in the map:
   (stations, trains, the centre, the airport), even through buildings or behind you.
 - **Not handled:** Earth's curvature (about 60 m of drop at 28 km, about 0.1° in view).
 
+### Settings: layers on and off (2026-12-06)
+
+"Advanced" became **Settings**, a sheet like Tickets:
+
+- **Show (top):** a switch for each layer: City centre, Airport, Station arrows, Other stations' boards,
+  Train labels, Entrances, Streets (map), Station names (map). Everything starts on, and choices are
+  saved in localStorage (`mvg-ar.layers`). New layers go into `src/ar/layers.ts`.
+  - With train labels off, your train (and a missed one) still keeps its label.
+  - With boards off, your own station's docked board still shows.
+- **Advanced (bottom):** HUD, Lock and Calibrate, as before.
+  - Calibrate closes the sheet and opens the sliders at the bottom of the screen, so you can line
+    things up while looking. They now have a Done button.
+  - The HUD stays until you switch it off.
+- **Data and credits** moved here from under the button bar, to free up that space.
+  - The map draws OpenStreetMap streets, and OSM asks for a credit visible on the map itself. So the
+    map view keeps a tiny, faint "© OpenStreetMap" in its bottom-left corner.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
