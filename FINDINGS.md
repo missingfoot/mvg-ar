@@ -53,7 +53,11 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
 (`src/ar/boards.ts`):
 - **Floating boards** hang over stations you look towards. Each frame their station anchor is
   projected through the camera, and the board is kept fully on screen, below the top badges.
-  Up to 2 show at once, picked from stations within the visible width + 6°. They show at most 5
+  Up to 2 show at once. (2026-12-06, your feedback) Boards are no longer held on screen: they
+  move with their station and slide off the sides like a real sign. They're picked from stations
+  within the visible width plus half a board plus 6°, so a board is placed just off screen before
+  it slides in. Before, a board was clamped to the screen edge and then popped out. Boards are still
+  kept below the top badges. They show at most 5
   rows, then "+ N more".
 - **Your own station's board** (within 60 m, or in platform mode) is docked at the bottom like a
   departure screen, up to 42 % of the screen height, and scrolls at big interchanges. Before, it

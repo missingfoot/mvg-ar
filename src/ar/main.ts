@@ -28,7 +28,7 @@ const RANGE_M = 500;
 const ENTRANCE_RANGE_M = 300;
 const BOARD_RANGE_M = 700;
 /** stations within this angle of the view direction get a countdown board */
-const BOARD_CONE_DEG = 30;
+const BOARD_CONE_DEG = 50;
 const MAX_BOARDS = 2;
 /** boards kept drawn for nearby stations, so they appear instantly when you pan */
 const BOARD_POOL = 8;
@@ -857,9 +857,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       boards.show(boardNames);
       return;
     }
-    // stations within the visible width (plus a margin, so a board is ready as it comes into view)
+    // stations within the visible width plus half a board, so a board is already placed just off
+    // screen and slides in as you turn, instead of popping in
     const hFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
-    const cone = Math.min(BOARD_CONE_DEG, hFov / 2 + 6);
+    const boardFrac = Math.min(1, 270 / innerWidth);
+    const cone = Math.min(BOARD_CONE_DEG, (hFov / 2) * (1 + boardFrac) + 6);
     const cands: { name: string; angle: number; d: number }[] = [];
     for (const { c, d } of boardPool) {
       const bearing = (THREE.MathUtils.radToDeg(Math.atan2(c.east - camLocal.east, c.north - camLocal.north)) + 360) % 360;

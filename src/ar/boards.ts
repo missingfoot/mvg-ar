@@ -266,10 +266,10 @@ export class DomBoards {
         continue;
       }
       v.applyMatrix4(camera.projectionMatrix);
-      // bottom centre at the station, but kept fully on screen (below the top badges)
-      const bw = b.root.offsetWidth;
+      // bottom centre at the station; it slides off the sides with the station (like a real sign)
+      // but is kept below the top badges
       const bh = b.root.offsetHeight;
-      const x = Math.min(W - bw / 2 - 6, Math.max(bw / 2 + 6, ((v.x + 1) / 2) * W));
+      const x = ((v.x + 1) / 2) * W;
       const y = Math.max(bh + TOP_MARGIN, ((1 - v.y) / 2) * H);
       b.root.style.visibility = '';
       b.root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
