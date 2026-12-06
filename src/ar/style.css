@@ -106,7 +106,8 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #whereResults { margin-top: 8px; }
 .wr { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; }
 .wr small { display: block; color: #9aa4b8; font-size: 12px; } .wr.note { opacity: .85; cursor: default; }
-.row-dep.go { background: rgba(46,204,113,.12); border-radius: 8px; box-shadow: inset 3px 0 0 #2ecc71; }
+/* your train: a green band across the whole board, square, no side bar */
+.row-dep.go { background: rgba(46,204,113,.14); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
 .row-dep.nogo { opacity: .45; }
 .togo { grid-column: 2 / 4; color: #2ecc71; font-size: 12.5px; font-weight: 600; }
 .togo.later { color: #f0b429; font-weight: 400; }
