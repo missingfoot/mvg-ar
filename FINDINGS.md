@@ -10,7 +10,7 @@ Running notes, updated after each step. Newest facts win; dates are when they we
 | OSM stations | ✅ works | 100 subway stations, all linked to stop positions via `stop_area` relations |
 | GTFS timetable | ✅ works | MVV Gesamt feed; all 14,632 U-Bahn trips routed onto OSM track, 0 unmatched stops |
 | Station entrances | ✅ works | 633 entrances + 50 lifts from OSM, all 100 stations covered, 678/683 linked via stop_area |
-| Station depths | ⚠️ placeholders | 100/100 placeholders, waiting for real figures |
+| Station depths | ⚠️ estimated | automatic: 7 from Wikidata, 87 from OSM levels (±5 m), 6 surface; hand values override (Step 10) |
 | Live departures | ✅ works | MVG endpoint verified, proxy caches 30 s, ~20 % of U-Bahn departures carry realtime data |
 | AR view (iPhone, portrait) | ⚠️ works outdoors, **broke underground** | First real test at Alte Heide (U6): roughly right outside; underground GPS + compass failed. Fixes in Step 8, not yet re-tested |
 | API-down fallback | ✅ works | Badge switches to "simulated", trains keep running on the schedule |
@@ -238,7 +238,7 @@ a real iPhone.** The first real-device test should check heading accuracy, FOV a
 
 - GPS in Munich's street canyons is typically 5–20 m. At 12 m depth, horizontal GPS error will dominate how well a
   tunnel lines up with the street above it. "Lock position" freezes GPS while standing still.
-- Station depths are all placeholders (12 m), so vertical placement is not meaningful yet.
+- Station depths were all placeholders (12 m) at this point; since Step 10 they are automatic estimates.
 
 ## Step 8: First real-device test and underground fixes (2026-12-05)
 
@@ -378,6 +378,68 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
   - Total height of 3.5 m, as before.
 - **Not known per train:** neither GTFS nor the MVG departures API says which vehicle type runs a trip, or whether
   it's a short 4-car train. Every train is drawn as a six-car C2. That's a good default: in your experience (2026-12-06) older trains are now very rare, and nearly every train is a modern six-car set.
+
+## Step 10: Real terrain and automatic station depths (2026-12-06)
+
+**Why:** on the phone the U6 shot up in a sudden kink north of Freimann. Cause: every track height
+was relative to a flat street level (y = 0), bridges were a fixed 6 m above it, and the ramp from
+tunnel to bridge was squeezed between whatever fixed points were nearby (up to **22 %** grade on
+U6). Station depths were 100 hand placeholders.
+
+### Terrain model
+- Source: **DGM5**, the Bavarian 5 m bare-earth terrain model (no buildings or trees),
+  © Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, **CC BY 4.0**. Credited in the AR
+  footer and the debug map footer.
+- `npm run data` downloads the 1 km tiles within 700 m of the network (206 tiles, 32 MB, cached in
+  `data/raw/dgm5/`), checks each against the official SHA-256 metalink, and samples them at full
+  resolution for every track vertex, station and entrance (`ground` in the build files).
+- The app gets a 25 m grid of the same tiles (`data/build/terrain.bin`, 644 KB, ~411 KB gzipped) to
+  look up the ground under you and under everything it draws.
+- Sanity check: Marienplatz 515.7 m, Freimann 499 m, Garching 475 m, Großhadern 547.5 m above sea
+  level. Munich slopes down ~70 m from south-west to north-east, which the old flat model ignored.
+
+### Track profile, now in absolute elevation
+| Structure (from OSM) | Rule |
+|---|---|
+| Tunnel | straight line in absolute height between station track heights, at least **6 m cover** (assumption) |
+| Surface | on the ground, may be raised onto an embankment where a ramp needs it |
+| Cutting / covered (new, `cutting=yes` / `covered=yes`) | ground − 5 m (assumption) |
+| Bridge | level between the abutments, at least **6 m** above the ground below (assumption: OSM has `min_height` on only 2 ways); end vertices may rise to meet the ramps |
+| Everything | ramps limited to **4 %** (typical metro maximum) by raising, never lowering |
+
+Result: every line's steepest grade is now ≤ 4.0 % (U6 was 22 %). The Freimann bridge (~440 m)
+stays level across its dip instead of kinking.
+
+In AR the scene is shifted so the ground where you stand (looked up again every 2 m) is at your feet.
+Station boards, arrows, entrance poles and train depth lines stand on the real ground at their own
+position, so a station up a slope appears higher. The HUD shows the ground elevation. The debug
+map still shows depths relative to the ground above.
+
+### Automatic station depths (track depth below ground)
+`data/manual/station-depths.json` is now filled automatically on each `npm run data`:
+1. **Hand values win.** Any entry whose `source` doesn't start with `AUTO:` is never touched.
+2. **Wikidata "vertical depth" (P4511)** for the 7 stations that have it ('sourced'; treated as
+   track depth, about ±1 m).
+3. **OSM platform `level`** for the rest: depth ≈ 4 m + 5.5 m × |level|, fitted to the Wikidata
+   stations (level −1 ≈ 9.5 m, −2 ≈ 15 m, −3 ≈ 20.5 m). **Typical error ±5 m.**
+4. **Portal cap:** a station can't be deeper than 1 m + 4 % × distance to the nearest tunnel
+   portal. Only Alte Heide hits this (20.5 → 13 m; portal 298 m away).
+5. Stations whose track isn't a tunnel are at 0.
+
+Counts: 7 Wikidata, 87 from OSM levels, 6 surface, 1 capped. Ignored on purpose: OSM `ele=480` at
+Marienplatz (would mean ~37 m; that's the U3/U6 platform level mis-tagged as an elevation, or a
+different datum).
+
+### Measuring a station yourself (e.g. Alte Heide)
+You said Alte Heide feels deeper than usual (two staircases down). 13 m track depth is about
+platform floor 12 m below the street, which fits two flights. If you measure it, edit its entry:
+```json
+"node/…": { "name": "Alte Heide", "depth_m": 14.5, "source": "measured 2026-12-…: 2 flights × N steps × 17 cm + 1.1 m platform-to-rail", "confidence": "sourced" }
+```
+Measure from the street to the **rail**: count steps × rise (Munich steps ≈ 15–17 cm), or use the
+iPhone barometer (e.g. a relative-altitude app, ±1 m), then add ~1.1 m for platform to rail. Then
+run `npm run data` and redeploy. If a measured depth needs a ramp steeper than 4 % from the portal,
+the build prints a warning (the portal cap only applies to estimates, never to your value).
 
 ## Open questions / next steps
 

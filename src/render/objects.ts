@@ -186,6 +186,8 @@ export class TrainLayer {
   view: { cam: THREE.Vector3; vFov: number; labelRange: number } | null = null;
   /** draw a dashed vertical line from each train up to ground level */
   depthLines = false;
+  /** ground height (in the network's height frame) at a local position, for depth lines */
+  groundY: (east: number, north: number) => number = () => 0;
   /** scale factor for train size (helps visibility when zoomed out) */
   scale = 1;
   visibleLines = new Set<string>();
@@ -246,7 +248,7 @@ export class TrainLayer {
         if (this.depthLines) {
           // ground point straight above the train, expressed in the train's rotated local frame
           obj.updateMatrixWorld(true);
-          const top = obj.worldToLocal(this.group.localToWorld(new THREE.Vector3(pos.x, 0, pos.z)));
+          const top = obj.worldToLocal(this.group.localToWorld(new THREE.Vector3(pos.x, this.groundY(pos.x, -pos.z), pos.z)));
           const arr = line.geometry.attributes.position as THREE.BufferAttribute;
           arr.setXYZ(0, 0, 0, 0);
           arr.setXYZ(1, top.x, top.y, top.z);

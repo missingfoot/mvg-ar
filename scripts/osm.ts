@@ -41,6 +41,7 @@ const toP2 = (lon: number, lat: number): P2 => {
 function structureOf(tags: Record<string, string> = {}): Structure {
   if (tags.tunnel && tags.tunnel !== 'no') return 'T';
   if (tags.bridge && tags.bridge !== 'no') return 'B';
+  if (tags.cutting === 'yes' || tags.covered === 'yes') return 'C';
   return 'S';
 }
 

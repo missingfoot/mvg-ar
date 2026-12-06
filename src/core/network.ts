@@ -7,7 +7,7 @@
  * (direction-0 origin). Direction only changes heading and which side the track is on.
  */
 import { geoToLocal } from './geo.ts';
-import { buildProfile, type ProfileOptions, type StationFix } from './depth.ts';
+import { buildProfile, fillGround, type ProfileOptions, type StationFix } from './depth.ts';
 import { cumulativeDistances, interpolateAt, pointAtDistance, type P2 } from './polyline.ts';
 import type { LineData, StationData, StationDepths } from './types.ts';
 
@@ -17,7 +17,10 @@ export interface LineGeom {
   data: LineData;
   pts: P2[]; // [east, north]
   cum: number[];
-  y: number[]; // up, metres (negative = below ground)
+  /** up, metres: relative to the ground above (heightMode 'relative') or to ELEVATION_DATUM ('absolute') */
+  y: number[];
+  /** ground height under each vertex (m above sea level), or 0 everywhere without terrain data */
+  ground: number[];
   length: number;
   stationS: Map<string, number>;
 }
@@ -25,7 +28,15 @@ export interface LineGeom {
 export interface NetworkOptions extends ProfileOptions {
   /** lateral offset of each direction's track from the centreline, metres (right-hand running) */
   trackOffset?: number;
+  /**
+   * 'relative' (default): y = height relative to the ground directly above (0 = street level),
+   * as on a flat map. 'absolute': y = elevation - ELEVATION_DATUM, so terrain shape is kept (AR).
+   */
+  heightMode?: 'relative' | 'absolute';
 }
+
+/** Reference elevation for 'absolute' heights, metres above sea level (Munich is ~475-550 m). */
+export const ELEVATION_DATUM = 500;
 
 export interface Network {
   lines: Map<string, LineGeom>;
@@ -63,7 +74,11 @@ export function buildNetwork(
     const fixes: StationFix[] = l.stations
       .map((st) => ({ s: st.s, depth: depths[st.id]?.depth_m }))
       .filter((f): f is StationFix => typeof f.depth === 'number' && Number.isFinite(f.depth));
-    const y = buildProfile(cum, l.structure, fixes, opts);
+    const hasGround = !!l.ground?.some((v) => Number.isFinite(v));
+    const ground = fillGround(hasGround ? l.ground : undefined, cum.length);
+    const z = buildProfile(cum, l.structure, fixes, opts, hasGround ? ground : undefined);
+    const ref = (i: number) => (opts.heightMode === 'absolute' ? (hasGround ? ELEVATION_DATUM : 0) : ground[i]);
+    const y = z.map((v, i) => v - ref(i));
     out.set(l.id, {
       id: l.id,
       colour: l.colour,
@@ -71,6 +86,7 @@ export function buildNetwork(
       pts,
       cum,
       y,
+      ground,
       length: cum[cum.length - 1],
       stationS: new Map(l.stations.map((s) => [s.id, s.s])),
     });
@@ -148,9 +164,18 @@ export function nearestTrack(
       const d = Math.hypot(east - (ax + t * dx), north - (ay + t * dy));
       if (!best || d < best.horizontal) {
         const s = g.cum[i] + t * Math.sqrt(l2);
-        best = { line: g.id, s, horizontal: d, depth: -interpolateAt(g.cum, g.y, s) };
+        best = { line: g.id, s, horizontal: d, depth: depthBelowGround(net, g.id, s) };
       }
     }
   }
   return best;
+}
+
+/** Track depth below the ground directly above it (positive = underground), in either height mode. */
+export function depthBelowGround(net: Network, line: string, s: number): number {
+  const g = net.lines.get(line)!;
+  const y = interpolateAt(g.cum, g.y, s);
+  if (net.options.heightMode !== 'absolute') return -y;
+  const hasGround = g.ground.some((v) => v !== 0);
+  return interpolateAt(g.cum, g.ground, s) - (y + (hasGround ? ELEVATION_DATUM : 0));
 }

@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-05T09:36:24.430Z",
+ "generated": "2026-12-06T05:31:26.552Z",
  "osmTimestamp": "2026-12-05T09:34:36Z",
  "gtfsFeed": {
   "source": "MVV GTFS-MVV-Gesamt",
   "version": "20261102",
   "start": "20261101",
   "end": "20270131",
-  "downloaded": "2026-12-05T09:36:20.122Z"
+  "downloaded": "2026-12-05T09:36:20.113Z"
  },
  "lines": [
   {
@@ -113,10 +113,16 @@
  },
  "depths": {
   "total": 100,
-  "addedThisRun": 0,
-  "placeholders": 100
+  "kept": 0,
+  "wikidata": 7,
+  "level": 87,
+  "surface": 6,
+  "default": 0,
+  "portalCapped": 1,
+  "placeholders": 0
  },
  "warnings": [
+  "6 subway entrances/lifts more than 250 m from any U-Bahn station, ignored",
   "GTFS route de:mvg:302|U|U:_3 short_name \"U\" is not U1..U8; ignored",
   "track segments with no scheduled service in this feed (3): U7/1 Innsbrucker Ring-Michaelibad; U7/1 Michaelibad-Quiddestraße; U7/1 Quiddestraße-Neuperlach Zentrum"
  ]

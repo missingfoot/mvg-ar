@@ -8,7 +8,11 @@ import stationsUrl from '../../data/build/stations.json?url';
 import entrancesUrl from '../../data/build/entrances.json?url';
 import depthsUrl from '../../data/manual/station-depths.json?url';
 import pollUrl from '../../data/manual/live-poll-stations.json?url';
-import { buildNetwork, type Network, type NetworkOptions } from '../core/network.ts';
+import terrainMetaUrl from '../../data/build/terrain.json?url';
+import terrainBinUrl from '../../data/build/terrain.bin?url';
+import { localToGeo } from '../core/geo.ts';
+import { Terrain, type TerrainMeta } from '../core/terrain.ts';
+import { buildNetwork, ELEVATION_DATUM, type Network, type NetworkOptions } from '../core/network.ts';
 import {
   activeTrips,
   matchDepartures,
@@ -30,6 +34,8 @@ export interface AppData {
   depths: StationDepths;
   schedule: ScheduleFile;
   pollStations: { globalId: string; name: string; lines: string[] }[];
+  /** DGM5 ground heights near the network (null if it failed to load) */
+  terrain: Terrain | null;
 }
 
 export async function loadData(): Promise<AppData> {
@@ -46,7 +52,22 @@ export async function loadData(): Promise<AppData> {
     get<ScheduleFile>(scheduleUrl),
     get<{ stations: AppData['pollStations'] }>(pollUrl),
   ]);
-  return { lines: lines.lines, stations: stations.stations, entrances: entrances.entrances, depths, schedule, pollStations: poll.stations };
+  let terrain: Terrain | null = null;
+  try {
+    const [meta, bin] = await Promise.all([get<TerrainMeta>(terrainMetaUrl), fetch(terrainBinUrl).then((r) => r.arrayBuffer())]);
+    terrain = new Terrain(meta, new Uint16Array(bin));
+  } catch (e) {
+    console.warn('terrain not available, assuming flat ground', e);
+  }
+  return {
+    lines: lines.lines,
+    stations: stations.stations,
+    entrances: entrances.entrances,
+    depths,
+    schedule,
+    pollStations: poll.stations,
+    terrain,
+  };
 }
 
 /** Simulated clock: real time by default; can be offset and sped up for the time scrubber. */
@@ -158,6 +179,26 @@ export class Engine {
       requests: this.live.requests,
       polled: this.live.stations.length,
     };
+  }
+
+  /**
+   * Ground height at a local position in the network's height frame: 0 in 'relative' mode (heights
+   * are already relative to the ground above), elevation - ELEVATION_DATUM in 'absolute' mode.
+   * Outside the terrain data, the nearest station's ground is used.
+   */
+  groundY(east: number, north: number): number {
+    if (this.net.options.heightMode !== 'absolute') return 0;
+    const g = localToGeo(east, north);
+    let h = this.data.terrain?.at(g.lat, g.lon) ?? NaN;
+    if (Number.isNaN(h)) {
+      let best = Infinity;
+      for (const s of this.data.stations) {
+        if (s.ground === undefined || Number.isNaN(s.ground)) continue;
+        const d = (s.lat - g.lat) ** 2 + ((s.lon - g.lon) * 0.67) ** 2;
+        if (d < best) [best, h] = [d, s.ground];
+      }
+    }
+    return Number.isNaN(h) ? 0 : h - ELEVATION_DATUM;
   }
 
   stationName(id: string | null): string {

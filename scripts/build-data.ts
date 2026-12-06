@@ -8,11 +8,12 @@ import type { StationDepths } from '../src/core/types.ts';
 import { buildGtfs } from './gtfs.ts';
 import { buildOsm } from './osm.ts';
 import { buildEntrances } from './entrances.ts';
+import { buildTerrain } from './terrain.ts';
+import { estimateDepths } from './depths.ts';
 
 const RAW = 'data/raw';
 const BUILD = 'data/build';
 const MANUAL = 'data/manual';
-const PLACEHOLDER_DEPTH_M = 12;
 const MAX_GAP = 4;
 
 const refresh = process.argv.includes('--refresh');
@@ -32,6 +33,21 @@ async function main() {
   const ent = await buildEntrances(RAW, refresh, osm.stations);
   warnings.push(...ent.warnings);
 
+  console.log('1a3. Terrain (DGM5, Bayerische Vermessungsverwaltung)');
+  const terrainPoints = [
+    ...osm.lines.flatMap((l) => l.coords.map(([lon, lat]) => ({ lat, lon }))),
+    ...osm.stations,
+    ...ent.entrances,
+  ];
+  const terrain = await buildTerrain(RAW, BUILD, refresh, terrainPoints);
+  warnings.push(...terrain.warnings);
+  const g = (lat: number, lon: number) => Math.round(terrain.sampler.at(lat, lon) * 100) / 100;
+  for (const l of osm.lines) l.ground = l.coords.map(([lon, lat]) => g(lat, lon));
+  for (const s of osm.stations) s.ground = g(s.lat, s.lon);
+  for (const e of ent.entrances) e.ground = g(e.lat, e.lon);
+  const noGround = osm.lines.reduce((n, l) => n + l.ground!.filter((v) => Number.isNaN(v)).length, 0);
+  if (noGround) warnings.push(`${noGround} track vertices outside the DGM5 tiles (no ground height)`);
+
   console.log('1b. GTFS timetable');
   const gtfs = await buildGtfs(RAW, refresh, osm.lines, osm.stations);
   warnings.push(...gtfs.warnings);
@@ -50,23 +66,13 @@ async function main() {
   write(`${BUILD}/schedule.json`, gtfs.schedule, false);
   write(`${BUILD}/unmatched-stops.json`, gtfs.unmatched);
 
-  console.log('1c. Station depths');
+  console.log('1c. Station depths (automatic estimates; hand-maintained values are kept)');
   const depthPath = `${MANUAL}/station-depths.json`;
-  const depths: StationDepths = existsSync(depthPath) ? JSON.parse(readFileSync(depthPath, 'utf8')) : {};
-  let added = 0;
-  for (const s of osm.stations) {
-    if (depths[s.id]) continue; // never overwrite hand-maintained values
-    added++;
-    depths[s.id] =
-      s.structure === 'T'
-        ? { name: s.name, depth_m: PLACEHOLDER_DEPTH_M, source: 'PLACEHOLDER - not a real figure', confidence: 'placeholder' }
-        : {
-            name: s.name,
-            depth_m: 0,
-            source: `PLACEHOLDER - OSM track at station is not tagged tunnel (structure=${s.structure})`,
-            confidence: 'placeholder-surface',
-          };
-  }
+  const existing: StationDepths = existsSync(depthPath) ? JSON.parse(readFileSync(depthPath, 'utf8')) : {};
+  const est = await estimateDepths(RAW, refresh, osm.stations, existing, osm.lines);
+  warnings.push(...est.warnings);
+  const depths = est.depths;
+  console.log(`  depths: ${JSON.stringify(est.counts)}`);
   const orphans = Object.keys(depths).filter((id) => !osm.stations.some((s) => s.id === id));
   for (const id of orphans) warnings.push(`station-depths.json has ${id} (${depths[id].name}) which is no longer in OSM data`);
   const sorted = Object.fromEntries(Object.entries(depths).sort((a, b) => a[1].name.localeCompare(b[1].name)));
@@ -124,7 +130,7 @@ async function main() {
     gtfsStopMatches: gtfs.matched,
     gtfsStopsUnmatched: gtfs.unmatched.length,
     gtfs: gtfs.stats,
-    depths: { total: Object.keys(depths).length, addedThisRun: added, placeholders },
+    depths: { total: Object.keys(depths).length, ...est.counts, placeholders },
     warnings,
   };
   write(`${BUILD}/report.json`, report);
@@ -135,7 +141,7 @@ async function main() {
   console.log(`Stations: ${osm.stations.length} (with MVV global id: ${withGid})`);
   console.log(`GTFS stop matches: ${gtfs.matched} matched, ${gtfs.unmatched.length} unmatched (see ${BUILD}/unmatched-stops.json)`);
   console.log(`GTFS: ${JSON.stringify(gtfs.stats)}`);
-  console.log(`Depths: ${Object.keys(depths).length} stations, ${added} added this run, ${placeholders} still placeholders`);
+  console.log(`Depths: ${Object.keys(depths).length} stations ${JSON.stringify(est.counts)}, ${placeholders} still placeholders`);
   console.log(`Warnings: ${warnings.length}`);
   for (const w of warnings) console.log(`  ! ${w}`);
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');

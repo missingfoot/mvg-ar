@@ -52,6 +52,7 @@ describe('findPlatform', () => {
     expect(p.name).toBe('Bravo');
     expect(p.distance).toBeCloseTo(50, 0);
     expect(p.trackY).toBeCloseTo(-10);
+    expect(p.depth).toBeCloseTo(10);
     expect(p.bearing).toBeCloseTo(90); // line runs east
   });
   it('returns null when no station is close', () => {

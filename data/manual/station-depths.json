@@ -1,602 +1,602 @@
 {
  "node/2650093383": {
   "name": "Aidenbachstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1927202335": {
   "name": "Alte Heide",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 13,
+  "source": "AUTO: estimated from OSM platform level -3 (4 m + 5.5 m per level, ±5 m); capped: tunnel portal 298 m away on U6 allows at most ~13 m at a 4 % ramp",
+  "confidence": "estimate"
  },
  "node/28201702": {
   "name": "Am Hart",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339813": {
   "name": "Arabellapark",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093388": {
   "name": "Basler Straße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339814": {
   "name": "Böhmerwaldplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093393": {
   "name": "Bonner Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093399": {
   "name": "Brudermühlstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/73793044": {
   "name": "Candidplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339815": {
   "name": "Dietlindenstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3095464861": {
   "name": "Dülferstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921161": {
   "name": "Feldmoching",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093404": {
   "name": "Forstenrieder Allee",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/28201749": {
   "name": "Frankfurter Ring",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/73783822": {
   "name": "Fraunhoferstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1594808593": {
   "name": "Freimann",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=S)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure S)",
+  "confidence": "estimate"
  },
  "node/2660339816": {
   "name": "Friedenheimer Straße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689596": {
   "name": "Fröttmaning",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=S)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure C)",
+  "confidence": "estimate"
  },
  "node/2650093410": {
   "name": "Fürstenried West",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689597": {
   "name": "Garching",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 17,
+  "source": "AUTO: Wikidata Q439606 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2643681873": {
   "name": "Garching-Forschungszentrum",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 7,
+  "source": "AUTO: Wikidata Q439592 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2644689599": {
   "name": "Garching-Hochbrück",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=S)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure S)",
+  "confidence": "estimate"
  },
  "node/28238954": {
   "name": "Georg-Brauchle-Ring",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/84322745": {
   "name": "Gern",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921261": {
   "name": "Giesing",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689600": {
   "name": "Giselastraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689602": {
   "name": "Goetheplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689605": {
   "name": "Großhadern",
   "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "source": "AUTO: Wikidata Q823119 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2644689606": {
   "name": "Haderner Stern",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2500604016": {
   "name": "Harras",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/28205595": {
   "name": "Harthof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/28205626": {
   "name": "Hasenbergl",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3278115861": {
   "name": "Hauptbahnhof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 26,
+  "source": "AUTO: estimated from OSM platform level -4 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3278115761": {
   "name": "Hauptbahnhof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921262": {
   "name": "Heimeranplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3142725229": {
   "name": "Hohenzollernplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689608": {
   "name": "Holzapfelkreuth",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2562202514": {
   "name": "Implerstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/4711533262": {
   "name": "Innsbrucker Ring",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1692348402": {
   "name": "Josephsburg",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/247674448": {
   "name": "Josephsplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/68655296": {
   "name": "Karl-Preis-Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2473297786": {
   "name": "Karlsplatz (Stachus)",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 31.5,
+  "source": "AUTO: estimated from OSM platform level -5 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2056183985": {
   "name": "Kieferngarten",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=S)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure S)",
+  "confidence": "estimate"
  },
  "node/2644689613": {
   "name": "Klinikum Großhadern",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2524117388": {
   "name": "Kolumbusplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3114658668": {
   "name": "Königsplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/4726482189": {
   "name": "Kreillerstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339821": {
   "name": "Laimer Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339818": {
   "name": "Lehel",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093415": {
   "name": "Machtlfinger Straße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 9.5,
+  "source": "AUTO: estimated from OSM platform level -1 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/84322751": {
   "name": "Maillingerstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/73800962": {
   "name": "Mangfallplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921461": {
   "name": "Marienplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 26,
+  "source": "AUTO: estimated from OSM platform level -4 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/5184176689": {
   "name": "Max-Weber-Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 20.5,
+  "source": "AUTO: estimated from OSM platform level -3 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1692348440": {
   "name": "Messestadt Ost",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1692348451": {
   "name": "Messestadt West",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/27214338": {
   "name": "Michaelibad",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/28202314": {
   "name": "Milbertshofen",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3157666761": {
   "name": "Moosach",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093421": {
   "name": "Moosacher St.-Martins-Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1692348456": {
   "name": "Moosfeld",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689618": {
   "name": "Münchner Freiheit",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3419919093": {
   "name": "Neuperlach Süd",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=B)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure B)",
+  "confidence": "estimate"
  },
  "node/2568050650": {
   "name": "Neuperlach Zentrum",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3157044270": {
   "name": "Nordfriedhof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 16,
+  "source": "AUTO: Wikidata Q823622 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2650093427": {
   "name": "Obersendling",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093433": {
   "name": "Oberwiesenfeld",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1927202337": {
   "name": "Odeonsplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3372671294": {
   "name": "Odeonsplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 20.5,
+  "source": "AUTO: estimated from OSM platform level -3 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3500554803": {
   "name": "Olympia-Einkaufszentrum",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 11.5,
+  "source": "AUTO: Wikidata Q572749 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2541407104": {
   "name": "Olympia-Einkaufszentrum",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 20.5,
+  "source": "AUTO: estimated from OSM platform level -3 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093438": {
   "name": "Olympiazentrum",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 9.5,
+  "source": "AUTO: estimated from OSM platform level -1 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921561": {
   "name": "Ostbahnhof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689619": {
   "name": "Partnachplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2650093444": {
   "name": "Petuelring",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689622": {
   "name": "Poccistraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339820": {
   "name": "Prinzregentenplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1544801370": {
   "name": "Quiddestraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339822": {
   "name": "Richard-Strauss-Straße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/84322749": {
   "name": "Rotkreuzplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/73800960": {
   "name": "Sankt-Quirin-Platz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1927183970": {
   "name": "Scheidplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339823": {
   "name": "Schwanthalerhöhe",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3372671694": {
   "name": "Sendlinger Tor",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 20.5,
+  "source": "AUTO: estimated from OSM platform level -3 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2539850174": {
   "name": "Sendlinger Tor",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: Wikidata Q202403 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/99191054": {
   "name": "Silberhornstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/84322752": {
   "name": "Stiglmaierplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1927202338": {
   "name": "Studentenstadt",
   "depth_m": 0,
-  "source": "PLACEHOLDER - OSM track at station is not tagged tunnel (structure=S)",
-  "confidence": "placeholder-surface"
+  "source": "AUTO: OSM track at the station is not a tunnel (structure S)",
+  "confidence": "estimate"
  },
  "node/2650093598": {
   "name": "Thalkirchen",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660339824": {
   "name": "Therese-Giehse-Allee",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/211557411": {
   "name": "Theresienstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660347912": {
   "name": "Theresienwiese",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/3189921562": {
   "name": "Trudering",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 25,
+  "source": "AUTO: Wikidata Q4464300 vertical depth (P4511)",
+  "confidence": "sourced"
  },
  "node/2644689645": {
   "name": "Universität",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/73778052": {
   "name": "Untersbergstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2660347913": {
   "name": "Westendstraße",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/1189888870": {
   "name": "Westfriedhof",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2644689647": {
   "name": "Westpark",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  },
  "node/2554223954": {
   "name": "Wettersteinplatz",
-  "depth_m": 12,
-  "source": "PLACEHOLDER - not a real figure",
-  "confidence": "placeholder"
+  "depth_m": 15,
+  "source": "AUTO: estimated from OSM platform level -2 (4 m + 5.5 m per level, ±5 m)",
+  "confidence": "estimate"
  }
 }

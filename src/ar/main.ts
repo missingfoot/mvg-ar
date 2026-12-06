@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { Engine, loadData, type AppData } from '../app/engine.ts';
 import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
-import { nearestTrack, pointAt } from '../core/network.ts';
+import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -85,7 +85,9 @@ async function boot() {
 
 async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: string, permission: Promise<string>) {
   $('start').hidden = true;
-  const engine = new Engine(data, { trackOffset: 2 });
+  // absolute heights: the tunnels keep the real terrain shape (DGM5), and the scene is shifted so
+  // the ground where you stand is at your feet
+  const engine = new Engine(data, { trackOffset: 2, heightMode: 'absolute' });
   const cal = loadCal();
 
   const app = new LocAR.App({
@@ -115,11 +117,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const tunnels = buildTunnels(engine.net, AR_TUNNEL);
   const stations = buildStations(engine.net, { opacity: 0.6 });
   const trains = new TrainLayer(() => engine.net);
+  trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
   trains.labels = true;
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
-  const entrances = new EntranceLayer(engine.net, data.entrances);
+  const entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
   const colourOf = (line: string) => engine.net.lines.get(line)?.colour ?? '#888888';
   const boards = new BoardLayer(colourOf);
   const stationById = new Map(data.stations.map((st) => [st.id, st]));
@@ -276,7 +279,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     b.hidden = false;
     $('bannerText').textContent =
       posMode === 'platform'
-        ? `Platform mode: ${platform!.name} (${platform!.line}), ${(-platform!.trackY).toFixed(0)} m deep (placeholder depth). Point the phone along the track and tap Align.`
+        ? `Platform mode: ${platform!.name} (${platform!.line}), ${platform!.depth.toFixed(0)} m deep (estimated depth). Point the phone along the track and tap Align.`
         : 'GPS lost: position frozen. Compass held at its last outdoor value.';
     $('bannerAlign').hidden = posMode !== 'platform';
     $('bannerSnap').hidden = posMode !== 'frozen';
@@ -388,6 +391,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const camLocal = { east: 0, north: 0 };
   const tmp = new THREE.Vector3();
   const camContent = new THREE.Vector3();
+  const groundAt = { east: Infinity, north: Infinity, y: 0 };
   let current: Train[] = [];
   let inRange = 0;
   let lastSlow = 0;
@@ -416,17 +420,25 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
     }
 
-    // eye height: street level, or standing on the platform
-    camera.position.y = posMode === 'platform' && platform ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT : EYE_HEIGHT;
-
     // camera position in our local frame
     camLocal.east = camera.position.x - originWorld[0];
     camLocal.north = -(camera.position.z - originWorld[1]);
 
+    // ground under you (terrain model), looked up again after moving a couple of metres
+    if (Math.hypot(camLocal.east - groundAt.east, camLocal.north - groundAt.north) > 2) {
+      groundAt.east = camLocal.east;
+      groundAt.north = camLocal.north;
+      groundAt.y = engine.groundY(camLocal.east, camLocal.north);
+    }
+    // eye height: street level, or standing on the platform (content is shifted down by the ground
+    // height, so a content-frame height h appears at h - ground)
+    camera.position.y =
+      posMode === 'platform' && platform ? platform.trackY + PLATFORM_ABOVE_RAIL + EYE_HEIGHT - groundAt.y : EYE_HEIGHT;
+
     // pivot at camera, rotated by the heading calibration; content offset back to the local frame
     pivot.position.set(camera.position.x, 0, camera.position.z);
     pivot.rotation.y = THREE.MathUtils.degToRad(-cal.heading);
-    content.position.set(originWorld[0] - camera.position.x, cal.vertical, originWorld[1] - camera.position.z);
+    content.position.set(originWorld[0] - camera.position.x, cal.vertical - groundAt.y, originWorld[1] - camera.position.z);
 
     // compass heading of the view direction (for HUD and interest cone)
     camera.getWorldDirection(tmp);
@@ -509,6 +521,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         `lat ${lastKnown?.latitude.toFixed(6) ?? '–'}  lon ${lastKnown?.longitude.toFixed(6) ?? '–'}`,
         `accuracy ${fix ? `${Math.round(fix.acc)} m, ${Math.round((Date.now() - fix.at) / 1000)} s ago` : fake ? 'fake' : '–'}`,
         `local E ${camLocal.east.toFixed(0)} m  N ${camLocal.north.toFixed(0)} m from Marienplatz`,
+        `ground ${(groundAt.y + ELEVATION_DATUM).toFixed(1)} m above sea level (DGM5)`,
         `heading ${headingDeg.toFixed(0)}° (cal ${cal.heading >= 0 ? '+' : ''}${cal.heading}°)  pitch ${THREE.MathUtils.radToDeg(euler.x).toFixed(0)}°`,
         `compass ${app.deviceOrientationControls?.deviceOrientation ? `${app.deviceOrientationControls.getCorrectedHeading().toFixed(0)}°` : 'none'}  events ${orientationEvents}`,
         near ? `nearest tunnel ${near.line}: ${near.horizontal.toFixed(0)} m away, ${near.depth.toFixed(1)} m deep` : '',
@@ -553,7 +566,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     camera.updateMatrixWorld();
     const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number }[] = [];
     nearby.forEach(({ c, d }, rank) => {
-      ptrTmp.set(c.east, 3, -c.north);
+      ptrTmp.set(c.east, engine.groundY(c.east, c.north) + 3, -c.north);
       content.localToWorld(ptrTmp);
       camera.worldToLocal(ptrTmp);
       const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, camera.fov, vp);
@@ -621,7 +634,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         id: c.name,
         name: c.name,
         // a few degrees above the horizon, so it's in view when looking towards the station
-        pos: new THREE.Vector3(c.east, Math.min(40, 3 + d * 0.1), -c.north),
+        pos: new THREE.Vector3(c.east, engine.groundY(c.east, c.north) + Math.min(40, 3 + d * 0.1), -c.north),
         groups: arrivalsAt(c),
         distance: distTo(c),
         nearest: c.name === nearestName,

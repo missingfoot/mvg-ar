@@ -37,11 +37,12 @@ export class EntranceLayer {
   constructor(
     private net: Network,
     entrances: EntranceData[],
+    groundY: (east: number, north: number) => number = () => 0,
   ) {
     this.group.name = 'entrances';
     for (const e of entrances) {
       const l = geoToLocal(e.lat, e.lon);
-      const base = new THREE.Vector3(l.east, 0, -l.north);
+      const base = new THREE.Vector3(l.east, groundY(l.east, l.north), -l.north);
       this.items.push({ e, base, platform: this.platformPoint(e.stationId, base), obj: null });
     }
   }

@@ -9,7 +9,7 @@
  *   bend the magnetic field. Heading then comes from the gyroscope alone.
  */
 import { geoToLocal } from './geo.ts';
-import { pointAt, type Network } from './network.ts';
+import { depthBelowGround, pointAt, type Network } from './network.ts';
 
 export interface RawFix {
   lat: number;
@@ -83,8 +83,10 @@ export interface Platform {
   s: number;
   east: number;
   north: number;
-  /** track (rail) height in metres, negative = below ground */
+  /** track (rail) height in the network's height frame (see NetworkOptions.heightMode) */
   trackY: number;
+  /** track depth below the ground above it, metres (positive = underground) */
+  depth: number;
   /** compass bearing of the track at the platform, degrees (direction 0 of the line) */
   bearing: number;
   /** distance from the reference fix to the station, metres */
@@ -114,6 +116,7 @@ export function findPlatform(net: Network, lat: number, lon: number, radius = 15
         east: tp.x,
         north: -tp.z,
         trackY: tp.y,
+        depth: depthBelowGround(net, g.id, ref.s),
         bearing: bearingOf(tp.dirX, tp.dirZ),
         distance: d,
       };

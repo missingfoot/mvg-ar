@@ -1,7 +1,8 @@
 /** Shapes of the generated JSON in data/build and data/manual. Shared by pipeline and app. */
 
 /** Per-vertex structure flag: T = tunnel, S = surface / at grade, B = bridge / viaduct. */
-export type Structure = 'T' | 'S' | 'B';
+/** T tunnel, S at grade, B bridge, C cutting or covered trench (below ground, not a bored/cut-and-cover tunnel) */
+export type Structure = 'T' | 'S' | 'B' | 'C';
 
 export interface LineStationRef {
   id: string;
@@ -24,6 +25,8 @@ export interface LineData {
   structure: string;
   /** OSM `layer` tag per vertex (0 when absent). Relative stacking order only, NOT depth. */
   layer: number[];
+  /** DGM5 ground height (m above sea level) under each vertex; added by scripts/terrain.ts */
+  ground?: number[];
   lengthM: number;
   stations: LineStationRef[];
 }
@@ -38,6 +41,8 @@ export interface StationData {
   globalId: string | null;
   /** structure at the station's position on the track, from OSM tags */
   structure: Structure;
+  /** DGM5 ground height (m above sea level) at the station node */
+  ground?: number;
 }
 
 /** A street-level way into a U-Bahn station (OSM railway=subway_entrance) or a station lift (highway=elevator). */
@@ -55,6 +60,8 @@ export interface EntranceData {
   wheelchair?: boolean;
   /** entrance=exit in OSM */
   exitOnly?: boolean;
+  /** DGM5 ground height (m above sea level) */
+  ground?: number;
 }
 
 export interface StationDepth {

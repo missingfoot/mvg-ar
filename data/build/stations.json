@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T09:36:24.413Z",
+ "generated": "2026-12-06T05:31:26.525Z",
  "stations": [
   {
    "id": "node/73800962",
@@ -10,7 +10,8 @@
     "U1"
    ],
    "globalId": "de:09162:1210",
-   "structure": "T"
+   "structure": "T",
+   "ground": 545.74
   },
   {
    "id": "node/73800960",
@@ -21,7 +22,8 @@
     "U1"
    ],
    "globalId": "de:09162:1200",
-   "structure": "T"
+   "structure": "T",
+   "ground": 540.51
   },
   {
    "id": "node/2554223954",
@@ -32,7 +34,8 @@
     "U1"
    ],
    "globalId": "de:09162:1190",
-   "structure": "T"
+   "structure": "T",
+   "ground": 537.13
   },
   {
    "id": "node/73793044",
@@ -43,7 +46,8 @@
     "U1"
    ],
    "globalId": "de:09162:1180",
-   "structure": "T"
+   "structure": "T",
+   "ground": 518.17
   },
   {
    "id": "node/2524117388",
@@ -57,7 +61,8 @@
     "U8"
    ],
    "globalId": "de:09162:160",
-   "structure": "T"
+   "structure": "T",
+   "ground": 516.21
   },
   {
    "id": "node/73783822",
@@ -71,7 +76,8 @@
     "U8"
    ],
    "globalId": "de:09162:150",
-   "structure": "T"
+   "structure": "T",
+   "ground": 515.37
   },
   {
    "id": "node/3372671694",
@@ -85,7 +91,8 @@
     "U8"
    ],
    "globalId": "de:09162:50",
-   "structure": "T"
+   "structure": "T",
+   "ground": 519.8
   },
   {
    "id": "node/3278115861",
@@ -99,7 +106,8 @@
     "U8"
    ],
    "globalId": "de:09162:6",
-   "structure": "T"
+   "structure": "T",
+   "ground": 519.76
   },
   {
    "id": "node/84322752",
@@ -111,7 +119,8 @@
     "U7"
    ],
    "globalId": "de:09162:170",
-   "structure": "T"
+   "structure": "T",
+   "ground": 517.22
   },
   {
    "id": "node/84322751",
@@ -123,7 +132,8 @@
     "U7"
    ],
    "globalId": "de:09162:180",
-   "structure": "T"
+   "structure": "T",
+   "ground": 519.58
   },
   {
    "id": "node/84322749",
@@ -135,7 +145,8 @@
     "U7"
    ],
    "globalId": "de:09162:190",
-   "structure": "T"
+   "structure": "T",
+   "ground": 517.18
   },
   {
    "id": "node/84322745",
@@ -147,7 +158,8 @@
     "U7"
    ],
    "globalId": "de:09162:990",
-   "structure": "T"
+   "structure": "T",
+   "ground": 514.22
   },
   {
    "id": "node/1189888870",
@@ -159,7 +171,8 @@
     "U7"
    ],
    "globalId": "de:09162:200",
-   "structure": "T"
+   "structure": "T",
+   "ground": 510.34
   },
   {
    "id": "node/28238954",
@@ -171,7 +184,8 @@
     "U7"
    ],
    "globalId": "de:09162:312",
-   "structure": "T"
+   "structure": "T",
+   "ground": 507.75
   },
   {
    "id": "node/3500554803",
@@ -183,7 +197,8 @@
     "U7"
    ],
    "globalId": "de:09162:360",
-   "structure": "T"
+   "structure": "T",
+   "ground": 505.37
   },
   {
    "id": "node/3189921161",
@@ -194,7 +209,8 @@
     "U2"
    ],
    "globalId": "de:09162:320",
-   "structure": "T"
+   "structure": "T",
+   "ground": 494.99
   },
   {
    "id": "node/28205626",
@@ -205,7 +221,8 @@
     "U2"
    ],
    "globalId": "de:09162:790",
-   "structure": "T"
+   "structure": "T",
+   "ground": 494.88
   },
   {
    "id": "node/3095464861",
@@ -216,7 +233,8 @@
     "U2"
    ],
    "globalId": "de:09162:780",
-   "structure": "T"
+   "structure": "T",
+   "ground": 495.82
   },
   {
    "id": "node/28205595",
@@ -227,7 +245,8 @@
     "U2"
    ],
    "globalId": "de:09162:770",
-   "structure": "T"
+   "structure": "T",
+   "ground": 498.67
   },
   {
    "id": "node/28201702",
@@ -238,7 +257,8 @@
     "U2"
    ],
    "globalId": "de:09162:760",
-   "structure": "T"
+   "structure": "T",
+   "ground": 501.76
   },
   {
    "id": "node/28201749",
@@ -249,7 +269,8 @@
     "U2"
    ],
    "globalId": "de:09162:750",
-   "structure": "T"
+   "structure": "T",
+   "ground": 504.67
   },
   {
    "id": "node/28202314",
@@ -260,7 +281,8 @@
     "U2"
    ],
    "globalId": "de:09162:740",
-   "structure": "T"
+   "structure": "T",
+   "ground": 506.51
   },
   {
    "id": "node/1927183970",
@@ -273,7 +295,8 @@
     "U8"
    ],
    "globalId": "de:09162:400",
-   "structure": "T"
+   "structure": "T",
+   "ground": 510.43
   },
   {
    "id": "node/3142725229",
@@ -285,7 +308,8 @@
     "U8"
    ],
    "globalId": "de:09162:140",
-   "structure": "T"
+   "structure": "T",
+   "ground": 511.19
   },
   {
    "id": "node/247674448",
@@ -297,7 +321,8 @@
     "U8"
    ],
    "globalId": "de:09162:130",
-   "structure": "T"
+   "structure": "T",
+   "ground": 513.45
   },
   {
    "id": "node/211557411",
@@ -309,7 +334,8 @@
     "U8"
    ],
    "globalId": "de:09162:120",
-   "structure": "T"
+   "structure": "T",
+   "ground": 514.34
   },
   {
    "id": "node/3114658668",
@@ -321,7 +347,8 @@
     "U8"
    ],
    "globalId": "de:09162:110",
-   "structure": "T"
+   "structure": "T",
+   "ground": 516.18
   },
   {
    "id": "node/99191054",
@@ -334,7 +361,8 @@
     "U8"
    ],
    "globalId": "de:09162:1170",
-   "structure": "T"
+   "structure": "T",
+   "ground": 534.72
   },
   {
    "id": "node/73778052",
@@ -347,7 +375,8 @@
     "U8"
    ],
    "globalId": "de:09162:1160",
-   "structure": "T"
+   "structure": "T",
+   "ground": 533.64
   },
   {
    "id": "node/3189921261",
@@ -360,7 +389,8 @@
     "U8"
    ],
    "globalId": "de:09162:1110",
-   "structure": "T"
+   "structure": "T",
+   "ground": 537.12
   },
   {
    "id": "node/68655296",
@@ -373,7 +403,8 @@
     "U8"
    ],
    "globalId": "de:09162:1070",
-   "structure": "T"
+   "structure": "T",
+   "ground": 536.14
   },
   {
    "id": "node/4711533262",
@@ -387,7 +418,8 @@
     "U8"
    ],
    "globalId": "de:09162:1060",
-   "structure": "T"
+   "structure": "T",
+   "ground": 531.8
   },
   {
    "id": "node/1692348402",
@@ -398,7 +430,8 @@
     "U2"
    ],
    "globalId": "de:09162:1220",
-   "structure": "T"
+   "structure": "T",
+   "ground": 527.38
   },
   {
    "id": "node/4726482189",
@@ -409,7 +442,8 @@
     "U2"
    ],
    "globalId": "de:09162:1230",
-   "structure": "T"
+   "structure": "T",
+   "ground": 526.48
   },
   {
    "id": "node/3189921562",
@@ -420,7 +454,8 @@
     "U2"
    ],
    "globalId": "de:09162:920",
-   "structure": "T"
+   "structure": "T",
+   "ground": 526.78
   },
   {
    "id": "node/1692348456",
@@ -431,7 +466,8 @@
     "U2"
    ],
    "globalId": "de:09162:1240",
-   "structure": "T"
+   "structure": "T",
+   "ground": 523.96
   },
   {
    "id": "node/1692348451",
@@ -442,7 +478,8 @@
     "U2"
    ],
    "globalId": "de:09162:1250",
-   "structure": "T"
+   "structure": "T",
+   "ground": 528.87
   },
   {
    "id": "node/1692348440",
@@ -453,7 +490,8 @@
     "U2"
    ],
    "globalId": "de:09162:1260",
-   "structure": "T"
+   "structure": "T",
+   "ground": 527.68
   },
   {
    "id": "node/2650093410",
@@ -464,7 +502,8 @@
     "U3"
    ],
    "globalId": "de:09162:1500",
-   "structure": "T"
+   "structure": "T",
+   "ground": 561.24
   },
   {
    "id": "node/2650093388",
@@ -475,7 +514,8 @@
     "U3"
    ],
    "globalId": "de:09162:1490",
-   "structure": "T"
+   "structure": "T",
+   "ground": 558.41
   },
   {
    "id": "node/2650093404",
@@ -486,7 +526,8 @@
     "U3"
    ],
    "globalId": "de:09162:1480",
-   "structure": "T"
+   "structure": "T",
+   "ground": 555.2
   },
   {
    "id": "node/2650093415",
@@ -497,7 +538,8 @@
     "U3"
    ],
    "globalId": "de:09162:1470",
-   "structure": "T"
+   "structure": "T",
+   "ground": 552.41
   },
   {
    "id": "node/2650093383",
@@ -508,7 +550,8 @@
     "U3"
    ],
    "globalId": "de:09162:1460",
-   "structure": "T"
+   "structure": "T",
+   "ground": 550.06
   },
   {
    "id": "node/2650093427",
@@ -519,7 +562,8 @@
     "U3"
    ],
    "globalId": "de:09162:1450",
-   "structure": "T"
+   "structure": "T",
+   "ground": 549.52
   },
   {
    "id": "node/2650093598",
@@ -530,7 +574,8 @@
     "U3"
    ],
    "globalId": "de:09162:1440",
-   "structure": "T"
+   "structure": "T",
+   "ground": 524.32
   },
   {
    "id": "node/2650093399",
@@ -541,7 +586,8 @@
     "U3"
    ],
    "globalId": "de:09162:1430",
-   "structure": "T"
+   "structure": "T",
+   "ground": 525.99
   },
   {
    "id": "node/2562202514",
@@ -553,7 +599,8 @@
     "U6"
    ],
    "globalId": "de:09162:1140",
-   "structure": "T"
+   "structure": "T",
+   "ground": 524.84
   },
   {
    "id": "node/2644689622",
@@ -565,7 +612,8 @@
     "U6"
    ],
    "globalId": "de:09162:30",
-   "structure": "T"
+   "structure": "T",
+   "ground": 522.88
   },
   {
    "id": "node/2644689602",
@@ -577,7 +625,8 @@
     "U6"
    ],
    "globalId": "de:09162:40",
-   "structure": "T"
+   "structure": "T",
+   "ground": 521.44
   },
   {
    "id": "node/2539850174",
@@ -589,7 +638,8 @@
     "U6"
    ],
    "globalId": "de:09162:50",
-   "structure": "T"
+   "structure": "T",
+   "ground": 520.04
   },
   {
    "id": "node/3189921461",
@@ -601,7 +651,8 @@
     "U6"
    ],
    "globalId": "de:09162:2",
-   "structure": "T"
+   "structure": "T",
+   "ground": 516.8
   },
   {
    "id": "node/1927202337",
@@ -613,7 +664,8 @@
     "U6"
    ],
    "globalId": "de:09162:60",
-   "structure": "T"
+   "structure": "T",
+   "ground": 515.4
   },
   {
    "id": "node/2644689645",
@@ -625,7 +677,8 @@
     "U6"
    ],
    "globalId": "de:09162:70",
-   "structure": "T"
+   "structure": "T",
+   "ground": 512.6
   },
   {
    "id": "node/2644689600",
@@ -637,7 +690,8 @@
     "U6"
    ],
    "globalId": "de:09162:80",
-   "structure": "T"
+   "structure": "T",
+   "ground": 511.1
   },
   {
    "id": "node/2644689618",
@@ -649,7 +703,8 @@
     "U6"
    ],
    "globalId": "de:09162:500",
-   "structure": "T"
+   "structure": "T",
+   "ground": 509.15
   },
   {
    "id": "node/2650093393",
@@ -660,7 +715,8 @@
     "U3"
    ],
    "globalId": "de:09162:410",
-   "structure": "T"
+   "structure": "T",
+   "ground": 509.58
   },
   {
    "id": "node/2650093444",
@@ -672,7 +728,8 @@
     "U8"
    ],
    "globalId": "de:09162:340",
-   "structure": "T"
+   "structure": "T",
+   "ground": 509.92
   },
   {
    "id": "node/2650093438",
@@ -684,7 +741,8 @@
     "U8"
    ],
    "globalId": "de:09162:350",
-   "structure": "T"
+   "structure": "T",
+   "ground": 509.01
   },
   {
    "id": "node/2650093433",
@@ -695,7 +753,8 @@
     "U3"
    ],
    "globalId": "de:09162:380",
-   "structure": "T"
+   "structure": "T",
+   "ground": 505.64
   },
   {
    "id": "node/2541407104",
@@ -706,7 +765,8 @@
     "U3"
    ],
    "globalId": "de:09162:360",
-   "structure": "T"
+   "structure": "T",
+   "ground": 505.8
   },
   {
    "id": "node/2650093421",
@@ -717,7 +777,8 @@
     "U3"
    ],
    "globalId": "de:09162:370",
-   "structure": "T"
+   "structure": "T",
+   "ground": 504.65
   },
   {
    "id": "node/3157666761",
@@ -728,7 +789,8 @@
     "U3"
    ],
    "globalId": "de:09162:300",
-   "structure": "T"
+   "structure": "T",
+   "ground": 506.48
   },
   {
    "id": "node/2660339813",
@@ -739,7 +801,8 @@
     "U4"
    ],
    "globalId": "de:09162:670",
-   "structure": "T"
+   "structure": "T",
+   "ground": 520.9
   },
   {
    "id": "node/2660339822",
@@ -750,7 +813,8 @@
     "U4"
    ],
    "globalId": "de:09162:680",
-   "structure": "T"
+   "structure": "T",
+   "ground": 522.14
   },
   {
    "id": "node/2660339814",
@@ -761,7 +825,8 @@
     "U4"
    ],
    "globalId": "de:09162:560",
-   "structure": "T"
+   "structure": "T",
+   "ground": 524.39
   },
   {
    "id": "node/2660339820",
@@ -772,7 +837,8 @@
     "U4"
    ],
    "globalId": "de:09162:570",
-   "structure": "T"
+   "structure": "T",
+   "ground": 526.05
   },
   {
    "id": "node/5184176689",
@@ -784,7 +850,8 @@
     "U5"
    ],
    "globalId": "de:09162:580",
-   "structure": "T"
+   "structure": "T",
+   "ground": 524.9
   },
   {
    "id": "node/2660339818",
@@ -796,7 +863,8 @@
     "U5"
    ],
    "globalId": "de:09162:590",
-   "structure": "T"
+   "structure": "T",
+   "ground": 511.64
   },
   {
    "id": "node/3372671294",
@@ -808,7 +876,8 @@
     "U5"
    ],
    "globalId": "de:09162:60",
-   "structure": "T"
+   "structure": "T",
+   "ground": 515.77
   },
   {
    "id": "node/2473297786",
@@ -820,7 +889,8 @@
     "U5"
    ],
    "globalId": "de:09162:1",
-   "structure": "T"
+   "structure": "T",
+   "ground": 518.99
   },
   {
    "id": "node/3278115761",
@@ -832,7 +902,8 @@
     "U5"
    ],
    "globalId": "de:09162:6",
-   "structure": "T"
+   "structure": "T",
+   "ground": 519.98
   },
   {
    "id": "node/2660347912",
@@ -844,7 +915,8 @@
     "U5"
    ],
    "globalId": "de:09162:240",
-   "structure": "T"
+   "structure": "T",
+   "ground": 520.45
   },
   {
    "id": "node/2660339823",
@@ -856,7 +928,8 @@
     "U5"
    ],
    "globalId": "de:09162:250",
-   "structure": "T"
+   "structure": "T",
+   "ground": 527.73
   },
   {
    "id": "node/3189921262",
@@ -868,7 +941,8 @@
     "U5"
    ],
    "globalId": "de:09162:1150",
-   "structure": "T"
+   "structure": "T",
+   "ground": 528.1
   },
   {
    "id": "node/2660347913",
@@ -880,7 +954,8 @@
     "U5"
    ],
    "globalId": "de:09162:260",
-   "structure": "T"
+   "structure": "T",
+   "ground": 528.35
   },
   {
    "id": "node/2660339821",
@@ -891,7 +966,8 @@
     "U5"
    ],
    "globalId": "de:09162:280",
-   "structure": "T"
+   "structure": "T",
+   "ground": 529.85
   },
   {
    "id": "node/2660339816",
@@ -902,7 +978,8 @@
     "U5"
    ],
    "globalId": "de:09162:270",
-   "structure": "T"
+   "structure": "T",
+   "ground": 529.84
   },
   {
    "id": "node/3189921561",
@@ -913,7 +990,8 @@
     "U5"
    ],
    "globalId": "de:09162:5",
-   "structure": "T"
+   "structure": "T",
+   "ground": 530.11
   },
   {
    "id": "node/27214338",
@@ -926,7 +1004,8 @@
     "U8"
    ],
    "globalId": "de:09162:1050",
-   "structure": "T"
+   "structure": "T",
+   "ground": 532.23
   },
   {
    "id": "node/1544801370",
@@ -939,7 +1018,8 @@
     "U8"
    ],
    "globalId": "de:09162:1040",
-   "structure": "T"
+   "structure": "T",
+   "ground": 536.18
   },
   {
    "id": "node/2568050650",
@@ -952,7 +1032,8 @@
     "U8"
    ],
    "globalId": "de:09162:1030",
-   "structure": "T"
+   "structure": "T",
+   "ground": 539.66
   },
   {
    "id": "node/2660339824",
@@ -963,7 +1044,8 @@
     "U5"
    ],
    "globalId": "de:09162:1020",
-   "structure": "T"
+   "structure": "T",
+   "ground": 541.62
   },
   {
    "id": "node/3419919093",
@@ -974,7 +1056,8 @@
     "U5"
    ],
    "globalId": "de:09162:1010",
-   "structure": "B"
+   "structure": "B",
+   "ground": 537.9
   },
   {
    "id": "node/2643681873",
@@ -985,7 +1068,8 @@
     "U6"
    ],
    "globalId": "de:09184:460",
-   "structure": "T"
+   "structure": "T",
+   "ground": 475.13
   },
   {
    "id": "node/2644689597",
@@ -996,7 +1080,8 @@
     "U6"
    ],
    "globalId": "de:09184:490",
-   "structure": "T"
+   "structure": "T",
+   "ground": 481.17
   },
   {
    "id": "node/2644689599",
@@ -1007,7 +1092,8 @@
     "U6"
    ],
    "globalId": "de:09184:480",
-   "structure": "S"
+   "structure": "S",
+   "ground": 481.31
   },
   {
    "id": "node/2644689596",
@@ -1018,7 +1104,8 @@
     "U6"
    ],
    "globalId": "de:09162:470",
-   "structure": "S"
+   "structure": "C",
+   "ground": 494.63
   },
   {
    "id": "node/2056183985",
@@ -1029,7 +1116,8 @@
     "U6"
    ],
    "globalId": "de:09162:430",
-   "structure": "S"
+   "structure": "S",
+   "ground": 497.26
   },
   {
    "id": "node/1594808593",
@@ -1040,7 +1128,8 @@
     "U6"
    ],
    "globalId": "de:09162:420",
-   "structure": "S"
+   "structure": "S",
+   "ground": 498.36
   },
   {
    "id": "node/1927202338",
@@ -1051,7 +1140,8 @@
     "U6"
    ],
    "globalId": "de:09162:540",
-   "structure": "S"
+   "structure": "S",
+   "ground": 501.03
   },
   {
    "id": "node/1927202335",
@@ -1062,7 +1152,8 @@
     "U6"
    ],
    "globalId": "de:09162:530",
-   "structure": "T"
+   "structure": "T",
+   "ground": 503.58
   },
   {
    "id": "node/3157044270",
@@ -1073,7 +1164,8 @@
     "U6"
    ],
    "globalId": "de:09162:520",
-   "structure": "T"
+   "structure": "T",
+   "ground": 506.05
   },
   {
    "id": "node/2660339815",
@@ -1084,7 +1176,8 @@
     "U6"
    ],
    "globalId": "de:09162:510",
-   "structure": "T"
+   "structure": "T",
+   "ground": 507.9
   },
   {
    "id": "node/2500604016",
@@ -1095,7 +1188,8 @@
     "U6"
    ],
    "globalId": "de:09162:1130",
-   "structure": "T"
+   "structure": "T",
+   "ground": 537.19
   },
   {
    "id": "node/2644689619",
@@ -1106,7 +1200,8 @@
     "U6"
    ],
    "globalId": "de:09162:1330",
-   "structure": "T"
+   "structure": "T",
+   "ground": 538.75
   },
   {
    "id": "node/2644689647",
@@ -1117,7 +1212,8 @@
     "U6"
    ],
    "globalId": "de:09162:1340",
-   "structure": "T"
+   "structure": "T",
+   "ground": 539.57
   },
   {
    "id": "node/2644689608",
@@ -1128,7 +1224,8 @@
     "U6"
    ],
    "globalId": "de:09162:1510",
-   "structure": "T"
+   "structure": "T",
+   "ground": 541.61
   },
   {
    "id": "node/2644689606",
@@ -1139,7 +1236,8 @@
     "U6"
    ],
    "globalId": "de:09162:1520",
-   "structure": "T"
+   "structure": "T",
+   "ground": 541.49
   },
   {
    "id": "node/2644689605",
@@ -1150,7 +1248,8 @@
     "U6"
    ],
    "globalId": "de:09162:1530",
-   "structure": "T"
+   "structure": "T",
+   "ground": 543.95
   },
   {
    "id": "node/2644689613",
@@ -1161,7 +1260,8 @@
     "U6"
    ],
    "globalId": "de:09162:1540",
-   "structure": "T"
+   "structure": "T",
+   "ground": 548.04
   }
  ]
 }
