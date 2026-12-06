@@ -377,7 +377,7 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
   - Door height (1.95 m) and even door spacing.
   - Total height of 3.5 m, as before.
 - **Not known per train:** neither GTFS nor the MVG departures API says which vehicle type runs a trip, or whether
-  it's a short 4-car train. Older A/B (2-car units) and C1 stock still run too. Every train is drawn as a six-car C2.
+  it's a short 4-car train. Every train is drawn as a six-car C2. That's a good default: in your experience (2026-12-06) older trains are now very rare, and nearly every train is a modern six-car set.
 
 ## Open questions / next steps
 
