@@ -22,6 +22,8 @@ import { bestExit, type ExitAdvice } from '../core/exits.ts';
 import { addPin, hasPin, loadPins, removePin, savePins, type Pin } from '../core/pins.ts';
 import { pickTarget, trainFacts, type TapTarget } from '../core/identify.ts';
 import { rideStatus, type RideStatus } from '../core/ride.ts';
+import { stationModel } from '../core/stationview.ts';
+import { renderStation } from './station.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -673,7 +675,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   function showBanner() {
     const b = $('banner');
     // (on the train, the ride strip says where you are)
-    if (posMode === 'gps' || fake || locked || ride) {
+    if (posMode === 'gps' || fake || locked || ride || stationShown) {
       b.hidden = true;
       return;
     }
@@ -683,6 +685,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         ? `You're on the ${platform!.line} platform at ${platform!.name}, about ${platform!.depth.toFixed(0)} m underground (${depthKind(platform!.stationId)}). If the picture looks turned, point the phone along the tracks and tap "Line up".`
         : "No GPS down here, so your position is paused where you last had a signal. On a platform? Tap \"I'm on a platform\".";
     $('bannerAlign').hidden = posMode !== 'platform';
+    $('bannerStation').hidden = !(posMode === 'platform' && stationDismissed);
     $('bannerSnap').hidden = posMode !== 'frozen';
   }
 
@@ -1367,6 +1370,62 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     el.dataset.sig = sig;
   }
 
+  // --- station view: a flat timetable down in the station ------------------------------------
+  // Losing GPS near an underground station (platform mode) means you've gone down into it. There
+  // the camera picture helps little and the signs do the guiding, so the app becomes the
+  // station's timetable: your train in the signs' words, then everything else. It goes when GPS
+  // comes back or the train moves off (the ride strip takes over); "Camera view" puts the AR back
+  // for this station, "Timetable" on the banner brings it back.
+  let stationShown = false;
+  /** station (name) you switched back to the camera at */
+  let stationDismissed: string | null = null;
+  function setStationShown(on: boolean) {
+    if (on === stationShown) return;
+    stationShown = on;
+    $('station').hidden = !on;
+    $('dockWrap').hidden = on;
+    for (const id of ['boards', 'pointers', 'landmarks', 'mapLabels']) $(id).style.visibility = on ? 'hidden' : '';
+    showBanner();
+  }
+  function updateStation() {
+    if (posMode === 'gps') stationDismissed = null;
+    // on the train (until it has left your stop and you're on that platform): the ride strip
+    const moving = !!ride && ridePhase !== 'waiting';
+    const c = posMode === 'platform' && platform && !moving ? complexOf.get(platform.stationId) ?? null : null;
+    setStationShown(!!c && stationDismissed !== c.name);
+    if (!stationShown || !c) return;
+    const now = engine.clock.now() + engine.leadMs;
+    const groups = c.ids.flatMap((id) => engine.arrivals(id));
+    const i = plan ? plan.rides.findIndex((r) => r.fromName === c.name) : -1;
+    const r = i >= 0 ? plan!.rides[i] : null;
+    const next = i >= 0 ? plan!.rides[i + 1] : undefined;
+    const tips: string[] = [];
+    if (r && !next && exitAdv) {
+      const end = exitAdv.trainEnd && exitAdv.trainEnd !== 'middle' ? `Ride at the ${exitAdv.trainEnd} of the train, ` : '';
+      tips.push(`${end}${end ? 'for' : 'Way out:'} the ${exitAdv.name}${/(exit|lift)$/.test(exitAdv.name) ? '' : ' exit'}`);
+    }
+    if (next) tips.push(`Then change to ${next.line} Richtung ${next.headsign} (${clock(next.depMs)})`);
+    // arrived: at the destination station itself
+    let arrived: string | undefined;
+    if (dest && dest.name === c.name && !r) {
+      const way = exitAdv ? ` Way out: the ${exitAdv.name}${/(exit|lift)$/.test(exitAdv.name) ? '' : ' exit'}.` : '';
+      arrived = `You’ve arrived at ${c.name}. Follow the “Ausgang” (exit) signs.${way}`;
+    }
+    const model = stationModel(c.name, groups, r ? { tripKey: r.tripKey, line: r.line, headsign: r.headsign, toName: r.toName, stops: r.stops } : null);
+    const root = $('station');
+    root.style.paddingTop = `${$('stack').getBoundingClientRect().bottom + 8}px`;
+    root.style.paddingBottom = `${$('sheet').getBoundingClientRect().height + 12}px`;
+    renderStation(root, model, { tips, arrived }, now, colourOf);
+  }
+  $('stCam').addEventListener('click', () => {
+    stationDismissed = (platform && complexOf.get(platform.stationId)?.name) ?? null;
+    updateStation();
+  });
+  $('bannerStation').addEventListener('click', () => {
+    stationDismissed = null;
+    updateStation();
+  });
+
   // tickets: a plain help panel (not AR) pointing to the MVGO app
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1575,7 +1634,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       lastSlow = now;
       slowUpdate();
     }
-    renderer.render(scene, mapOn ? mapCam : camera);
+    // (station view covers the screen: no need to draw the 3D scene under it)
+    if (!stationShown) renderer.render(scene, mapOn ? mapCam : camera);
   });
 
   function slowUpdate() {
@@ -1603,6 +1663,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     updatePlan();
     renderRide();
     if (boardsOn) updateBoards();
+    updateStation();
 
     const dataMode = engine.mode;
     $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;

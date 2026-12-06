@@ -201,3 +201,28 @@ body.mapmode video { visibility: hidden; }
 #idCard .icr span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #idCard .icGo { margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px; border: none; background: #2f6fde; color: #fff; font-size: 14px; font-weight: 600; }
 #idCard .icNote { color: #3ddc84; margin-top: 4px; }
+
+/* station view: a flat timetable down in the station (no GPS; the signs do the guiding) */
+#station { position: fixed; inset: 0; z-index: 1450; background: #0f131b; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#station .stBody { padding: 0 14px; }
+#station .stHead { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+#station .stHead b { flex: 1; font-size: 22px; }
+#station .stHead .u { background: #1b5fae; color: #fff; font-weight: 800; border-radius: 4px; padding: 0 6px; font-size: 18px; }
+#station #stCam { flex: none; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+#station .stSub { color: #9aa4b8; font-size: 13px; margin: 4px 0 10px; }
+#station .stArrived { background: #1f9d55; color: #fff; font-weight: 700; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+#station .lb { display: inline-block; flex: none; width: 34px; border-radius: 4px; color: #fff; font-weight: 800; font-size: 13px; text-align: center; line-height: 20px; }
+#station .stYours { background: #15301f; border: 1px solid #2f8f55; border-radius: 14px; padding: 10px 12px; }
+#station .syLabel { color: #8fe3b0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+#station .syTop { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+#station .syTop b { flex: 1; font-size: 20px; }
+#station .syWhen { font-size: 22px; font-weight: 800; } #station .syWhen.now { color: #f5b041; }
+#station .syFollow { font-size: 15px; margin-top: 2px; } #station .syFollow b { color: #fff; }
+#station .syLine { font-size: 14px; color: #d5dbe6; margin-top: 3px; }
+#station .syWarn { margin-top: 6px; background: rgba(240,180,41,.16); color: #f5c26b; border-radius: 8px; padding: 6px 8px; font-size: 13px; }
+#station .syNext { margin-top: 6px; color: #9aa4b8; font-size: 13px; }
+#station .stH { font-size: 13px; color: #9aa4b8; text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px; }
+#station .stRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #1f2633; font-size: 15px; }
+#station .srH { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#station .srT { flex: none; font-weight: 700; }
+#station .stEmpty, #station .stNote { color: #9aa4b8; font-size: 13px; margin-top: 8px; }

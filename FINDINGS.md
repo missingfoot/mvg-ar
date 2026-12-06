@@ -56,6 +56,8 @@ its foundations.
 | B2 | Ride view: the tunnel from inside as a tinted tube you travel through (backlog 1) | L | B1 | – |
 | B3 | Walking directions to and from stations (street routing) | L | – | – |
 | B4 | Following your train above ground too (GPS + timetable) | M | 7c | – |
+| S1 | Station view: a flat timetable once you're down in a station (your idea, 2026-12-06) | M | 7b, 7c | ✅ done |
+| S2 | Seeing the station: camera recognition of platforms and signs for a true in-station overlay | XL | – | research only |
 
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
 centre stations):
@@ -1134,6 +1136,50 @@ hangs below the shafts.
 - **Not yet (rest of B1):** re-aligning by itself. The app can't tell which way the phone points
   inside the carriage without the compass. A later idea: on long straight stretches, assume the
   phone stays still relative to the train, and correct gyro drift from the track bearing.
+
+### Station view (S1, 2026-12-06)
+
+Your idea: once you're down in a station the map and AR views stop helping. GPS has gone and the
+signs do the guiding. So losing GPS close to an underground station is taken to mean you've
+arrived at it, and the app turns into that station's timetable.
+
+- **When:** in platform mode, meaning GPS was lost within 150 m of an underground station (or you
+  tapped "I'm on a platform"). It goes away when GPS comes back. It also goes while you're on a
+  train, when the ride strip takes over, and comes back at the station you get off at.
+- **What:**
+  - **Your train**, in the words on Munich's signs: "U3 Richtung Moosach · 4 min", "Follow the
+    signs: U3 Richtung Moosach", where to get off and how many stops.
+  - **On the last ride:** which end of the train and which exit.
+  - **At a change:** "Then change to U3 Richtung Moosach (09:18)".
+  - **If another line uses the same platform edge:** a warning to check the number on the train.
+  - **Backup:** "Miss it? The next one is in 9 min".
+  - **Every other departure** below (line, direction, next two times), then the shared-platform
+    notes.
+- **At your destination station:** "You've arrived at Olympiazentrum. Follow the "Ausgang" (exit)
+  signs", plus the exit from 7d for an address.
+- **Back to AR:** "Camera view" switches back for this station; "Timetable" on the platform
+  banner brings it back.
+- **Battery:** the 3D scene isn't drawn while the station view is up.
+- **Checked** in Chromium: Münchner Freiheit (platform mode) to Olympiazentrum. The station view
+  showed the U3 card, then the ride strip, then the arrival screen at Olympiazentrum. Unit tests
+  cover the content (your train, a replacement when the planned trip is gone, the shared-platform
+  check by next stop).
+- **Assumptions:**
+  - "Losing GPS near a station = in the station". If you lose GPS in a street canyon near a
+    station, you get the timetable anyway, which still isn't wrong.
+  - Signs say "Richtung" + the end of the line; the headsign we show comes from the timetable
+    data, and it's usually the same as on the signs.
+
+**S2, seeing the station (research only, not started).** A real in-station overlay would need
+the phone to know where it is from what the camera sees: a visual positioning system. That means
+3D scans or maps of every station to match against, done in advance and kept up to date. Google
+and Apple only offer this outdoors (from Street View-style imagery), and neither covers U-Bahn
+interiors. Doing it for 100 stations is a mapping project, not an app feature. Cheaper partial
+steps, if ever wanted:
+- read the sign text with on-device OCR (e.g. spotting "U3 Richtung Moosach" or a line number in
+  view and highlighting it);
+- count stairs/escalator rides with the motion sensors.
+The flat view is the practical answer for now.
 
 ## Open questions / next steps
 
