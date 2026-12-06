@@ -78,3 +78,28 @@ describe('train calls at destination', () => {
     expect(trainCallsAt(p, null, new Set(['m']))).toBe(false);
   });
 });
+
+import { journeyMark, type TripInstance } from '../src/core/trains.ts';
+describe('your train / missed', () => {
+  // a -> b -> c -> m, leaving each stop 2 min after the last
+  const p: SchedulePattern = { ...pat('U6', 0, ['a', 'b', 'c', 'm']), arr: [0, 100, 220, 340], dep: [0, 120, 240, 360] };
+  const trip: TripInstance = { key: 't', tripId: 't', serviceDay: '20261206', pattern: p, startMs: 0 };
+  const board = new Set(['b']);
+  const dest = new Set(['m']);
+  it('is yours until it leaves your station', () => {
+    expect(journeyMark(trip, [], board, dest, 50_000, 60_000)).toEqual({ kind: 'yours' });
+    expect(journeyMark(trip, [], board, dest, 110_000, 60_000)).toEqual({ kind: 'yours' }); // standing at b
+  });
+  it('is missed for a while after it leaves, then nothing', () => {
+    expect(journeyMark(trip, [], board, dest, 150_000, 60_000)).toEqual({ kind: 'missed', sinceMs: 30_000 });
+    expect(journeyMark(trip, [], board, dest, 200_000, 60_000)).toBeNull();
+  });
+  it('uses live delays', () => {
+    const late = [{ tripKey: 't', stopIndex: 0, delaySec: 60, realtime: true, cancelled: false }];
+    expect(journeyMark(trip, late, board, dest, 150_000, 60_000)).toEqual({ kind: 'yours' });
+  });
+  it('ignores trains that do not go from your station to the destination', () => {
+    expect(journeyMark(trip, [], new Set(['m']), dest, 50_000, 60_000)).toBeNull(); // dest before board
+    expect(journeyMark(trip, [], new Set(['x']), dest, 50_000, 60_000)).toBeNull(); // not via your station
+  });
+});

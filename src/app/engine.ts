@@ -15,13 +15,14 @@ import { Terrain, type TerrainMeta } from '../core/terrain.ts';
 import { buildNetwork, ELEVATION_DATUM, type Network, type NetworkOptions } from '../core/network.ts';
 import {
   activeTrips,
+  journeyMark,
   matchDepartures,
-  trainCallsAt,
   trainPositions,
   type Correction,
   type LiveDeparture,
   nextArrivals,
   type ArrivalGroup,
+  type JourneyMark,
   type Train,
   type TripInstance,
 } from '../core/trains.ts';
@@ -155,10 +156,12 @@ export class Engine {
     this.unmatched = m.unmatched;
   }
 
-  /** Does this train still stop at one of these stations (e.g. the user's destination)? */
-  trainGoesTo(t: Train, stationIds: Set<string>): boolean {
+  /** Is this train one to catch from `boardIds` to `destIds`, or one that just left (missed)? */
+  trainMark(t: Train, boardIds: Set<string>, destIds: Set<string>, missedMs: number): JourneyMark | null {
     const trip = this.tripByKey.get(t.id);
-    return !!trip && trainCallsAt(trip.pattern, t.nextStation, stationIds);
+    if (!trip) return null;
+    const corr = this.corrections.filter((c) => c.tripKey === trip.key);
+    return journeyMark(trip, corr, boardIds, destIds, this.clock.now() + this.leadMs, missedMs);
   }
 
   /** Train positions at the simulated time. */

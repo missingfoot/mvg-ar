@@ -271,11 +271,22 @@ export class TrainLayer {
   /** scale factor for train size (helps visibility when zoomed out) */
   scale = 1;
   visibleLines = new Set<string>();
-  /** trains to mark as "yours" (they go to the user's destination): green glow + label */
-  highlight: (t: Train) => boolean = () => false;
+  /**
+   * Trains to mark: 'yours' (goes to the user's destination, not yet left their station): green
+   * glow + label; 'missed' (just left their station): red, fading out with `fade` (1 -> 0).
+   */
+  highlight: (t: Train) => { kind: 'yours' | 'missed'; fade: number } | null = () => null;
   /** label range for highlighted trains, metres (you want to see yours coming from far away) */
   highlightLabelRange = 1500;
   private glowGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 1.2, TRAIN_DIMENSIONS.height + 1.2, TRAIN_DIMENSIONS.length + 2);
+  private missedGlowMat = new THREE.MeshBasicMaterial({
+    color: '#e74c3c',
+    transparent: true,
+    opacity: 0.3,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   private glowMat = new THREE.MeshBasicMaterial({
     color: '#2ecc71',
     transparent: true,
@@ -318,11 +329,12 @@ export class TrainLayer {
       seen.add(t.id);
       let obj = this.meshes.get(t.id);
       const colour = net.lines.get(t.line)?.colour ?? '#ffffff';
-      const yours = this.highlight(t);
-      if (!obj || obj.userData.live !== t.isLive || obj.userData.headsign !== t.headsign || obj.userData.yours !== yours) {
+      const hl = this.highlight(t);
+      const mark = hl?.kind ?? null;
+      if (!obj || obj.userData.live !== t.isLive || obj.userData.headsign !== t.headsign || obj.userData.mark !== mark) {
         if (obj) this.disposeLabel(obj);
         if (obj) this.group.remove(obj);
-        obj = this.makeTrain(colour, t, yours);
+        obj = this.makeTrain(colour, t, mark);
         this.meshes.set(t.id, obj);
         this.group.add(obj);
       }
@@ -335,7 +347,9 @@ export class TrainLayer {
       const label = obj.getObjectByName('label') as THREE.Sprite | undefined;
       if (label) {
         const d = this.view ? this.group.localToWorld(pos.clone()).distanceTo(this.view.cam) : Infinity;
-        label.visible = this.labels && !!this.view && d < (yours ? this.highlightLabelRange : this.view.labelRange);
+        label.visible = this.labels && !!this.view && d < (mark ? this.highlightLabelRange : this.view.labelRange);
+        // a missed train fades out
+        (label.material as THREE.SpriteMaterial).opacity = mark === 'missed' ? hl!.fade : 1;
         if (label.visible) {
           // label lives in the train's rotated frame; undo rotation so it sits straight above
           obj.updateMatrixWorld(true);
@@ -344,6 +358,10 @@ export class TrainLayer {
           keepScreenSize(label, label.userData.aspect, Math.max(1, d), this.view!.vFov, 0.045, 1.2);
           label.scale.divideScalar(this.scale);
         }
+      }
+      if (mark === 'missed') {
+        const glow = obj.getObjectByName('glow') as THREE.Mesh | undefined;
+        if (glow) (glow.material as THREE.MeshBasicMaterial).opacity = 0.3 * hl!.fade;
       }
       const line = obj.getObjectByName('depthLine') as THREE.Line | undefined;
       if (line) {
@@ -371,15 +389,17 @@ export class TrainLayer {
     }
   }
 
-  private makeTrain(colour: string, t: Train, yours = false): THREE.Group {
+  private makeTrain(colour: string, t: Train, mark: 'yours' | 'missed' | null = null): THREE.Group {
     const live = t.isLive;
     const g = new THREE.Group();
     g.userData.live = live;
     g.userData.headsign = t.headsign;
-    g.userData.yours = yours;
-    if (yours) {
-      // pulsing green shell around the whole train (opacity animated in pulse())
-      const glow = new THREE.Mesh(this.glowGeom, this.glowMat);
+    g.userData.mark = mark;
+    g.userData.yours = mark === 'yours';
+    if (mark) {
+      // shell around the whole train: pulsing green for yours, red for missed
+      const glow = new THREE.Mesh(this.glowGeom, mark === 'yours' ? this.glowMat : this.missedGlowMat.clone());
+      glow.name = 'glow';
       glow.renderOrder = 4;
       g.add(glow);
     }
@@ -408,7 +428,7 @@ export class TrainLayer {
     arrow.renderOrder = 2;
     g.add(arrow);
     if (this.labels) {
-      const l = trainLabel(t.line, colour, t.headsign, live, yours);
+      const l = trainLabel(t.line, colour, t.headsign, live, mark);
       l.sprite.name = 'label';
       l.sprite.userData.aspect = l.aspect;
       l.sprite.visible = false;
@@ -424,6 +444,9 @@ export class TrainLayer {
   }
 
   private disposeLabel(obj: THREE.Object3D) {
+    // a missed train's glow has its own material (it fades per train)
+    const glow = obj.getObjectByName('glow') as THREE.Mesh | undefined;
+    if (glow && glow.material !== this.glowMat) (glow.material as THREE.Material).dispose();
     const l = obj.getObjectByName('label') as THREE.Sprite | undefined;
     if (!l) return;
     const m = l.material as THREE.SpriteMaterial;

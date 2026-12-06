@@ -38,6 +38,10 @@ const BOARD_POOL = 8;
 const POINTER_RANGE_M = 1500;
 /** trains going to your destination are drawn up to this far, metres */
 const YOUR_TRAIN_RANGE_M = 1500;
+/** a train you just missed stays red this long after leaving your station, ms */
+const MISSED_SHOW_MS = 60_000;
+/** ...fading out over the last part of it, ms */
+const MISSED_FADE_MS = 20_000;
 const MAX_POINTERS = 6;
 const EYE_HEIGHT = 1.6;
 /** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
@@ -174,8 +178,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
   trains.labels = true;
-  // trains that go to the chosen destination: green glow and "✓ your train"
-  trains.highlight = (t) => !!dest && engine.trainGoesTo(t, dest.ids);
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
   let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
@@ -221,6 +223,34 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** nearest station (other than the one you're at): green arrow, green distance on its board */
   let nearestName: string | null = null;
   content.add(tunnels.group, stations.group, trains.group, entrances.group);
+
+  // --- your train / missed -------------------------------------------------------------------
+  // Boarding station: the one you're at, else the nearest. A train to your destination that hasn't
+  // left it yet is "your train" (green); once it has left, "missed" (red) for MISSED_SHOW_MS,
+  // fading over the last MISSED_FADE_MS, then it's an ordinary train again.
+  let boarding: { ids: Set<string>; at: number } | null = null;
+  const boardingIds = () => {
+    const now = performance.now();
+    if (!boarding || now - boarding.at > 1000) {
+      let best: Complex | null = hereComplex;
+      if (!best) {
+        let bd = Infinity;
+        for (const c of complexes) {
+          const d = distTo(c);
+          if (d < bd) [bd, best] = [d, c];
+        }
+      }
+      boarding = { ids: new Set(best?.ids ?? []), at: now };
+    }
+    return boarding.ids;
+  };
+  trains.highlight = (t) => {
+    if (!dest) return null;
+    const m = engine.trainMark(t, boardingIds(), dest.ids, MISSED_SHOW_MS);
+    if (!m) return null;
+    if (m.kind === 'yours') return { kind: 'yours', fade: 1 };
+    return { kind: 'missed', fade: Math.min(1, (MISSED_SHOW_MS - m.sinceMs) / MISSED_FADE_MS) };
+  };
 
   // --- GPS / fake GPS / underground ---------------------------------------------------------
   // We run our own watchPosition and forward accepted fixes to LocAR via fakeGps(), so we decide
@@ -676,7 +706,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const d = Math.hypot(pos.x - camLocal.east, -pos.z - camLocal.north);
       if (d < RANGE_M) inRange++;
       // your trains (to the destination) stay visible further out, so you can watch them coming
-      const ok = d < RANGE_M || (d < YOUR_TRAIN_RANGE_M && trains.highlight(t));
+      const ok = d < RANGE_M || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
       return ok;
     });
     // tunnels thin out and fade with distance (shader), hidden only once fully faded

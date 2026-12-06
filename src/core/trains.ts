@@ -67,6 +67,39 @@ export interface Train {
  * Does a train still call at any of `stationIds`? Checks its trip's stops from `nextStation` on
  * (a train dwelling at the destination counts: you can still see it there).
  */
+/** How a train relates to the user's trip: one to catch, or one that just left without them. */
+export type JourneyMark = { kind: 'yours' } | { kind: 'missed'; sinceMs: number };
+
+/**
+ * For a user boarding at `boardIds` (the station they're at or nearest to) and going to `destIds`:
+ * 'yours' while the train has not yet left the boarding station and calls at the destination after
+ * it; 'missed' for `missedMs` after it left the boarding station (you can't catch it any more);
+ * otherwise null.
+ */
+export function journeyMark(
+  trip: TripInstance,
+  corr: Correction[],
+  boardIds: Set<string>,
+  destIds: Set<string>,
+  nowMs: number,
+  missedMs: number,
+): JourneyMark | null {
+  const st = trip.pattern.stations;
+  let b = -1;
+  for (let i = 0; i < st.length && b < 0; i++) {
+    if (!boardIds.has(st[i])) continue;
+    for (let j = i + 1; j < st.length; j++) if (destIds.has(st[j])) {
+      b = i;
+      break;
+    }
+  }
+  if (b < 0) return null;
+  const { dep } = tripTimes(trip, corr);
+  if (nowMs < dep[b]) return { kind: 'yours' };
+  if (nowMs < dep[b] + missedMs) return { kind: 'missed', sinceMs: nowMs - dep[b] };
+  return null;
+}
+
 export function trainCallsAt(pattern: SchedulePattern, nextStation: string | null, stationIds: Set<string>): boolean {
   if (!nextStation) return false;
   const i = pattern.stations.indexOf(nextStation);

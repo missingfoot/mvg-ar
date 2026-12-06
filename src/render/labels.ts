@@ -221,16 +221,18 @@ export function trainLabel(
   colour: string,
   headsign: string,
   live: boolean,
-  /** goes to the user's destination: green frame and "✓ your train" */
-  yours = false,
+  /** 'yours': goes to the user's destination (green frame, "your train"); 'missed': it just left
+   * the user's station (red frame, "missed") */
+  mark: 'yours' | 'missed' | null = null,
 ): { sprite: THREE.Sprite; aspect: number } {
+  const frame = mark === 'yours' ? '#2ecc71' : mark === 'missed' ? '#e74c3c' : null;
   const W = 512;
   const H = 72;
   const { c, ctx } = canvas(W, H);
-  ctx.fillStyle = yours ? '#2ecc71' : 'rgba(16,20,28,0.88)';
+  ctx.fillStyle = frame ?? 'rgba(16,20,28,0.88)';
   roundRect(ctx, 2, 2, W - 4, H - 4, 14);
   ctx.fill();
-  if (yours) {
+  if (frame) {
     ctx.fillStyle = 'rgba(16,20,28,0.92)';
     roundRect(ctx, 7, 7, W - 14, H - 14, 10);
     ctx.fill();
@@ -244,12 +246,12 @@ export function trainLabel(
   ctx.textBaseline = 'middle';
   ctx.fillText(line, 50, H / 2 + 1);
   ctx.textAlign = 'left';
-  const tag = yours ? '✓ your train' : live ? 'live' : 'scheduled';
+  const tag = mark === 'yours' ? 'your train' : mark === 'missed' ? 'missed' : live ? 'live' : 'scheduled';
   ctx.font = `bold 22px ${FONT}`;
   const tagW = ctx.measureText(tag).width + 18;
   ctx.font = `bold 32px ${FONT}`;
   ctx.fillText(fit(ctx, headsign, W - 120 - tagW), 104, H / 2 + 1);
-  ctx.fillStyle = yours || live ? '#2ecc71' : '#8a94a8';
+  ctx.fillStyle = frame ?? (live ? '#2ecc71' : '#8a94a8');
   ctx.font = `bold 22px ${FONT}`;
   ctx.textAlign = 'right';
   ctx.fillText(tag, W - 16, H / 2 + 1);

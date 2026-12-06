@@ -158,6 +158,15 @@ reading a board.
   (`trainCallsAt` in `src/core/trains.ts`, `Engine.trainGoesTo`). Short trips that end before it
   don't light up.
 - They are drawn and labelled out to **1500 m** (other trains: 500 m), so yours shows up early.
+- **Missed** (2026-12-06, your feedback: your train passed your station and kept going, still
+  green). The rule is now tied to a **boarding station**: the station you're at, else the nearest
+  one.
+  - "Your train" = calls at the boarding station, then later at the destination, and hasn't left
+    the boarding station yet (delay-adjusted departure, plus the timing lead).
+  - Once it has left: red glow and a red "missed" label for 60 s, fading over the last 20 s,
+    then an ordinary train. The next train still on its way to you is the green one.
+  - The label tag is now "your train" (no check mark), matching the board rows.
+  - Pure rule `journeyMark` in `src/core/trains.ts`, with tests.
 - Checked headless: at Sendlinger Tor with Olympiazentrum as the destination, the U3 trains to
   Moosach light up; the label is readable at 1.4 km.
 - **Not yet:** the train's body at 1.4 km is only a few pixels; the label carries it. Untested on
