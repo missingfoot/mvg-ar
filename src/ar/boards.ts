@@ -78,6 +78,8 @@ class Board {
   private more = el('div', 'more');
   private rows = new Map<string, Row>();
   pos: THREE.Vector3 | null = null;
+  /** set by place(): some of the board is on screen */
+  onScreen = false;
 
   constructor(
     readonly id: string,
@@ -256,10 +258,20 @@ export class DomBoards {
     this.dock.hidden = ![...this.boards.values()].some((b) => b.pos === null && !b.root.hidden);
   }
 
+  /** stations whose floating board is (at least partly) on screen: they need no arrow */
+  onScreen(): Set<string> {
+    const out = new Set<string>();
+    for (const [id, b] of this.boards) if (b.pos && !b.root.hidden && b.onScreen) out.add(id);
+    return out;
+  }
+
   /** every frame: which boards are visible */
   show(ids: Set<string>) {
     this.shown = ids;
-    for (const [id, b] of this.boards) b.root.hidden = !ids.has(id);
+    for (const [id, b] of this.boards) {
+      b.root.hidden = !ids.has(id);
+      if (b.root.hidden) b.onScreen = false;
+    }
     this.dock.hidden = ![...this.boards.values()].some((b) => b.pos === null && !b.root.hidden);
   }
 
@@ -276,6 +288,7 @@ export class DomBoards {
       v.applyMatrix4(camera.matrixWorldInverse);
       if (v.z > -1) {
         b.root.style.visibility = 'hidden'; // behind you
+        b.onScreen = false;
         continue;
       }
       v.applyMatrix4(camera.projectionMatrix);
@@ -283,6 +296,8 @@ export class DomBoards {
       // but is kept below the top badges
       const bh = b.root.offsetHeight;
       const x = ((v.x + 1) / 2) * W;
+      const bw = b.root.offsetWidth;
+      b.onScreen = x + bw / 2 > 0 && x - bw / 2 < W;
       const y = Math.max(bh + TOP_MARGIN, ((1 - v.y) / 2) * H);
       b.root.style.visibility = '';
       b.root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;

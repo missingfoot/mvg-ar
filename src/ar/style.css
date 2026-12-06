@@ -37,9 +37,17 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #hud { margin: 0; font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 10px; }
 #pointers { position: fixed; inset: 0; z-index: 1400; pointer-events: none; overflow: hidden; }
 /* small arrow pointing towards an off-screen station; rotated around its centre */
-.ptr { position: absolute; left: -7px; top: -8px; width: 0; height: 0;
+.ptr { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.ptr .tri { position: absolute; left: -7px; top: -8px; width: 0; height: 0;
   border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 14px solid currentColor;
-  filter: drop-shadow(0 0 2px rgba(0,0,0,.7)); transform-origin: 7px 8px; will-change: transform; }
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.7)); transform-origin: 7px 8px; }
+/* station name next to the arrow, on the screen side */
+.ptr .pl { position: absolute; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1;
+  padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; }
+.ptr .pl[data-edge=right] { right: 14px; top: -9px; }
+.ptr .pl[data-edge=left] { left: 14px; top: -9px; }
+.ptr .pl[data-edge=top] { top: 14px; transform: translateX(-50%); }
+.ptr .pl[data-edge=bottom] { bottom: 14px; transform: translateX(-50%); }
 #depthBox { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.2); }
 #depthInfo { font-size: 13px; line-height: 1.35; }
 #depthIn { width: 80px; flex: none; padding: 8px; font-size: 16px; } #depthMethod { flex: 1; padding: 8px; }

@@ -528,7 +528,11 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
 
 - **Edge arrows:** small arrows at the screen edge point towards the 6 nearest stations within 1.5 km that are off
   screen. The station you're standing at is skipped.
-  - **No labels**, to keep the view clean.
+  - ~~No labels~~ (changed 2026-12-06, your feedback: 4 unnamed arrows near Alte Heide were a
+    puzzle). Each arrow now carries "Name · distance" on the screen side. An arrow is hidden while
+    that station's board is on screen, so a station never shows both.
+  - Boards now show out to 1.5 km (was 700 m), the same as the arrows, so turning towards any
+    arrow brings up its board.
   - The nearest station's arrow is green and slightly larger; the others are white and fade with distance.
   - Stations behind you get a left or right arrow (the way to turn).
   - Arrows sharing an edge are spread apart so they don't overlap.

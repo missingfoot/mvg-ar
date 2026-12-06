@@ -13,7 +13,8 @@ import { Engine, loadData, type AppData } from '../app/engine.ts';
 import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
-import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
+import { formatDistance } from '../render/labels.ts';
+import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { describeArrival, RouteIndex } from '../core/route.ts';
@@ -26,7 +27,8 @@ import { DomBoards, type BoardContent } from './boards.ts';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
 const ENTRANCE_RANGE_M = 300;
-const BOARD_RANGE_M = 700;
+/** boards show for stations this close; the same as the arrows, so every arrow leads to a board */
+const BOARD_RANGE_M = 1500;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 50;
 const MAX_BOARDS = 2;
@@ -743,8 +745,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
 
   // --- station pointers: small edge arrows towards nearby stations that are off screen -----------
-  // Nearest station green, others white fading with distance. No labels (boards carry names and
-  // distances when you turn towards a station).
+  // Nearest station green, others white fading with distance. Each carries the station's name and
+  // distance, so you know what's there without turning round.
   const ptrRoot = $('pointers');
   const ptrEls: HTMLElement[] = [];
   const ptrTmp = new THREE.Vector3();
@@ -770,19 +772,24 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const sheetH = $('sheet').getBoundingClientRect().height;
     const vp: Viewport = { width: innerWidth, height: innerHeight, top: 60, bottom: sheetH + 10, left: 12, right: 12 };
     camera.updateMatrixWorld();
-    const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number }[] = [];
+    const withBoard = boards.onScreen();
+    const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
     nearby.forEach(({ c, d }, rank) => {
       ptrTmp.set(c.east, engine.groundY(c.east, c.north) + 3, -c.north);
       content.localToWorld(ptrTmp);
       camera.worldToLocal(ptrTmp);
       const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, camera.fov, vp);
-      if (pl.onScreen) return;
-      off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: rank === 0 ? 1.35 : 1, ...pointerStyle(rank, d, POINTER_RANGE_M) });
+      if (pl.onScreen || withBoard.has(c.name)) return;
+      const label = `${c.name} · ${formatDistance(d)}`;
+      off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: rank === 0 ? 1.35 : 1, label, ...pointerStyle(rank, d, POINTER_RANGE_M) });
     });
-    spreadOnEdges(off, vp, 24, 24);
+    spreadOnEdges(off, vp, 34, 150);
     while (ptrEls.length < off.length) {
       const el = document.createElement('div');
       el.className = 'ptr';
+      el.append(document.createElement('div'), document.createElement('div'));
+      (el.children[0] as HTMLElement).className = 'tri';
+      (el.children[1] as HTMLElement).className = 'pl';
       ptrRoot.appendChild(el);
       ptrEls.push(el);
     }
@@ -790,9 +797,16 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const o = off[i];
       el.hidden = !o;
       if (!o) return;
+      const tri = el.children[0] as HTMLElement;
+      const pl = el.children[1] as HTMLElement;
       el.style.color = o.colour;
       el.style.opacity = String(o.opacity);
-      el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) rotate(${o.angle.toFixed(3)}rad) scale(${o.scale})`;
+      el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`;
+      tri.style.transform = `rotate(${o.angle.toFixed(3)}rad) scale(${o.scale})`;
+      if (pl.textContent !== o.label) pl.textContent = o.label;
+      // the name sits on the screen side of the arrow
+      const edge = edgeOf(o.x, o.y, vp);
+      if (pl.dataset.edge !== edge) pl.dataset.edge = edge;
     });
   }
 

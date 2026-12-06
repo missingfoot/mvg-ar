@@ -285,7 +285,7 @@ export function lineBadgeTexture(line: string, colour: string): THREE.CanvasText
 }
 
 export function formatDistance(m: number): string {
-  if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
+  if (m < 995) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
   return `${(m / 1000).toFixed(1)} km`;
 }
 
