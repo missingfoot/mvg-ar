@@ -34,6 +34,8 @@ const MAX_BOARDS = 2;
 const BOARD_POOL = 8;
 /** off-screen / on-screen station pointers */
 const POINTER_RANGE_M = 1500;
+/** trains going to your destination are drawn up to this far, metres */
+const YOUR_TRAIN_RANGE_M = 1500;
 const MAX_POINTERS = 6;
 const EYE_HEIGHT = 1.6;
 /** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
@@ -162,6 +164,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
   trains.labels = true;
+  // trains that go to the chosen destination: green glow and "✓ your train"
+  trains.highlight = (t) => !!dest && engine.trainGoesTo(t, dest.ids);
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
   let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
@@ -655,10 +659,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // trains within range
     current = engine.update();
     inRange = 0;
-    trains.update(current, (_t, pos) => {
+    trains.update(current, (t, pos) => {
       const d = Math.hypot(pos.x - camLocal.east, -pos.z - camLocal.north);
-      const ok = d < RANGE_M;
-      if (ok) inRange++;
+      if (d < RANGE_M) inRange++;
+      // your trains (to the destination) stay visible further out, so you can watch them coming
+      const ok = d < RANGE_M || (d < YOUR_TRAIN_RANGE_M && trains.highlight(t));
       return ok;
     });
     // tunnels thin out and fade with distance (shader), hidden only once fully faded

@@ -67,3 +67,14 @@ describe('route ahead', () => {
     expect(joinLines(['U1', 'U2', 'U7'])).toBe('U1, U2 and U7');
   });
 });
+
+import { trainCallsAt } from '../src/core/trains.ts';
+describe('train calls at destination', () => {
+  const p = pat('U6', 0, ['a', 'b', 'c', 'm']);
+  it('checks the stops from the next station on', () => {
+    expect(trainCallsAt(p, 'b', new Set(['m']))).toBe(true);
+    expect(trainCallsAt(p, 'c', new Set(['a']))).toBe(false); // already passed
+    expect(trainCallsAt(p, 'm', new Set(['m']))).toBe(true); // arriving / dwelling there
+    expect(trainCallsAt(p, null, new Set(['m']))).toBe(false);
+  });
+});

@@ -271,6 +271,19 @@ export class TrainLayer {
   /** scale factor for train size (helps visibility when zoomed out) */
   scale = 1;
   visibleLines = new Set<string>();
+  /** trains to mark as "yours" (they go to the user's destination): green glow + label */
+  highlight: (t: Train) => boolean = () => false;
+  /** label range for highlighted trains, metres (you want to see yours coming from far away) */
+  highlightLabelRange = 1500;
+  private glowGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 1.2, TRAIN_DIMENSIONS.height + 1.2, TRAIN_DIMENSIONS.length + 2);
+  private glowMat = new THREE.MeshBasicMaterial({
+    color: '#2ecc71',
+    transparent: true,
+    opacity: 0.3,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
 
   constructor(private net: () => Network) {
     this.group.name = 'trains';
@@ -305,10 +318,11 @@ export class TrainLayer {
       seen.add(t.id);
       let obj = this.meshes.get(t.id);
       const colour = net.lines.get(t.line)?.colour ?? '#ffffff';
-      if (!obj || obj.userData.live !== t.isLive || obj.userData.headsign !== t.headsign) {
+      const yours = this.highlight(t);
+      if (!obj || obj.userData.live !== t.isLive || obj.userData.headsign !== t.headsign || obj.userData.yours !== yours) {
         if (obj) this.disposeLabel(obj);
         if (obj) this.group.remove(obj);
-        obj = this.makeTrain(colour, t);
+        obj = this.makeTrain(colour, t, yours);
         this.meshes.set(t.id, obj);
         this.group.add(obj);
       }
@@ -321,7 +335,7 @@ export class TrainLayer {
       const label = obj.getObjectByName('label') as THREE.Sprite | undefined;
       if (label) {
         const d = this.view ? this.group.localToWorld(pos.clone()).distanceTo(this.view.cam) : Infinity;
-        label.visible = this.labels && !!this.view && d < this.view.labelRange;
+        label.visible = this.labels && !!this.view && d < (yours ? this.highlightLabelRange : this.view.labelRange);
         if (label.visible) {
           // label lives in the train's rotated frame; undo rotation so it sits straight above
           obj.updateMatrixWorld(true);
@@ -347,6 +361,7 @@ export class TrainLayer {
         }
       }
     }
+    this.glowMat.opacity = 0.22 + 0.16 * Math.sin(performance.now() / 250);
     for (const [id, obj] of this.meshes) {
       if (!seen.has(id)) {
         this.disposeLabel(obj);
@@ -356,11 +371,18 @@ export class TrainLayer {
     }
   }
 
-  private makeTrain(colour: string, t: Train): THREE.Group {
+  private makeTrain(colour: string, t: Train, yours = false): THREE.Group {
     const live = t.isLive;
     const g = new THREE.Group();
     g.userData.live = live;
     g.userData.headsign = t.headsign;
+    g.userData.yours = yours;
+    if (yours) {
+      // pulsing green shell around the whole train (opacity animated in pulse())
+      const glow = new THREE.Mesh(this.glowGeom, this.glowMat);
+      glow.renderOrder = 4;
+      g.add(glow);
+    }
     g.userData.kind = 'train';
     const body = new THREE.Mesh(this.geo.body, live ? this.bodyLive : this.bodySim);
     body.userData.kind = 'train';
@@ -386,7 +408,7 @@ export class TrainLayer {
     arrow.renderOrder = 2;
     g.add(arrow);
     if (this.labels) {
-      const l = trainLabel(t.line, colour, t.headsign, live);
+      const l = trainLabel(t.line, colour, t.headsign, live, yours);
       l.sprite.name = 'label';
       l.sprite.userData.aspect = l.aspect;
       l.sprite.visible = false;

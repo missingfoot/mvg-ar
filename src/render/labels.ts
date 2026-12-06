@@ -216,13 +216,25 @@ export function textPlate(lines: { text: string; colour?: string; bold?: boolean
 }
 
 /** Train label: line badge + destination, with "live" or "scheduled". Anchored bottom centre. */
-export function trainLabel(line: string, colour: string, headsign: string, live: boolean): { sprite: THREE.Sprite; aspect: number } {
+export function trainLabel(
+  line: string,
+  colour: string,
+  headsign: string,
+  live: boolean,
+  /** goes to the user's destination: green frame and "✓ your train" */
+  yours = false,
+): { sprite: THREE.Sprite; aspect: number } {
   const W = 512;
   const H = 72;
   const { c, ctx } = canvas(W, H);
-  ctx.fillStyle = 'rgba(16,20,28,0.88)';
+  ctx.fillStyle = yours ? '#2ecc71' : 'rgba(16,20,28,0.88)';
   roundRect(ctx, 2, 2, W - 4, H - 4, 14);
   ctx.fill();
+  if (yours) {
+    ctx.fillStyle = 'rgba(16,20,28,0.92)';
+    roundRect(ctx, 7, 7, W - 14, H - 14, 10);
+    ctx.fill();
+  }
   ctx.fillStyle = colour;
   roundRect(ctx, 10, 10, 80, H - 20, 8);
   ctx.fill();
@@ -232,12 +244,12 @@ export function trainLabel(line: string, colour: string, headsign: string, live:
   ctx.textBaseline = 'middle';
   ctx.fillText(line, 50, H / 2 + 1);
   ctx.textAlign = 'left';
-  const tag = live ? 'live' : 'scheduled';
+  const tag = yours ? '✓ your train' : live ? 'live' : 'scheduled';
   ctx.font = `bold 22px ${FONT}`;
   const tagW = ctx.measureText(tag).width + 18;
   ctx.font = `bold 32px ${FONT}`;
   ctx.fillText(fit(ctx, `→ ${headsign}`, W - 120 - tagW), 104, H / 2 + 1);
-  ctx.fillStyle = live ? '#2ecc71' : '#8a94a8';
+  ctx.fillStyle = yours || live ? '#2ecc71' : '#8a94a8';
   ctx.font = `bold 22px ${FONT}`;
   ctx.textAlign = 'right';
   ctx.fillText(tag, W - 16, H / 2 + 1);

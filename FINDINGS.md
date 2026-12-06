@@ -14,6 +14,13 @@ local knowledge, such as:
 When in doubt, say it in plain words or show it, the way the line badges replaced the colour-only
 caps.
 
+### Glance, don't tap (2026-12-06)
+Anything you can learn by looking through the camera beats a panel you have to open: the more you
+have to tap, the less point the app has over a map app. So new features show up **in the view**
+(boards, poles, trains), not behind buttons. Accepted exceptions:
+- one-off setup, such as typing a destination;
+- the Tickets panel, which is plain UI by choice.
+
 ## Visitor roadmap (agreed 2026-12-06)
 Ranked by size. Groundwork that later items reuse is built first, so nothing hard comes before
 its foundations.
@@ -26,7 +33,7 @@ its foundations.
 | 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
 | 5 | Tickets: help panel (plain UI, not AR) pointing to the MVGO app, plus a one-time nudge at your first station | S | – | "seen it" tips | ✅ done |
 | 6 | Entrance icons on the poles: escalator (with direction) and step-free; tap-to-inspect dropped for now | S | – | escalator data | ✅ done |
-| 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | ✅ done |
+| 7a | Choose a destination → highlight trains that go there directly (boards and the trains themselves) | M | route-ahead | destination state | ✅ done |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
 | 7d | Best exit at the destination | M | 6, 7a | – | – |
@@ -116,6 +123,19 @@ ones.
   - "No direct train to X from here" when nothing goes there. Journeys with changes are item 7b.
 - The destination is kept in localStorage and shown as a green chip at the top: tap it to change
   it, ✕ to clear it.
+
+### "Your train" in 3D (2026-12-06)
+With a destination set, trains that still stop there get a pulsing green glow and a green-framed
+label ("U3 → Moosach ✓ your train"), so you can watch yours come through the tunnel without
+reading a board.
+- **Rule:** the train's trip pattern contains the destination at or after the train's next stop
+  (`trainCallsAt` in `src/core/trains.ts`, `Engine.trainGoesTo`). Short trips that end before it
+  don't light up.
+- They are drawn and labelled out to **1500 m** (other trains: 500 m), so yours shows up early.
+- Checked headless: at Sendlinger Tor with Olympiazentrum as the destination, the U3 trains to
+  Moosach light up; the label is readable at 1.4 km.
+- **Not yet:** the train's body at 1.4 km is only a few pixels; the label carries it. Untested on
+  the phone.
 
 ### Entrance icons: escalators and step-free (2026-12-06)
 Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:

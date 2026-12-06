@@ -63,6 +63,18 @@ export interface Train {
   speed: number;
 }
 
+/**
+ * Does a train still call at any of `stationIds`? Checks its trip's stops from `nextStation` on
+ * (a train dwelling at the destination counts: you can still see it there).
+ */
+export function trainCallsAt(pattern: SchedulePattern, nextStation: string | null, stationIds: Set<string>): boolean {
+  if (!nextStation) return false;
+  const i = pattern.stations.indexOf(nextStation);
+  if (i < 0) return false;
+  for (let k = i; k < pattern.stations.length; k++) if (stationIds.has(pattern.stations[k])) return true;
+  return false;
+}
+
 export interface SimOptions {
   /** seconds a train stays visible at its terminus after arriving */
   terminusHoldSec: number;

@@ -16,6 +16,7 @@ import { buildNetwork, ELEVATION_DATUM, type Network, type NetworkOptions } from
 import {
   activeTrips,
   matchDepartures,
+  trainCallsAt,
   trainPositions,
   type Correction,
   type LiveDeparture,
@@ -106,6 +107,7 @@ export class Engine {
   readonly clock = new SimClock();
   readonly live = new LiveFeed();
   private trips: TripInstance[] = [];
+  private tripByKey = new Map<string, TripInstance>();
   private tripWindow: [number, number] = [0, 0];
   private corrections: Correction[] = [];
   unmatched: LiveDeparture[] = [];
@@ -133,6 +135,7 @@ export class Engine {
     // the selector itself adds slack for trips already running
     this.tripWindow = [now - 5 * 60_000, now + LOOKAHEAD_MS + 10 * 60_000];
     this.trips = activeTrips(this.data.schedule, this.tripWindow[0], this.tripWindow[1]);
+    this.tripByKey = new Map(this.trips.map((t) => [t.key, t]));
     this.rematch();
   }
 
@@ -145,6 +148,12 @@ export class Engine {
     const m = matchDepartures(this.trips, this.live.departures(), this.gidOf);
     this.corrections = m.corrections;
     this.unmatched = m.unmatched;
+  }
+
+  /** Does this train still stop at one of these stations (e.g. the user's destination)? */
+  trainGoesTo(t: Train, stationIds: Set<string>): boolean {
+    const trip = this.tripByKey.get(t.id);
+    return !!trip && trainCallsAt(trip.pattern, t.nextStation, stationIds);
   }
 
   /** Train positions at the simulated time. */
