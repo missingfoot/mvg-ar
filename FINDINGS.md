@@ -823,6 +823,23 @@ and in the map:
   - The map draws OpenStreetMap streets, and OSM asks for a credit visible on the map itself. So the
     map view keeps a tiny, faint "© OpenStreetMap" in its bottom-left corner.
 
+### Your train on a stick (2026-12-06)
+
+The "your train" / "missed" label used to be a sprite in the 3D scene. Station names are HTML drawn
+over the scene, so they covered it (seen on the phone: "Nordfriedhof" over "Garching-Forschungszentrum").
+
+It's now an HTML pin in the same layer as the landmark pins, drawn above station names and arrows:
+
+- **The pin:** the line badge, the destination and "your train" (green) or "missed" (red, fading out
+  with the train). A stick runs down to a dot on the train itself, so you can see where it is even
+  when the 3D train is small or hidden.
+- **Stick length:** 64 px in the map and 80 px in the camera view, shorter near the top badges.
+- **Where:** it shows in both views, within the highlighted-train range, and only while the train is
+  on screen.
+- **How:** `TrainLayer.domMarks` turns the sprite off for marked trains and lists them in
+  `TrainLayer.marked`.
+- **Unchanged:** ordinary trains keep their sprite labels, and the debug map is unchanged.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

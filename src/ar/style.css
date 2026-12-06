@@ -150,3 +150,13 @@ body.mapmode video { visibility: hidden; }
 #cal .sheet-head { margin-bottom: 6px; }
 .sheet-card .credits { margin-top: 4px; }
 #mapCredit { position: fixed; z-index: 1360; left: 8px; bottom: 80px; font-size: 9px; color: rgba(255,255,255,.45); pointer-events: none; }
+/* your train: label on a stick down to the train (green; red when missed) */
+.tp { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; will-change: transform; --c: #2ecc71; }
+.tp.missed { --c: #e74c3c; }
+.tpL { display: flex; align-items: center; gap: 6px; max-width: 260px; padding: 3px 8px 3px 3px; border-radius: 9px;
+  background: rgba(16,20,28,.94); border: 2px solid var(--c); box-shadow: 0 1px 6px rgba(0,0,0,.5); white-space: nowrap; }
+.tpB { flex: none; color: #fff; font-weight: 800; font-size: 14px; padding: 2px 6px; border-radius: 5px; }
+.tpH { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 700; font-size: 14px; }
+.tpT { flex: none; color: var(--c); font-weight: 700; font-size: 11px; }
+.tpLine { width: 2px; background: var(--c); box-shadow: 0 0 3px rgba(0,0,0,.6); }
+.tpDot { width: 9px; height: 9px; margin: -4px 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(0,0,0,.5); }

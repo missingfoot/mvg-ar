@@ -193,6 +193,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
   trains.labels = true;
+  trains.domMarks = true; // your / missed train: a pin on a stick (updateTrainPins)
   const camWorld = new THREE.Vector3();
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
   let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
@@ -934,6 +935,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
 
     updatePointers();
+    updateTrainPins();
     if (mapOn) updateMap();
 
     const now = performance.now();
@@ -1023,6 +1025,52 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     el.hidden = true;
     lmRoot.append(el);
     lmEls.set(l.key, el);
+  }
+  // Your train (and a missed one): a label on a stick down to the train, drawn over station names
+  // and everything else, so you can see where it is even when the 3D train is small or hidden.
+  const tpEls = new Map<string, HTMLElement>();
+  const tpTmp = new THREE.Vector3();
+  function updateTrainPins() {
+    const cam = mapOn ? mapCam : camera;
+    const top = $('stack').getBoundingClientRect().bottom + 8;
+    const bottom = innerHeight - $('sheet').getBoundingClientRect().height;
+    const keep = new Set<string>();
+    for (const m of trains.marked) {
+      tpTmp.copy(m.world).project(cam);
+      if (tpTmp.z > 1 || tpTmp.z < -1) continue;
+      const x = ((tpTmp.x + 1) / 2) * innerWidth;
+      const y = ((1 - tpTmp.y) / 2) * innerHeight;
+      if (x < 0 || x > innerWidth || y < top + 30 || y > bottom) continue;
+      const t = m.train;
+      keep.add(t.id);
+      let el = tpEls.get(t.id);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'tp';
+        el.innerHTML = '<div class="tpL"><span class="tpB"></span><span class="tpH"></span><span class="tpT"></span></div><div class="tpLine"></div><div class="tpDot"></div>';
+        lmRoot.append(el);
+        tpEls.set(t.id, el);
+      }
+      el.classList.toggle('missed', m.mark === 'missed');
+      const badge = el.querySelector<HTMLElement>('.tpB')!;
+      badge.textContent = t.line;
+      badge.style.background = m.colour;
+      el.querySelector('.tpH')!.textContent = t.headsign;
+      el.querySelector('.tpT')!.textContent = m.mark === 'yours' ? 'your train' : 'missed';
+      el.style.opacity = m.mark === 'missed' ? m.fade.toFixed(2) : '';
+      // stick: long enough to lift the label clear of the station names, never into the badges
+      const line = Math.max(10, Math.min(mapOn ? 64 : 80, y - top - 30));
+      (el.children[1] as HTMLElement).style.height = `${line}px`;
+      const w = el.offsetWidth;
+      const cx = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, x));
+      el.style.transform = `translate(${cx.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -100%)`;
+      (el.children[1] as HTMLElement).style.transform = (el.children[2] as HTMLElement).style.transform = `translateX(${(x - cx).toFixed(0)}px)`;
+    }
+    for (const [id, el] of tpEls) {
+      if (keep.has(id)) continue;
+      el.remove();
+      tpEls.delete(id);
+    }
   }
   /** don't pin the spot you're standing on */
   const LANDMARK_MIN_M = 150;

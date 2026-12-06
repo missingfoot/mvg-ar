@@ -289,6 +289,12 @@ export class TrainLayer {
   highlight: (t: Train) => { kind: 'yours' | 'missed'; fade: number } | null = () => null;
   /** label range for highlighted trains, metres (you want to see yours coming from far away) */
   highlightLabelRange = 1500;
+  /**
+   * Marked trains' labels drawn by the app (HTML pins on a stick, over everything) instead of as
+   * sprites: when on, they're listed in `marked` each update, with their world position.
+   */
+  domMarks = false;
+  marked: { train: Train; world: THREE.Vector3; mark: 'yours' | 'missed'; fade: number; colour: string }[] = [];
   private glowGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 1.2, TRAIN_DIMENSIONS.height + 1.2, TRAIN_DIMENSIONS.length + 2);
   private missedGlowMat = new THREE.MeshBasicMaterial({
     color: '#e74c3c',
@@ -362,6 +368,7 @@ export class TrainLayer {
     const net = this.net();
     const seen = new Set<string>();
     const now = performance.now();
+    this.marked = [];
     for (const t of trains) {
       if (this.visibleLines.size && !this.visibleLines.has(t.line)) continue;
       const p = pointAt(net, t.track, t.direction, this.smoothed(t, now));
@@ -388,7 +395,8 @@ export class TrainLayer {
       const label = obj.getObjectByName('label') as THREE.Sprite | undefined;
       if (label) {
         const d = this.view ? this.group.localToWorld(pos.clone()).distanceTo(this.view.cam) : Infinity;
-        label.visible = this.labels && !!this.view && d < (mark ? this.highlightLabelRange : this.view.labelRange);
+        label.visible =
+          this.labels && !!this.view && !(mark && this.domMarks) && d < (mark ? this.highlightLabelRange : this.view.labelRange);
         // a missed train fades out
         (label.material as THREE.SpriteMaterial).opacity = mark === 'missed' ? hl!.fade : 1;
         if (label.visible) {
@@ -399,6 +407,10 @@ export class TrainLayer {
           keepScreenSize(label, label.userData.aspect, Math.max(1, d), this.view!.vFov, 0.045, 1.2);
           label.scale.divideScalar(this.scale);
         }
+      }
+      if (mark && this.domMarks && this.view) {
+        const world = this.group.localToWorld(pos.clone());
+        if (world.distanceTo(this.view.cam) < this.highlightLabelRange) this.marked.push({ train: t, world, mark, fade: hl!.fade, colour });
       }
       if (mark === 'missed') {
         const glow = obj.getObjectByName('glow') as THREE.Mesh | undefined;
