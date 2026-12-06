@@ -165,6 +165,12 @@ export function trainLabel(line: string, colour: string, headsign: string, live:
   return { sprite, aspect: W / H };
 }
 
+/** "80 m", "450 m", "1.2 km" (rounded to 10 m under 1 km). */
+export function formatDistance(m: number): string {
+  if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
+  return `${(m / 1000).toFixed(1)} km`;
+}
+
 /** Floating countdown board for one station; call `draw` once a second. Anchored at the bottom centre of its content. */
 export class StationBoard {
   readonly sprite: THREE.Sprite;
@@ -188,7 +194,7 @@ export class StationBoard {
     this.aspect = StationBoard.W / StationBoard.H;
   }
 
-  draw(groups: ArrivalGroup[], now: number) {
+  draw(groups: ArrivalGroup[], now: number, distanceM?: number, nearest = false) {
     const rows = groups.slice(0, 8).map((g) => {
       const [a, b] = g.arrivals;
       return {
@@ -199,7 +205,8 @@ export class StationBoard {
         live: !!a?.isLive,
       };
     });
-    const key = `${this.name}|${JSON.stringify(rows)}`;
+    const dist = distanceM === undefined ? '' : formatDistance(distanceM);
+    const key = `${this.name}|${dist}|${nearest}|${JSON.stringify(rows)}`;
     if (key === this.last) return;
     this.last = key;
 
@@ -226,7 +233,17 @@ export class StationBoard {
     ctx.fillText('U', 34, y0 + 34);
     ctx.textAlign = 'left';
     ctx.font = `bold 32px ${FONT}`;
-    ctx.fillText(fit(ctx, this.name, W - 90), 66, y0 + 33);
+    ctx.font = `bold 28px ${FONT}`;
+    const distW = dist ? ctx.measureText(dist).width + 24 : 0;
+    ctx.font = `bold 32px ${FONT}`;
+    ctx.fillText(fit(ctx, this.name, W - 90 - distW), 66, y0 + 33);
+    if (dist) {
+      ctx.textAlign = 'right';
+      ctx.font = `bold 28px ${FONT}`;
+      ctx.fillStyle = nearest ? '#2ecc71' : '#9aa4b8';
+      ctx.fillText(dist, W - 20, y0 + 34);
+      ctx.textAlign = 'left';
+    }
     // rows
     rows.forEach((r, i) => {
       const y = y0 + HEAD + i * ROW;

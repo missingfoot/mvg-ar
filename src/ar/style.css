@@ -33,3 +33,8 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
   display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 #banner { pointer-events: auto; background: rgba(150, 90, 10, .88); padding: 10px 12px; border-radius: 12px; font-size: 14px; }
 #hud { margin: 0; font: 12px/1.35 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 10px; }
+#pointers { position: fixed; inset: 0; z-index: 1400; pointer-events: none; overflow: hidden; }
+/* small arrow pointing towards an off-screen station; rotated around its centre */
+.ptr { position: absolute; left: -7px; top: -8px; width: 0; height: 0;
+  border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 14px solid currentColor;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.7)); transform-origin: 7px 8px; will-change: transform; }

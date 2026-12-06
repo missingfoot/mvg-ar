@@ -13,6 +13,7 @@ import { Engine, loadData, type AppData } from '../app/engine.ts';
 import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { nearestTrack, pointAt } from '../core/network.ts';
+import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
@@ -25,6 +26,9 @@ const BOARD_RANGE_M = 700;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 30;
 const MAX_BOARDS = 2;
+/** off-screen / on-screen station pointers */
+const POINTER_RANGE_M = 1500;
+const MAX_POINTERS = 6;
 const EYE_HEIGHT = 1.6;
 /** platform edge to rail top (Siemens C2 floor height 1.1 m; platforms are level with the floor) */
 const PLATFORM_ABOVE_RAIL = 1.1;
@@ -145,6 +149,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     c.north += (l.north - c.north) / c.ids.length;
     complexOf.set(st.id, c);
   }
+  /** horizontal distance from you to the nearest part of a station */
+  const distTo = (c: Complex) => Math.min(...c.parts.map((p) => Math.hypot(p.east - camLocal.east, p.north - camLocal.north)));
+  /** station you're at (board in front of you), and stations that currently have a board */
+  let hereComplex: Complex | null = null;
+  const boardNames = new Set<string>();
+  /** nearest station (other than the one you're at): green arrow, green distance on its board */
+  let nearestName: string | null = null;
   content.add(tunnels.group, stations.group, trains.group, entrances.group, boards.group);
 
   const grid = new THREE.GridHelper(200, 20, 0x88aaff, 0x88aaff);
@@ -455,6 +466,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < RANGE_M + 100;
     }
 
+    updatePointers();
+
     const now = performance.now();
     if (now - lastSlow > 1000) {
       lastSlow = now;
@@ -519,6 +532,60 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
   }
 
+  // --- station pointers: small edge arrows towards nearby stations that are off screen -----------
+  // Nearest station green, others white fading with distance. No labels (boards carry names and
+  // distances when you turn towards a station).
+  const ptrRoot = $('pointers');
+  const ptrEls: HTMLElement[] = [];
+  const ptrTmp = new THREE.Vector3();
+  let nearby: { c: Complex; d: number }[] = [];
+  let lastNearby = 0;
+  function updatePointers() {
+    if (!boards.group.visible) {
+      ptrRoot.hidden = true;
+      return;
+    }
+    ptrRoot.hidden = false;
+    const t = performance.now();
+    if (t - lastNearby > 500) {
+      lastNearby = t;
+      nearby = complexes
+        .filter((c) => c !== hereComplex)
+        .map((c) => ({ c, d: distTo(c) }))
+        .filter((x) => x.d < POINTER_RANGE_M)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, MAX_POINTERS);
+      nearestName = nearby[0]?.c.name ?? null;
+    }
+    const sheetH = $('sheet').getBoundingClientRect().height;
+    const vp: Viewport = { width: innerWidth, height: innerHeight, top: 60, bottom: sheetH + 10, left: 12, right: 12 };
+    camera.updateMatrixWorld();
+    const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number }[] = [];
+    nearby.forEach(({ c, d }, rank) => {
+      ptrTmp.set(c.east, 3, -c.north);
+      content.localToWorld(ptrTmp);
+      camera.worldToLocal(ptrTmp);
+      const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, camera.fov, vp);
+      if (pl.onScreen) return;
+      off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: rank === 0 ? 1.35 : 1, ...pointerStyle(rank, d, POINTER_RANGE_M) });
+    });
+    spreadOnEdges(off, vp, 24, 24);
+    while (ptrEls.length < off.length) {
+      const el = document.createElement('div');
+      el.className = 'ptr';
+      ptrRoot.appendChild(el);
+      ptrEls.push(el);
+    }
+    ptrEls.forEach((el, i) => {
+      const o = off[i];
+      el.hidden = !o;
+      if (!o) return;
+      el.style.color = o.colour;
+      el.style.opacity = String(o.opacity);
+      el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) rotate(${o.angle.toFixed(3)}rad) scale(${o.scale})`;
+    });
+  }
+
   /** Countdown boards for the stations you're looking at (and your own platform in platform mode). */
   function updateBoards() {
     const wanted: Parameters<BoardLayer['update']>[0] = [];
@@ -533,11 +600,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       // standing at (or on top of) a station
       let best = 60;
       for (const c of complexes) {
-        const d = Math.min(...c.parts.map((p) => Math.hypot(p.east - camLocal.east, p.north - camLocal.north)));
+        const d = distTo(c);
         if (d < best) [best, here] = [d, c];
       }
     }
-    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here) });
+    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here), distance: distTo(here), nearest: false });
+    hereComplex = here;
     const cands: { c: Complex; angle: number; d: number }[] = [];
     for (const c of complexes) {
       if (c === here) continue;
@@ -564,8 +632,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         // a few degrees above the horizon, so it's in view when looking towards the station
         pos: new THREE.Vector3(c.east, Math.min(40, 3 + d * 0.1), -c.north),
         groups: arrivalsAt(c),
+        distance: distTo(c),
+        nearest: c.name === nearestName,
       });
     }
+    boardNames.clear();
+    for (const w of wanted) boardNames.add(w.name);
     boards.update(wanted, camContent, camera.fov, now);
   }
 

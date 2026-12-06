@@ -351,6 +351,19 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
   U4/U5, Sendlinger Tor). Stations with the same name within 400 m share one board, e.g. Odeonsplatz shows all
   8 directions.
 
+### Station arrows and distances (2026-12-06)
+
+- **Edge arrows:** small arrows at the screen edge point towards the 6 nearest stations within 1.5 km that are off
+  screen. The station you're standing at is skipped.
+  - **No labels**, to keep the view clean.
+  - The nearest station's arrow is green and slightly larger; the others are white and fade with distance.
+  - Stations behind you get a left or right arrow (the way to turn).
+  - Arrows sharing an edge are spread apart so they don't overlap.
+  - Placement maths is pure and tested (`src/core/pointers.ts`).
+- **Distances:** countdown boards show the distance in their header. It's green when that board is the nearest
+  station.
+- The **Times** button hides both the boards and the arrows.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

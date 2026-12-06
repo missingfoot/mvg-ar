@@ -141,7 +141,7 @@ export class BoardLayer {
    * arrivals; others are removed.
    */
   update(
-    wanted: { id: string; name: string; pos: THREE.Vector3; groups: ArrivalGroup[] }[],
+    wanted: { id: string; name: string; pos: THREE.Vector3; groups: ArrivalGroup[]; distance?: number; nearest?: boolean }[],
     cam: THREE.Vector3,
     vFov: number,
     now: number,
@@ -161,7 +161,7 @@ export class BoardLayer {
         this.boards.set(w.id, b);
         this.group.add(b.sprite);
       }
-      b.draw(w.groups, now);
+      b.draw(w.groups, now, w.distance, w.nearest);
       b.sprite.position.copy(w.pos);
       keepScreenSize(b.sprite, b.aspect, Math.max(1, w.pos.distanceTo(cam)), vFov, 0.45, 3.5);
     }
