@@ -73,6 +73,10 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
   - top row: smaller line badge; the end station and countdown are the same size (15 px); the "→"
     before the end station was dropped (it meant "towards" but read as a direction on screen),
     also on the 3D train labels;
+  - on the iPhone the marquee still looked bigger than the row above: iOS Safari "text autosizing"
+    enlarges long runs of text, and the marquee is one very long line. Turned off with
+    `-webkit-text-size-adjust: 100%` (headless Chromium doesn't autosize, so screenshots here
+    didn't show it);
   - a short-trip warning when it applies.
 - Shared-platform warnings sit at the bottom of the board.
 - Rows are updated in place, so marquees don't restart every second. Safari draws the text, so

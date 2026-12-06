@@ -1,3 +1,5 @@
+/* iOS Safari enlarges long runs of text ("text autosizing"), which blew up the Calling-at marquee */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; color: #fff;
