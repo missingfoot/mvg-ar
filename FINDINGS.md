@@ -49,7 +49,7 @@ its foundations.
 | Q1 | "Leave in 5 min" in the journey summary when you walk to the first station | XS | 7b | ✅ done |
 | Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | ✅ done |
 | Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | ✅ done |
-| Q4 | Depth cues outdoors: a shaft line from each nearby station down to its platform (backlog 4) | S | – | – |
+| Q4 | Depth cues outdoors: a shaft from each underground station up to street level (backlog 4) | S | – | ✅ done |
 | G1 | Track path between two stations (`routePath`); your route drawn along the tunnels, map and camera | M | 7b | – |
 | G2 | Track direction at your train's position (from G1), for a heading that ignores the compass | S | G1, 7c | – |
 | B1 | In-train heading: track direction + gyro instead of the compass while riding (backlog 2) | M | G2 | – |
@@ -1090,6 +1090,21 @@ data.
 - Lifts are also used without the switch when a station has nothing but lifts mapped.
 - **Not yet:** the planner doesn't avoid stations without lifts, and changes between platforms
   aren't checked for step-free access.
+
+### Station shafts (Q4, 2026-12-06)
+
+Backlog 4 said the tube "reads as lying on the grass". Each underground station now has a shaft:
+a dashed line plus a slim see-through pillar (1.6 m wide) in its line colour, from the platform up
+to street level, and a ring on the street. Seen from a few hundred metres, the tunnel visibly
+hangs below the shafts.
+
+- **Which stations:** 196 shafts in all. A station gets one when the track is more than 4 m below
+  the terrain model. Stations sharing a node within 30 m share one.
+- **Entrances** still have their own dashed links within 300 m.
+- **Not yet:**
+  - A ground plane that hides the tube behind the street surface (the grid you removed was a
+    version of that).
+  - Fogging the tunnel by depth.
 
 ## Open questions / next steps
 

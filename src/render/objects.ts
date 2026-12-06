@@ -212,12 +212,41 @@ export interface StationMarker {
   position: THREE.Vector3;
 }
 
-/** Flat platform boxes at depth, one per (line, station), oriented along the track. */
-export function buildStations(net: Network, opts: { opacity?: number } = {}): { group: THREE.Group; markers: StationMarker[] } {
+/** below this depth a station gets no shaft (surface and shallow stations need no depth cue) */
+const SHAFT_MIN_DEPTH_M = 4;
+
+/**
+ * Flat platform boxes at depth, one per (line, station), oriented along the track. With `groundY`,
+ * underground ones also get a shaft: a dashed line up to street level and a ring on the street,
+ * so a tunnel seen from afar reads as "down there" rather than lying on the grass.
+ */
+export function buildStations(
+  net: Network,
+  opts: { opacity?: number; groundY?: (east: number, north: number) => number } = {},
+): { group: THREE.Group; markers: StationMarker[] } {
   const group = new THREE.Group();
   group.name = 'stations';
   const markers: StationMarker[] = [];
   const geom = new THREE.BoxGeometry(1, 1, 1);
+  const ring = new THREE.RingGeometry(5.5, 6.5, 32).rotateX(-Math.PI / 2);
+  // a slim pillar along the dashed line: a 1 px line alone is lost against the camera picture
+  const pillar = new THREE.CylinderGeometry(0.8, 0.8, 1, 10, 1, true).translate(0, 0.5, 0);
+  const shaftMats = new Map<string, { line: THREE.LineDashedMaterial; ring: THREE.MeshBasicMaterial; pillar: THREE.MeshBasicMaterial }>();
+  const shaftMat = (colour: string) => {
+    let m = shaftMats.get(colour);
+    if (!m) {
+      const c = new THREE.Color(colour).lerp(new THREE.Color('#ffffff'), 0.35);
+      m = {
+        line: new THREE.LineDashedMaterial({ color: c, dashSize: 1.5, gapSize: 1, transparent: true, opacity: 0.7 }),
+        ring: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+        pillar: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }),
+      };
+      shaftMats.set(colour, m);
+    }
+    return m;
+  };
+  /** one shaft per spot (lines sharing a station node get one) */
+  const shafted: THREE.Vector3[] = [];
   for (const g of net.lines.values()) {
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(g.colour).lerp(new THREE.Color('#ffffff'), 0.5),
@@ -233,6 +262,22 @@ export function buildStations(net: Network, opts: { opacity?: number } = {}): { 
       mesh.userData = { kind: 'station', id: ref.id, name: ref.name, line: g.id };
       group.add(mesh);
       markers.push({ id: ref.id, name: ref.name, line: g.id, mesh, position: mesh.position.clone() });
+      const ground = opts.groundY?.(p.x, -p.z);
+      if (ground !== undefined && ground - p.y > SHAFT_MIN_DEPTH_M && !shafted.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < 30)) {
+        shafted.push(new THREE.Vector3(p.x, 0, p.z));
+        const m = shaftMat(g.colour);
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, p.y - 0.9, p.z), new THREE.Vector3(p.x, ground, p.z)]), m.line);
+        line.computeLineDistances();
+        line.userData = { kind: 'shaft', id: ref.id };
+        const top = new THREE.Mesh(ring, m.ring);
+        top.position.set(p.x, ground + 0.15, p.z);
+        top.userData = { kind: 'shaft', id: ref.id };
+        const col = new THREE.Mesh(pillar, m.pillar);
+        col.position.set(p.x, p.y - 0.9, p.z);
+        col.scale.y = ground - (p.y - 0.9);
+        col.userData = { kind: 'shaft', id: ref.id };
+        group.add(line, top, col);
+      }
     }
   }
   return { group, markers };

@@ -222,7 +222,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   pivot.add(content);
   scene.add(pivot);
   let tunnels = buildTunnels(engine.net, AR_TUNNEL);
-  let stations = buildStations(engine.net, { opacity: 0.6 });
+  let stations = buildStations(engine.net, { opacity: 0.6, groundY: (e, n) => engine.groundY(e, n) });
   const trains = new TrainLayer(() => engine.net);
   trains.groundY = (east, north) => engine.groundY(east, north);
   trains.depthLines = true;
@@ -699,7 +699,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     engine.setNetworkOptions({});
     content.remove(tunnels.group, stations.group, entrances.group);
     tunnels = buildTunnels(engine.net, AR_TUNNEL);
-    stations = buildStations(engine.net, { opacity: 0.6 });
+    stations = buildStations(engine.net, { opacity: 0.6, groundY: (e, n) => engine.groundY(e, n) });
     entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
     content.add(tunnels.group, stations.group, entrances.group);
     if (mapOn) setMap(true); // new tunnels need the map's fade settings
