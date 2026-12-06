@@ -42,11 +42,38 @@
     <div id="boards"></div>
     <div id="pointers"></div>
     <div id="msg" hidden></div>
+    <!-- Ticket help for visitors. Facts checked 2026-12-06, sources in FINDINGS.md ("Tickets panel"). -->
+    <div id="tickets" hidden>
+      <div class="sheet-card">
+        <div class="sheet-head"><h2>Tickets</h2><button id="ticketsClose" aria-label="Close">✕</button></div>
+        <p class="lead">Munich has <b>no ticket gates</b>, but you need a valid ticket <b>before you go down to the platform</b>.
+          Inspectors check at random; without a valid ticket you pay <b>€60</b>.</p>
+        <h3>Easiest: the MVGO app</h3>
+        <p>MVGO is the official app of the MVG (Munich's transport company). Tickets bought in the app are valid straight
+          away, so there is nothing to stamp.</p>
+        <ul>
+          <li><b>Single, day and week tickets:</b> no account needed, pay with Apple Pay or Google Pay.</li>
+          <li><b>Strip ticket</b> (Streifenkarte, 10 strips): also in the app, with a free M-Login account.</li>
+          <li>Not sure which ticket? Plan your trip in the app and it offers the right one.</li>
+        </ul>
+        <div class="row">
+          <a class="btn" id="mvgoIos" href="https://apps.apple.com/de/app/mvgo/id991757585" target="_blank" rel="noopener">MVGO on the App Store</a>
+          <a class="btn" id="mvgoAndroid" href="https://play.google.com/store/apps/details?id=de.mvg.more" target="_blank" rel="noopener">MVGO on Google Play</a>
+        </div>
+        <h3>Paper ticket from a machine?</h3>
+        <p>Stamp it in the <b>blue machine marked "E"</b> at the entrance to the platform, before you go down.
+          An unstamped paper ticket counts as no ticket. Tickets bought in a tram or bus are already stamped.</p>
+        <p class="src">Sources: <a href="https://www.mvg.de/services/unsere-apps/mvgo/handyticket.html?lang=en" target="_blank" rel="noopener">mvg.de (app tickets)</a> ·
+          <a href="https://www.mvv-muenchen.de/mvv-und-service/service/ticketkontrolle/index.html" target="_blank" rel="noopener">mvv-muenchen.de (ticket checks)</a>.
+          Prices and rules can change: the app is always up to date.</p>
+      </div>
+    </div>
 
     <div id="sheet" hidden>
       <div id="dockWrap"><div id="dock" hidden></div></div>
       <div class="bar">
         <button id="timesBtn" class="on">Departures</button>
+        <button id="ticketsBtn">Tickets</button>
         <button id="advBtn">Advanced</button>
       </div>
       <div id="adv" class="bar" hidden>

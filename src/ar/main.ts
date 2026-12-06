@@ -58,6 +58,7 @@ function loadCal(): Calibration {
 }
 
 const DEPTH_LOG = 'mvg-ar.depthLog';
+const TICKET_HINT = 'mvg-ar.ticketHintSeen';
 function loadDepthLog(): DepthObservation[] {
   try {
     const v = JSON.parse(localStorage.getItem(DEPTH_LOG) ?? '[]');
@@ -475,6 +476,22 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('boards').hidden = !boardsOn;
     $('dockWrap').hidden = !boardsOn;
   });
+  // tickets: a plain help panel (not AR) pointing to the MVGO app
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  $('mvgoIos').hidden = android;
+  $('mvgoAndroid').hidden = ios;
+  const showTickets = (on: boolean) => {
+    $('tickets').hidden = !on;
+    $('ticketsBtn').classList.toggle('on', on);
+  };
+  $('ticketsBtn').addEventListener('click', () => showTickets($('tickets').hidden === true));
+  $('ticketsClose').addEventListener('click', () => showTickets(false));
+  $('tickets').addEventListener('click', (e) => {
+    if (e.target === $('tickets')) showTickets(false); // tap outside the card
+  });
+
   // developer tools (HUD, GPS lock, calibration, depth log) live behind "Advanced"
   $('advBtn').addEventListener('click', () => {
     const show = $('adv').hidden === true;
@@ -737,6 +754,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
     }
     hereComplex = here;
+    // first time at a station: one nudge towards the ticket help (no gates, easy to get wrong)
+    if (here && !localStorage.getItem(TICKET_HINT)) {
+      localStorage.setItem(TICKET_HINT, '1');
+      message('First U-Bahn trip? There are no ticket gates, but you need a ticket before the platform. Tap "Tickets" below.', 7000);
+    }
     // your own station: docked at the bottom of the screen, like a departure screen
     if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here) });
     boardPool.length = 0;

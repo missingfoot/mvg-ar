@@ -24,7 +24,7 @@ its foundations.
 | 2 | Boards: where the train goes from here (scrolling "Calling at …" list led by "Via Marienplatz" / "Away from centre") | S | – | **route-ahead helper** (`src/core/route.ts`) | ✅ done |
 | 3 | Shared-platform warning (U1/U2, U3/U6, U4/U5) | S | route-ahead | – | ✅ done |
 | 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
-| 5 | Ticket tip on first entry (validate before the platform; no gates) | S code, M fact-checking | – | "seen it" tips | – |
+| 5 | Tickets: help panel (plain UI, not AR) pointing to the MVGO app, plus a one-time nudge at your first station | S | – | "seen it" tips | ✅ done |
 | 6 | Entrance details on tap (lift, escalator, exit only) | M | – | **tap-to-inspect** | – |
 | 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | – |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
@@ -62,6 +62,30 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
 - Rows are updated in place, so marquees don't restart every second. Safari draws the text, so
   it's sharp and handles ß/ö/ü.
 - **Groundwork:** HTML boards can be tapped, which item 6 and later "tap a station" can build on.
+
+### Tickets panel (2026-12-06)
+"Tickets" in the bottom bar opens a plain help panel, not an AR overlay. The first time you're at a
+station, a one-time message points to it. It's remembered in localStorage (`mvg-ar.ticketHintSeen`).
+
+Facts in the panel, checked 2026-12-06:
+
+| Fact | Source |
+|---|---|
+| Tickets bought in MVGO (official MVG app) are valid from purchase, no stamping | [mvg.de: Handyticket](https://www.mvg.de/services/unsere-apps/mvgo/handyticket.html?lang=en) |
+| Since Jan 2026: single, day and week tickets and connecting tickets without registration, paid with Apple Pay / Google Pay | [SWM press release 01/2026](https://www.swm.de/unternehmen/presse/pressemitteilungen/2026/01-2026/mvg-handytickets-mvgo-ohne-registrierung-app) |
+| Strip ticket (10 strips) in MVGO, still needs an M-Login account | [mvg.de: Streifenkarte as Handyticket](https://www.mvg.de/services/unsere-apps/hilfe-mvgo/hilfe-ticket/ticketfragen-13.html), [mvg.de: Streifenkarte](https://www.mvg.de/abos-tickets/einzel-und-tageskarten/streifenkarte.html?lang=en) |
+| Paper tickets: stamp at the platform entrance (U-Bahn) at the validators; tickets bought in trams/buses are already stamped | [MVV: tickets & day tickets](https://prod-www.mvv-muenchen.de/en/tickets-and-fares/tickets-daytickets/index.html) |
+| No valid ticket: €60 (erhöhtes Beförderungsentgelt) | [MVV: Ticketkontrolle](https://www.mvv-muenchen.de/mvv-und-service/service/ticketkontrolle/index.html), [mvg.de: EBE](https://www.mvg.de/services/ebe.html?lang=en) |
+| MVGO on the App Store | [apps.apple.com id991757585](https://apps.apple.com/de/app/mvgo/id991757585) |
+
+**Unverified:**
+- The Google Play link uses package id `de.mvg.more`, taken from an APK mirror listing, not
+  from Google Play itself. Check it on an Android phone.
+- "Blue machine marked E" comes from travel guides plus the MVV wording; no official photo was
+  checked.
+
+**Deliberately left out:** prices and zones. They change, and the app always shows the current
+ones.
 
 ## Summary so far
 
