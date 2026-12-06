@@ -228,20 +228,18 @@ switches to a 3D overview (the button then reads "Camera" to go back):
   under the top badges;
 - **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
   the platform when you're underground);
-- a ground grid (100 m squares) for scale, station names (destination in green), trains within
+- ~~a ground grid~~ (removed 2026-12-06: the streets give place and scale), station names (destination in green), trains within
   1.5 km. Only your train and missed trains keep a label;
 - tunnels fade at the map's edge instead of 250 m out, and are drawn 2.5× thicker;
 - hidden in the map: the camera feed, floating boards, edge arrows and the docked board (it would
   cover half the map).
-- The grid is the bottom layer: drawn first, with no depth test or depth write, so tunnels
-  below the ground, trains and markers always draw over it.
 - **Streets** (2026-12-06): a faint street layer from OpenStreetMap (`scripts/streets.ts`,
   Overpass `highway` = motorway … tertiary, residential, unclassified, living_street, pedestrian;
   no service roads or footpaths), within the U-Bahn area plus 1.5 km. Ways are simplified to 2 m
   and stored as Int16 local metres: 29,339 ways, 78,728 vertices, **0.4 MB**
   (`data/build/streets.bin`). In the app only streets within 2.2 km of you are built (rebuilt
   after 600 m), each vertex on the DGM5 ground. Three shades: main roads brighter, residential
-  fainter. They're drawn under everything, like the grid, which is now dimmer than the streets.
+  fainter. They're drawn under everything (no depth test or depth write).
 - **Not yet:** buildings, street names, and pinch to zoom.
 
 ### Dark mode and Home Screen app (2026-12-06)

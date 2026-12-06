@@ -242,7 +242,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
 
   // --- map view: a tilted overview, north up, with your position and view cone ------------------
   // A second camera in the pivot frame (centred on you, axes = local east/up/south), so it follows
-  // you; it looks down at about 55°. The ground grid sits in the content frame so it stays put.
+  // you; it looks down at about 55°.
   const mapCam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 5, 10000);
   pivot.add(mapCam);
   const youMat = new THREE.MeshBasicMaterial({ color: '#2f8cff', transparent: true, opacity: 0.35, depthTest: false, side: THREE.DoubleSide });
@@ -259,18 +259,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   you.add(cone, dot, ring);
   you.visible = false;
   pivot.add(you);
-  // grid fainter than the streets: it's only there for scale
-  const grid = new THREE.GridHelper(4000, 40, 0x2c3242, 0x232835);
-  grid.visible = false;
-  // faint streets (OSM), just above the grid and under everything else
+  // faint streets (OSM), under everything else
   // built once out to the horizon range (cheap to draw, avoids rebuilding while you tilt)
   const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north), MAP_RANGE_HORIZON_M + 300, 800);
   streets.group.visible = false;
   content.add(streets.group);
   // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
-  grid.renderOrder = -100;
-  for (const m of [grid.material].flat()) Object.assign(m, { depthTest: false, depthWrite: false });
-  content.add(grid);
   const mapLabelEls = new Map<string, HTMLElement>();
   const mapWorld = new THREE.Vector3();
   /** heading the map is turned to (follows the phone, smoothed), degrees */
@@ -330,7 +324,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     document.body.classList.toggle('mapmode', on);
     scene.background = on ? new THREE.Color('#141821') : null;
     scene.fog = on ? mapFog : null;
-    you.visible = grid.visible = streets.group.visible = on;
+    you.visible = streets.group.visible = on;
     $('mapLabels').hidden = !on;
     $('mapNorth').hidden = !on;
     if (on) mapHeading = headingDeg; // start facing where you look
@@ -357,8 +351,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
     // compass: N points to north on the turned map
     $('mapNorth').style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
-    // grid on the ground around you, snapped to its spacing so it doesn't slide
-    grid.position.set(Math.round(camLocal.east / 100) * 100, groundAt.y, -Math.round(camLocal.north / 100) * 100);
     // station names
     const v = new THREE.Vector3();
     const keep = new Set<string>();

@@ -3,7 +3,7 @@
  *
  * Only streets near you are turned into geometry, and rebuilt once you've moved on; each vertex
  * sits on the ground (terrain) in the content frame. Drawn under everything: no depth test or
- * depth write, rendered just after the grid, so tunnels, trains and markers always draw over it.
+ * depth write, rendered first, so tunnels, trains and markers always draw over it.
  */
 import * as THREE from 'three';
 
