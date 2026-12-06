@@ -180,7 +180,9 @@ class Board {
     setText(r.cd, first);
     r.cd.className = `cd${first === 'now' ? ' now' : a?.isLive ? ' live' : ''}`;
     const info = a ? this.describe(a, hereName) : null;
-    setText(r.short, info?.shortOf ? `Ends here, not at ${info.shortOf}` : '');
+    // a short trip (stops before the line's usual end): worth saying, unless it still gets you to
+    // your destination, when it's just noise
+    setText(r.short, info?.shortOf && !ma ? `Short trip: doesn’t go on to ${info.shortOf}` : '');
     r.short.hidden = !r.short.textContent;
     r.box.hidden = !!ma;
     const text = info && !ma ? callingText(info) : '';

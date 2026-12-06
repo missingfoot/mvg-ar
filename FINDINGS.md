@@ -42,6 +42,10 @@ Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-li
 centre stations):
 - **Short trip:** another pattern of the same line and direction continues past this trip's last
   stop. Its furthest terminus is "the end of the line".
+  - On the board this showed as "Ends here, not at Garching-Forschungszentrum", which read as
+    cryptic on the phone (2026-12-06). It's now "Short trip: doesn't go on to
+    Garching-Forschungszentrum". It's hidden when the train still reaches your destination, since
+    then it's just noise.
 - **Shared platform:** two lines whose next stop from this station is the same station.
 - **Centre stations** (assumption, picked by hand): Marienplatz, Hauptbahnhof, Odeonsplatz,
   Karlsplatz (Stachus), Sendlinger Tor. No hint is shown when the next stop is itself central.
