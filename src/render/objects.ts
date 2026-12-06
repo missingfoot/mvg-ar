@@ -10,65 +10,57 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { keepScreenSize, lineBadgeTexture, trainLabel } from './labels.ts';
 
 /**
- * Six-car C2 train in its own frame (length along z, centred; y = 0 at mid-height).
- * Car lengths are not in the datasheet: the 115.06 m are split into six equal cars (ASSUMPTION),
- * joined by narrower walk-through gangways. Doors are evenly spaced (ASSUMPTION about positions).
+ * Six-car C2 train, one car at a time: each car in its own frame (length along z, centred on the car;
+ * y = 0 at mid-height), so every car can sit on the track at its own distance and the train bends
+ * round curves like a real one. Car lengths are not in the datasheet: the 115.06 m are split into six
+ * equal cars (ASSUMPTION), joined by narrower walk-through gangways. Doors are evenly spaced
+ * (ASSUMPTION about positions).
  */
-function trainGeometries() {
+const CAR_LEN = (TRAIN_DIMENSIONS.length - (TRAIN_DIMENSIONS.cars - 1) * TRAIN_DIMENSIONS.gangwayGap) / TRAIN_DIMENSIONS.cars;
+/** car i's centre along the train, from the train's centre (+ = towards the front; car cars-1 leads) */
+const carZ = (i: number) => -TRAIN_DIMENSIONS.length / 2 + CAR_LEN / 2 + i * (CAR_LEN + TRAIN_DIMENSIONS.gangwayGap);
+
+function carGeometries(i: number) {
   const D = TRAIN_DIMENSIONS;
-  const carLen = (D.length - (D.cars - 1) * D.gangwayGap) / D.cars;
-  const carZ = (i: number) => -D.length / 2 + carLen / 2 + i * (carLen + D.gangwayGap);
-  const cars: THREE.BufferGeometry[] = [];
-  const edges: THREE.BufferGeometry[] = [];
+  const body = new THREE.BoxGeometry(D.width, D.height, CAR_LEN);
   const doors: THREE.BufferGeometry[] = [];
-  const joins: THREE.BufferGeometry[] = [];
   const doorY = -D.height / 2 + D.floor + D.doorHeight / 2;
-  for (let i = 0; i < D.cars; i++) {
-    const car = new THREE.BoxGeometry(D.width, D.height, carLen).translate(0, 0, carZ(i));
-    cars.push(car);
-    edges.push(new THREE.EdgesGeometry(car));
-    for (let k = 0; k < D.doorsPerSide; k++) {
-      const z = carZ(i) - carLen / 2 + ((k + 0.5) * carLen) / D.doorsPerSide;
-      for (const side of [-1, 1]) {
-        doors.push(new THREE.BoxGeometry(0.06, D.doorHeight, D.doorWidth).translate((side * (D.width + 0.04)) / 2, doorY, z));
-      }
-    }
-    if (i < D.cars - 1) {
-      joins.push(
-        new THREE.BoxGeometry(D.gangwayWidth, D.height * 0.75, D.gangwayGap + 0.2).translate(0, -D.height * 0.05, carZ(i) + carLen / 2 + D.gangwayGap / 2),
-      );
-    }
+  for (let k = 0; k < D.doorsPerSide; k++) {
+    const z = -CAR_LEN / 2 + ((k + 0.5) * CAR_LEN) / D.doorsPerSide;
+    for (const side of [-1, 1]) doors.push(new THREE.BoxGeometry(0.06, D.doorHeight, D.doorWidth).translate((side * (D.width + 0.04)) / 2, doorY, z));
   }
   // line badge decals, 2 m x 1.25 m, floating 3 cm off the body (never in the same plane: z-fighting)
   const BW = 2;
   const BH = 1.25;
   const OFF = 0.03;
   const badges: THREE.BufferGeometry[] = [];
-  for (const sign of [-1, 1]) {
-    // end faces, facing out
-    badges.push(new THREE.PlaneGeometry(BW, BH).rotateY(sign > 0 ? 0 : Math.PI).translate(0, 0.3, sign * (D.length / 2 + OFF)));
+  // end faces of the train, facing out
+  if (i === 0) badges.push(new THREE.PlaneGeometry(BW, BH).rotateY(Math.PI).translate(0, 0.3, -(CAR_LEN / 2 + OFF)));
+  if (i === D.cars - 1) badges.push(new THREE.PlaneGeometry(BW, BH).translate(0, 0.3, CAR_LEN / 2 + OFF));
+  // sides: between the first and second door
+  const sideZ = -CAR_LEN / 2 + CAR_LEN / D.doorsPerSide;
+  for (const side of [-1, 1]) {
+    badges.push(new THREE.PlaneGeometry(BW, BH).rotateY((side * Math.PI) / 2).translate(side * (D.width / 2 + OFF), 0.3, sideZ));
   }
-  for (let i = 0; i < D.cars; i++) {
-    // sides: between the first and second door of each car
-    const z = carZ(i) - carLen / 2 + carLen / D.doorsPerSide;
-    for (const side of [-1, 1]) {
-      badges.push(new THREE.PlaneGeometry(BW, BH).rotateY((side * Math.PI) / 2).translate(side * (D.width / 2 + OFF), 0.3, z));
-    }
-    // roof, alternating direction per car: from the street you see trains going both ways, so
-    // every other roof badge reads upright whichever way the train is heading
-    badges.push(
-      new THREE.PlaneGeometry(BW, BH)
-        .rotateZ(i % 2 ? 0 : Math.PI)
-        .rotateX(-Math.PI / 2)
-        .translate(0, D.height / 2 + OFF, carZ(i)),
-    );
-  }
+  // roof, alternating direction per car: from the street you see trains going both ways, so
+  // every other roof badge reads upright whichever way the train is heading
+  badges.push(
+    new THREE.PlaneGeometry(BW, BH)
+      .rotateZ(i % 2 ? 0 : Math.PI)
+      .rotateX(-Math.PI / 2)
+      .translate(0, D.height / 2 + OFF, 0),
+  );
+  return { body, edges: new THREE.EdgesGeometry(body), doors: mergeGeometries(doors)!, badges: mergeGeometries(badges)! };
+}
+
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+function trainGeometries() {
+  const D = TRAIN_DIMENSIONS;
   return {
-    badges: mergeGeometries(badges)!,
-    body: mergeGeometries(cars)!,
-    edges: mergeGeometries(edges)!,
-    doors: mergeGeometries(doors)!,
-    gangways: mergeGeometries(joins)!,
+    cars: Array.from({ length: D.cars }, (_, i) => carGeometries(i)),
+    // one gangway, centred, unit length along z: stretched to the gap between two cars each frame
+    gangway: new THREE.BoxGeometry(D.gangwayWidth, D.height * 0.75, 1).translate(0, -D.height * 0.05, 0),
   };
 }
 
@@ -299,7 +291,7 @@ export class TrainLayer {
   private arrowGeom = (() => {
     const shaft = new THREE.CylinderGeometry(0.4, 0.4, 2, 12).rotateX(Math.PI / 2).translate(0, 0, 1);
     const head = new THREE.ConeGeometry(1.3, 2.6, 16).rotateX(Math.PI / 2).translate(0, 0, 2 + 1.3);
-    return mergeGeometries([shaft, head])!.translate(0, 0, TRAIN_DIMENSIONS.length / 2 + 1);
+    return mergeGeometries([shaft, head])!.translate(0, 0, CAR_LEN / 2 + 1);
   })();
   private doorMat = new THREE.MeshBasicMaterial({ color: '#2a2f38' });
   private gangwayMat = new THREE.MeshBasicMaterial({ color: '#1a1d22' });
@@ -340,7 +332,8 @@ export class TrainLayer {
    */
   domMarks = false;
   marked: { train: Train; world: THREE.Vector3; mark: 'yours' | 'missed'; fade: number; colour: string }[] = [];
-  private glowGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 1.2, TRAIN_DIMENSIONS.height + 1.2, TRAIN_DIMENSIONS.length + 2);
+  /** glow shell around one car; a little longer, so the shells overlap across the gangways */
+  private glowGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 1.2, TRAIN_DIMENSIONS.height + 1.2, CAR_LEN + 1.6);
   private missedGlowMat = new THREE.MeshBasicMaterial({
     color: '#e74c3c',
     transparent: true,
@@ -416,7 +409,8 @@ export class TrainLayer {
     this.marked = [];
     for (const t of trains) {
       if (this.visibleLines.size && !this.visibleLines.has(t.line)) continue;
-      const p = pointAt(net, t.track, t.direction, this.smoothed(t, now));
+      const s = this.smoothed(t, now);
+      const p = pointAt(net, t.track, t.direction, s);
       const pos = new THREE.Vector3(p.x, p.y + TRAIN_DIMENSIONS.height / 2, p.z);
       if (filter && !filter(t, pos)) continue;
       seen.add(t.id);
@@ -437,6 +431,7 @@ export class TrainLayer {
       obj.rotation.y = Math.atan2(p.dirX, p.dirZ);
       obj.rotateX(-Math.atan(p.grade));
       obj.scale.setScalar(this.scale);
+      this.bend(obj, t, s);
       const label = obj.getObjectByName('label') as THREE.Sprite | undefined;
       if (label) {
         const d = this.view ? this.group.localToWorld(pos.clone()).distanceTo(this.view.cam) : Infinity;
@@ -488,6 +483,58 @@ export class TrainLayer {
     }
   }
 
+  private bendMat = new THREE.Matrix4();
+  private bendInv = new THREE.Matrix4();
+  private bendQ = new THREE.Quaternion();
+  private bendE = new THREE.Euler();
+  private bendV = new THREE.Vector3();
+  private bendOne = new THREE.Vector3(1, 1, 1);
+  private ends: THREE.Vector3[] = [];
+
+  /**
+   * Put each car on the track at its own distance, so the train follows curves (and dips) instead
+   * of cutting across them as one rigid box. The train's group stays at its centre, as before
+   * (labels, taps and ride mode use it); the cars are placed in its frame.
+   */
+  private bend(obj: THREE.Group, t: Train, s: number) {
+    const net = this.net();
+    const sign = t.direction === 0 ? 1 : -1;
+    obj.updateMatrix();
+    this.bendInv.copy(obj.matrix).invert();
+    const D = TRAIN_DIMENSIONS;
+    let k = 0;
+    for (const child of obj.children) {
+      if (child.name !== 'car') continue;
+      const z = child.userData.z as number;
+      const p = pointAt(net, t.track, t.direction, s + sign * z * this.scale);
+      // the car's pose in the layer's frame, then in the train group's
+      this.bendE.set(-Math.atan(p.grade), Math.atan2(p.dirX, p.dirZ), 0, 'YXZ');
+      this.bendQ.setFromEuler(this.bendE);
+      this.bendV.set(p.x, p.y + (D.height / 2) * this.scale, p.z);
+      this.bendMat.compose(this.bendV, this.bendQ, this.bendOne.setScalar(this.scale));
+      this.bendMat.premultiply(this.bendInv);
+      this.bendMat.decompose(child.position, child.quaternion, child.scale);
+      // where this car's back and front ends are (train group frame), for the gangways
+      const half = CAR_LEN / 2;
+      (this.ends[k * 2] ??= new THREE.Vector3()).set(0, 0, -half).applyMatrix4(child.matrix.compose(child.position, child.quaternion, child.scale));
+      (this.ends[k * 2 + 1] ??= new THREE.Vector3()).set(0, 0, half).applyMatrix4(child.matrix);
+      k++;
+    }
+    // each gangway spans the front of one car to the back of the next
+    let j = 0;
+    for (const child of obj.children) {
+      if (child.name !== 'gangway') continue;
+      const a = this.ends[j * 2 + 1];
+      const b = this.ends[j * 2 + 2];
+      child.position.copy(a).add(b).multiplyScalar(0.5);
+      this.bendV.copy(b).sub(a);
+      const len = this.bendV.length();
+      if (len > 1e-4) child.quaternion.setFromUnitVectors(Z_AXIS, this.bendV.divideScalar(len));
+      child.scale.set(1, 1, len + 0.2);
+      j++;
+    }
+  }
+
   private makeTrain(colour: string, t: Train, mark: 'yours' | 'missed' | null = null): THREE.Group {
     const live = t.isLive;
     const g = new THREE.Group();
@@ -495,37 +542,55 @@ export class TrainLayer {
     g.userData.headsign = t.headsign;
     g.userData.mark = mark;
     g.userData.yours = mark === 'yours';
-    if (mark) {
-      // shell around the whole train: pulsing green for yours, red for missed
-      const glow = new THREE.Mesh(this.glowGeom, mark === 'yours' ? this.glowMat : this.missedGlowMat.clone());
-      glow.name = 'glow';
-      glow.renderOrder = 4;
-      g.add(glow);
-    }
+    // shell around each car: pulsing green for yours, red for missed (one material per train, so a
+    // missed train's cars fade together)
+    const glowMat = mark === 'yours' ? this.glowMat : mark === 'missed' ? this.missedGlowMat.clone() : null;
     g.userData.kind = 'train';
-    const body = new THREE.Mesh(this.geo.body, live ? this.bodyLive : this.bodySim);
-    body.userData.kind = 'train';
-    body.renderOrder = 2;
-    g.add(body);
-    const edges = new THREE.LineSegments(this.geo.edges, this.edgeMat);
-    edges.renderOrder = 3;
-    g.add(edges);
-    const doors = new THREE.Mesh(this.geo.doors, this.doorMat);
-    doors.renderOrder = 3;
-    g.add(doors);
-    const gangways = new THREE.Mesh(this.geo.gangways, this.gangwayMat);
-    gangways.renderOrder = 2;
-    g.add(gangways);
-    // line badges on the ends, sides and roof
-    const badges = new THREE.Mesh(this.geo.badges, this.badgeMaterial(t.line, colour));
-    badges.userData.kind = 'train';
-    badges.renderOrder = 3;
-    g.add(badges);
-    // direction of travel, in the line colour
-    const arrow = new THREE.Mesh(this.arrowGeom, this.arrowMaterial(colour));
-    arrow.userData.kind = 'train';
-    arrow.renderOrder = 2;
-    g.add(arrow);
+    const D = TRAIN_DIMENSIONS;
+    for (let i = 0; i < D.cars; i++) {
+      const geo = this.geo.cars[i];
+      const car = new THREE.Group();
+      car.name = 'car';
+      car.userData.z = carZ(i);
+      car.position.z = carZ(i);
+      if (glowMat) {
+        const glow = new THREE.Mesh(this.glowGeom, glowMat);
+        glow.name = 'glow';
+        glow.renderOrder = 4;
+        car.add(glow);
+      }
+      const body = new THREE.Mesh(geo.body, live ? this.bodyLive : this.bodySim);
+      body.userData.kind = 'train';
+      body.renderOrder = 2;
+      car.add(body);
+      const edges = new THREE.LineSegments(geo.edges, this.edgeMat);
+      edges.renderOrder = 3;
+      car.add(edges);
+      const doors = new THREE.Mesh(geo.doors, this.doorMat);
+      doors.renderOrder = 3;
+      car.add(doors);
+      // line badges on the ends, sides and roof
+      const badges = new THREE.Mesh(geo.badges, this.badgeMaterial(t.line, colour));
+      badges.userData.kind = 'train';
+      badges.renderOrder = 3;
+      car.add(badges);
+      if (i === D.cars - 1) {
+        // direction of travel, in the line colour, just ahead of the front car
+        const arrow = new THREE.Mesh(this.arrowGeom, this.arrowMaterial(colour));
+        arrow.userData.kind = 'train';
+        arrow.renderOrder = 2;
+        car.add(arrow);
+      }
+      g.add(car);
+      if (i < D.cars - 1) {
+        const gangway = new THREE.Mesh(this.geo.gangway, this.gangwayMat);
+        gangway.name = 'gangway';
+        gangway.renderOrder = 2;
+        gangway.position.z = carZ(i) + CAR_LEN / 2 + D.gangwayGap / 2;
+        gangway.scale.z = D.gangwayGap + 0.2;
+        g.add(gangway);
+      }
+    }
     if (this.labels) {
       const l = trainLabel(t.line, colour, t.headsign, live, mark);
       l.sprite.name = 'label';

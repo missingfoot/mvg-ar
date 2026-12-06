@@ -1289,6 +1289,20 @@ while it's in use.
   scene fixes that entrance and slightly misplaces the far-away ones. For a single entrance in
   front of you, that's the right trade.
 
+### Trains bend round curves (2026-12-06)
+
+- A train was one rigid 115 m box placed at its centre, so on a curve it cut across the inside
+  of the bend, and on the zoomed-in map it looked wrong.
+- Now each of the six cars sits on the track at its own distance (its offset from the train's
+  centre, along the line) with its own heading and grade, and each gangway is stretched between
+  the front of one car and the back of the next. The train's group still sits at its centre
+  with the centre's heading, so labels, tapping, pins and ride mode are unchanged; the cars are
+  placed in that group's frame. The glow for your / a missed train is per car, and the arrow
+  sits ahead of the front car.
+- Check: on the curves around Münchner Freiheit, trains on screen bend up to about 15° from
+  the last car to the first, and the gangways stay closed (they stretch from 1.0 m to about
+  1.5 m on the outside of the bend).
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
