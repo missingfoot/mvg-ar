@@ -113,6 +113,11 @@ export class Engine {
   unmatched: LiveDeparture[] = [];
   private gidOf: (id: string) => string | null | undefined;
   liveEnabled = true;
+  /**
+   * Trains (and countdowns) are computed this far ahead of the clock. MVG's realtime times are
+   * whole minutes, so the model can trail the real train; a small lead makes up for it.
+   */
+  leadMs = 0;
 
   constructor(
     public data: AppData,
@@ -158,7 +163,7 @@ export class Engine {
 
   /** Train positions at the simulated time. */
   update(): Train[] {
-    const now = this.clock.now();
+    const now = this.clock.now() + this.leadMs;
     this.ensureTrips(now);
     if (!this.clock.isRealtime() && this.corrections.length) this.rematch();
     return trainPositions(this.trips, this.corrections, this.net, now);
@@ -166,7 +171,7 @@ export class Engine {
 
   /** Next trains at a station, per line and direction, at the simulated time. */
   arrivals(stationId: string, horizonMs = LOOKAHEAD_MS): ArrivalGroup[] {
-    const now = this.clock.now();
+    const now = this.clock.now() + this.leadMs;
     this.ensureTrips(now);
     return nextArrivals(this.trips, this.corrections, stationId, now, horizonMs);
   }

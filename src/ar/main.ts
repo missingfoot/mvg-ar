@@ -52,13 +52,21 @@ interface Calibration {
   heading: number;
   vertical: number;
   fov: number;
+  /** run the train model this many seconds ahead (see FINDINGS "Train timing lead") */
+  lead: number;
 }
+
+/**
+ * ASSUMPTION: default lead, seconds. MVG realtime times are whole minutes, and on the first test
+ * the real train was a little ahead of the model. Tune with the Lead slider and report back.
+ */
+const DEFAULT_LEAD_S = 20;
 
 function loadCal(): Calibration {
   try {
-    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, ...JSON.parse(localStorage.getItem(STORE) ?? '{}') };
+    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S, ...JSON.parse(localStorage.getItem(STORE) ?? '{}') };
   } catch {
-    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT };
+    return { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S };
   }
 }
 
@@ -465,10 +473,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   bindRange('heading', (v) => `${v > 0 ? '+' : ''}${v}°`, () => {});
   bindRange('vertical', (v) => `${v > 0 ? '+' : ''}${v} m`, () => {});
   bindRange('fov', (v) => `${v}°`, applyFov);
+  const applyLead = () => (engine.leadMs = cal.lead * 1000);
+  bindRange('lead', (v) => `${v > 0 ? '+' : ''}${v} s`, applyLead);
+  applyLead();
   $('resetCal').addEventListener('click', () => {
-    Object.assign(cal, { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT });
+    Object.assign(cal, { heading: 0, vertical: 0, fov: DEFAULT_HFOV_PORTRAIT, lead: DEFAULT_LEAD_S });
     localStorage.removeItem(STORE);
-    for (const k of ['heading', 'vertical', 'fov'] as const) {
+    for (const k of ['heading', 'vertical', 'fov', 'lead'] as const) {
       $<HTMLInputElement>(k).value = String(cal[k]);
       $<HTMLInputElement>(k).dispatchEvent(new Event('input'));
     }
@@ -833,7 +844,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const boardPool: { c: Complex; d: number }[] = [];
   function updateBoards() {
     const wanted: BoardContent[] = [];
-    const now = engine.clock.now();
+    const now = engine.clock.now() + engine.leadMs; // same "now" the arrivals were computed with
     const arrivalsAt = (c: Complex) =>
       c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
     let here: Complex | null = posMode === 'platform' && platform ? complexOf.get(platform.stationId) ?? null : null;

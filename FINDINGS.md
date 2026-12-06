@@ -163,6 +163,22 @@ reading a board.
 - **Not yet:** the train's body at 1.4 km is only a few pixels; the label carries it. Untested on
   the phone.
 
+### Train timing lead (2026-12-06)
+On the platform at Alte Heide the real train was a little **ahead** of the 3D one.
+- **What the live feed gives (checked 2026-12-06):** MVG `realtimeDepartureTime` and
+  `plannedDepartureTime` are whole minutes (every value ends in `:00`), and `delayInMinutes` is
+  whole minutes. So a "+1 min" train may be a few seconds or a minute and a half late: the model
+  can be off by up to about a minute either way. The timetable (GTFS) itself has 10 s steps and
+  20 s dwells, so it is finer than the live data.
+- **Network latency is not the issue:** a delay value stays valid for minutes, so a few seconds
+  of polling delay doesn't move the train.
+- **Fix:** the model runs `lead` seconds ahead of the clock, for trains and for board countdowns
+  and ETAs alike. Default **+20 s, an ASSUMPTION** from one observation. Tune it under Advanced →
+  Calibrate → Lead (−60…+120 s); it's saved with the other calibration values.
+- **To measure:** note when the real train stops at the platform and when the 3D train does, a
+  few times, and set Lead to the average gap. A per-line or "MVG rounds up/down" rule can follow if
+  the gap turns out to be consistent.
+
 ### Entrance icons: escalators and step-free (2026-12-06)
 Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:
 - Under the U sign: an **escalator** icon (arrows: ↓ down into the station, ↑ up only, both, or
