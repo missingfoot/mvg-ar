@@ -7,7 +7,7 @@ import { pointAt, type Network } from '../core/network.ts';
 import type { Train } from '../core/trains.ts';
 import { TRAIN_DIMENSIONS } from '../app/engine.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { keepScreenSize, trainLabel } from './labels.ts';
+import { keepScreenSize, lineBadgeTexture, trainLabel } from './labels.ts';
 
 /**
  * Six-car C2 train in its own frame (length along z, centred; y = 0 at mid-height).
@@ -39,7 +39,32 @@ function trainGeometries() {
       );
     }
   }
+  // line badge decals, 2 m x 1.25 m, floating 3 cm off the body (never in the same plane: z-fighting)
+  const BW = 2;
+  const BH = 1.25;
+  const OFF = 0.03;
+  const badges: THREE.BufferGeometry[] = [];
+  for (const sign of [-1, 1]) {
+    // end faces, facing out
+    badges.push(new THREE.PlaneGeometry(BW, BH).rotateY(sign > 0 ? 0 : Math.PI).translate(0, 0.3, sign * (D.length / 2 + OFF)));
+  }
+  for (let i = 0; i < D.cars; i++) {
+    // sides: between the first and second door of each car
+    const z = carZ(i) - carLen / 2 + carLen / D.doorsPerSide;
+    for (const side of [-1, 1]) {
+      badges.push(new THREE.PlaneGeometry(BW, BH).rotateY((side * Math.PI) / 2).translate(side * (D.width / 2 + OFF), 0.3, z));
+    }
+    // roof, alternating direction per car: from the street you see trains going both ways, so
+    // every other roof badge reads upright whichever way the train is heading
+    badges.push(
+      new THREE.PlaneGeometry(BW, BH)
+        .rotateZ(i % 2 ? 0 : Math.PI)
+        .rotateX(-Math.PI / 2)
+        .translate(0, D.height / 2 + OFF, carZ(i)),
+    );
+  }
   return {
+    badges: mergeGeometries(badges)!,
     body: mergeGeometries(cars)!,
     edges: mergeGeometries(edges)!,
     doors: mergeGeometries(doors)!,
@@ -210,7 +235,16 @@ export class TrainLayer {
   readonly group = new THREE.Group();
   private meshes = new Map<string, THREE.Group>();
   private geo = trainGeometries();
-  private capGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 0.15, TRAIN_DIMENSIONS.height + 0.15, 1.2);
+  /**
+   * 3D arrow in the line colour, a little ahead of the front of the train, pointing the way it's
+   * going (+z in the train's frame). Kept clear of the car body: surfaces in the same plane flicker
+   * (z-fighting).
+   */
+  private arrowGeom = (() => {
+    const shaft = new THREE.CylinderGeometry(0.4, 0.4, 2, 12).rotateX(Math.PI / 2).translate(0, 0, 1);
+    const head = new THREE.ConeGeometry(1.3, 2.6, 16).rotateX(Math.PI / 2).translate(0, 0, 2 + 1.3);
+    return mergeGeometries([shaft, head])!.translate(0, 0, TRAIN_DIMENSIONS.length / 2 + 1);
+  })();
   private doorMat = new THREE.MeshBasicMaterial({ color: '#2a2f38' });
   private gangwayMat = new THREE.MeshBasicMaterial({ color: '#1a1d22' });
   private bodyLive = new THREE.MeshStandardMaterial({ color: TRAIN_COLOUR, emissive: TRAIN_COLOUR, emissiveIntensity: 0.55, roughness: 0.5 });
@@ -224,7 +258,8 @@ export class TrainLayer {
     depthWrite: false,
   });
   private edgeMat = new THREE.LineBasicMaterial({ color: '#111111' });
-  private caps = new Map<string, THREE.Material>();
+  private arrowMats = new Map<string, THREE.Material>();
+  private badgeMats = new Map<string, THREE.Material>();
   /** floating "U3 → destination" labels (AR) */
   labels = false;
   /** camera position in this layer's frame and vertical FOV, for label sizing */
@@ -241,11 +276,20 @@ export class TrainLayer {
     this.group.name = 'trains';
   }
 
-  private capMaterial(colour: string) {
-    let m = this.caps.get(colour);
+  private badgeMaterial(line: string, colour: string) {
+    let m = this.badgeMats.get(line);
     if (!m) {
-      m = new THREE.MeshBasicMaterial({ color: colour });
-      this.caps.set(colour, m);
+      m = new THREE.MeshBasicMaterial({ map: lineBadgeTexture(line, colour), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+      this.badgeMats.set(line, m);
+    }
+    return m;
+  }
+
+  private arrowMaterial(colour: string) {
+    let m = this.arrowMats.get(colour);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.6, roughness: 0.4 });
+      this.arrowMats.set(colour, m);
     }
     return m;
   }
@@ -331,13 +375,16 @@ export class TrainLayer {
     const gangways = new THREE.Mesh(this.geo.gangways, this.gangwayMat);
     gangways.renderOrder = 2;
     g.add(gangways);
-    // line-coloured ends
-    for (const sign of [-1, 1]) {
-      const cap = new THREE.Mesh(this.capGeom, this.capMaterial(colour));
-      cap.position.z = (sign * (TRAIN_DIMENSIONS.length - 1.2)) / 2;
-      cap.renderOrder = 2;
-      g.add(cap);
-    }
+    // line badges on the ends, sides and roof
+    const badges = new THREE.Mesh(this.geo.badges, this.badgeMaterial(t.line, colour));
+    badges.userData.kind = 'train';
+    badges.renderOrder = 3;
+    g.add(badges);
+    // direction of travel, in the line colour
+    const arrow = new THREE.Mesh(this.arrowGeom, this.arrowMaterial(colour));
+    arrow.userData.kind = 'train';
+    arrow.renderOrder = 2;
+    g.add(arrow);
     if (this.labels) {
       const l = trainLabel(t.line, colour, t.headsign, live);
       l.sprite.name = 'label';

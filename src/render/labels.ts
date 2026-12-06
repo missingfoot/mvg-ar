@@ -166,6 +166,31 @@ export function trainLabel(line: string, colour: string, headsign: string, live:
 }
 
 /** "80 m", "450 m", "1.2 km" (rounded to 10 m under 1 km). */
+/**
+ * Line badge texture ("U3" in white on the line colour, white rim so it also reads on the yellow
+ * train body), for decals on the trains. Same look as the badges on the station boards.
+ */
+export function lineBadgeTexture(line: string, colour: string): THREE.CanvasTexture {
+  const W = 256;
+  const H = 160;
+  const { c, ctx } = canvas(W, H);
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, 2, 2, W - 4, H - 4, 26);
+  ctx.fill();
+  ctx.fillStyle = colour;
+  roundRect(ctx, 12, 12, W - 24, H - 24, 18);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold 96px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(line, W / 2, H / 2 + 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export function formatDistance(m: number): string {
   if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
   return `${(m / 1000).toFixed(1)} km`;

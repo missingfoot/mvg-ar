@@ -486,6 +486,21 @@ distance from you:
 These are first-guess values, set in `AR_TUNNEL.fade` in `src/render/objects.ts`. The debug map is
 unchanged.
 
+### Train front arrow and line badges (2026-12-06)
+- **Flicker at the train ends:** the line-coloured end caps had their outer face in the same plane
+  as the car's end face, so the two flickered (z-fighting). Worse on simulated trains, whose body
+  is see-through. The caps are gone.
+- **Line badges instead of colour:** a colour alone doesn't tell you the line, so each train now
+  carries "U3"-style badges (white text on the line colour, white rim) like the station boards:
+  - on both end faces;
+  - on each side of every car;
+  - on every car roof, because from the street you mostly look down at trains.
+
+  Roof badges alternate direction per car, so half of them read upright whichever way the train
+  is going. All badges float 3 cm off the body, so nothing shares a plane.
+- **Front arrow:** a 3D arrow (shaft + cone, about 5.6 m) in the line colour, 1 m ahead of the
+  front, points the way the train is travelling.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
