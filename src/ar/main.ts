@@ -27,6 +27,7 @@ import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/ob
 import { StreetLayer } from '../render/streets.ts';
 import { EntranceLayer } from '../render/entrances.ts';
 import { DomBoards, type BoardContent } from './boards.ts';
+import { pickJourney, planJourneys, walkSec, type Journey } from '../core/journey.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
@@ -47,6 +48,8 @@ const MAP_TILT_MIN_DEG = 15;
 const MAP_TILT_MAX_DEG = 88;
 /** boards show for stations this close; the same as the arrows, so every arrow leads to a board */
 const BOARD_RANGE_M = 1500;
+/** journey planning: stations you could walk to as a start, straight-line metres */
+const PLAN_WALK_M = 1500;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 50;
 const MAX_BOARDS = 2;
@@ -469,7 +472,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // names that would overlap: the destination wins, then the nearer station (zoomed out, many
     // stations crowd together)
     const isDest = (c: Complex) => !!dest && dest.name === c.name;
-    cands.sort((a, b) => Number(isDest(b.c)) - Number(isDest(a.c)) || a.dc - b.dc);
+    // where your journey starts and changes
+    const onRoute = new Set(plan?.rides.map((r) => r.fromName) ?? []);
+    const rank = (c: Complex) => (isDest(c) ? 2 : onRoute.has(c.name) ? 1 : 0);
+    cands.sort((a, b) => rank(b.c) - rank(a.c) || a.dc - b.dc);
     const placed: { l: number; r: number; t: number; b: number }[] = [];
     for (const { c, dc, x: sx, y } of cands) {
       let el = mapLabelEls.get(c.name);
@@ -490,6 +496,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       placed.push(box);
       keep.add(c.name);
       el.classList.toggle('dest', isDest(c));
+      el.classList.toggle('via', !isDest(c) && onRoute.has(c.name));
       el.style.opacity = dc > 2000 ? '0.6' : ''; // far away: dimmer, so near names stand out
       el.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -120%)`;
     }
@@ -518,7 +525,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   };
   trains.highlight = (t) => {
     if (!dest) return null;
-    const m = engine.trainMark(t, boardingIds(), dest.ids, MISSED_SHOW_MS);
+    // with a journey plan: the train for its first ride (from its station, to where you change)
+    const r0 = plan?.rides[0];
+    const m = engine.trainMark(t, r0 ? idsOf(r0.fromName) : boardingIds(), r0 ? idsOf(r0.toName) : dest.ids, MISSED_SHOW_MS);
     if (!m) return null;
     if (m.kind === 'yours') return { kind: 'yours', fade: 1 };
     return { kind: 'missed', fade: Math.min(1, (MISSED_SHOW_MS - m.sinceMs) / MISSED_FADE_MS) };
@@ -804,6 +813,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   // --- destination: "Where to?" -----------------------------------------------------------
   const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
   let dest: { name: string; label: string; ids: Set<string> } | null = null;
+  /** journey to it (see updatePlan) */
+  let plan: Journey | null = null;
+  let planFor = '';
+  let planAt = 0;
   /** destinations picked before, newest first: one tap away when the search box is empty */
   let recents: Recent[] = loadRecents().filter((r) => stationNames.includes(r.name));
   const setDest = (name: string | null, label?: string, refresh = true) => {
@@ -816,7 +829,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('destChip').hidden = !dest;
     $('destText').textContent = dest ? `To ${dest.label}` : '';
     $('whereBtn').classList.toggle('on', !!dest);
-    if (refresh && boardsOn) updateBoards();
+    planFor = '';
+    if (refresh) {
+      updatePlan();
+      if (boardsOn) updateBoards();
+    }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(DEST) ?? 'null') as { name: string; label: string } | null;
@@ -898,6 +915,75 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   });
   $('destText').addEventListener('click', () => showWhere(true));
   $('destClear').addEventListener('click', () => setDest(null));
+
+  // --- journey plan (7b): to the destination, with changes if needed ---------------------------
+  // Replanned every 20 s from where you are: at a station, from there; otherwise from any station
+  // within a walk (fewest changes wins, so a slightly further station with a direct train can
+  // beat the nearest one). Boards and "your train" then follow the ride from each station.
+  const idsCache = new Map<string, Set<string>>();
+  function idsOf(name: string) {
+    let ids = idsCache.get(name);
+    if (!ids) idsCache.set(name, (ids = new Set(data.stations.filter((st) => st.name === name).map((st) => st.id))));
+    return ids;
+  }
+  function updatePlan() {
+    const now = engine.clock.now() + engine.leadMs;
+    if (!dest) {
+      plan = null;
+      planFor = '';
+      return renderPlan();
+    }
+    if (planFor === dest.name && Math.abs(now - planAt) < 20_000) return;
+    planFor = dest.name;
+    planAt = now;
+    const walk = new Map<string, number>();
+    if (hereComplex) walk.set(hereComplex.name, 0);
+    else {
+      for (const c of complexes) {
+        const d = distTo(c);
+        if (d < PLAN_WALK_M) walk.set(c.name, Math.min(walk.get(c.name) ?? Infinity, walkSec(d)));
+      }
+      if (!walk.size && nearestName) walk.set(nearestName, walkSec(distTo(complexes.find((c) => c.name === nearestName)!)));
+    }
+    plan = walk.has(dest.name) ? null : pickJourney(planJourneys(engine.plannerTrips(), nameOf, { walk }, { walk: new Map([[dest.name, 0]]) }, now), now);
+    renderPlan();
+  }
+  const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  function renderPlan() {
+    const el = $('destPlan');
+    el.hidden = !dest;
+    if (!dest) return;
+    if (!plan) {
+      el.textContent = hereComplex?.name === dest.name ? 'You’re there.' : 'No U-Bahn route in the next 2 hours.';
+      return;
+    }
+    // 🚶 5 min · [U6] Münchner Freiheit › [U3] Olympiazentrum · 09:28
+    const parts: (string | HTMLElement)[] = [];
+    const walkMin = Math.round(plan.walkStartSec / 60);
+    if (walkMin >= 2) parts.push(`🚶 ${walkMin} min to ${plan.rides[0].fromName} · `);
+    plan.rides.forEach((r, i) => {
+      const badge = document.createElement('span');
+      badge.className = 'pb';
+      badge.textContent = r.line;
+      badge.style.background = colourOf(r.line);
+      parts.push(...(i ? [' › '] : []), badge, ` ${r.toName}`);
+    });
+    const t = document.createElement('span');
+    t.className = 'pt';
+    t.textContent = ` · ${clock(plan.arriveMs)}`;
+    parts.push(t);
+    el.replaceChildren(...parts);
+  }
+  /** what a station's board should mark: the ride the plan takes from there, else the destination */
+  function boardTarget(c: Complex): BoardContent['dest'] {
+    if (!dest) return null;
+    const i = plan ? plan.rides.findIndex((r) => r.fromName === c.name) : -1;
+    if (!plan) return dest;
+    if (i < 0) return { ...dest, startAt: plan.rides[0].fromName };
+    const r = plan.rides[i];
+    const next = plan.rides[i + 1];
+    return { name: r.toName, ids: idsOf(r.toName), then: next ? `change to ${next.line}` : undefined };
+  }
 
   // tickets: a plain help panel (not AR) pointing to the MVGO app
   const ua = navigator.userAgent;
@@ -1087,6 +1173,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
+    updatePlan();
     if (boardsOn) updateBoards();
 
     const dataMode = engine.mode;
@@ -1319,7 +1406,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       message('First U-Bahn trip? There are no ticket gates, but you need a ticket before the platform. Tap "Tickets" below.', 7000);
     }
     // your own station: docked at the bottom of the screen, like a departure screen
-    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here), dest });
+    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here), dest: boardTarget(here) });
     boardPool.length = 0;
     if (!here) {
       const near = complexes
@@ -1337,7 +1424,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
           groups: arrivalsAt(c),
           distance: distTo(c),
           nearest: c.name === nearestName,
-          dest,
+          dest: boardTarget(c),
         });
       }
     }

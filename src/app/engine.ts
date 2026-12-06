@@ -19,6 +19,7 @@ import {
   journeyMark,
   matchDepartures,
   trainPositions,
+  tripTimes,
   type Correction,
   type LiveDeparture,
   nextArrivals,
@@ -29,6 +30,7 @@ import {
 } from '../core/trains.ts';
 import type { EntranceData, LineData, ScheduleFile, StationData, StationDepths } from '../core/types.ts';
 import { LiveFeed } from '../live/client.ts';
+import type { PlannerTrip } from '../core/journey.ts';
 
 export interface AppData {
   lines: LineData[];
@@ -187,6 +189,25 @@ export class Engine {
     if (!trip) return null;
     const corr = this.corrections.filter((c) => c.tripKey === trip.key);
     return journeyMark(trip, corr, boardIds, destIds, this.clock.now() + this.leadMs, missedMs);
+  }
+
+  /**
+   * Trips for the journey planner: everything running in the next `horizonMs` (2 h), with live
+   * delays where the feed has them. Trips beyond the countdown window are timetable only.
+   */
+  plannerTrips(horizonMs = 2 * 3600_000): PlannerTrip[] {
+    const now = this.clock.now() + this.leadMs;
+    this.ensureTrips(now);
+    const byTrip = new Map<string, Correction[]>();
+    for (const c of this.corrections) {
+      const l = byTrip.get(c.tripKey);
+      if (l) l.push(c);
+      else byTrip.set(c.tripKey, [c]);
+    }
+    return activeTrips(this.data.schedule, now, now + horizonMs).map((t) => {
+      const { arr, dep } = tripTimes(t, byTrip.get(t.key) ?? []);
+      return { key: t.key, line: t.pattern.line, headsign: t.pattern.headsign, stations: t.pattern.stations, arr, dep };
+    });
   }
 
   /** Train positions at the simulated time. */

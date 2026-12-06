@@ -34,7 +34,7 @@ its foundations.
 | 5 | Tickets: help panel (plain UI, not AR) pointing to the MVGO app, plus a one-time nudge at your first station | S | – | "seen it" tips | ✅ done |
 | 6 | Entrance icons on the poles: escalator (with direction) and step-free; tap-to-inspect dropped for now | S | – | escalator data | ✅ done |
 | 7a | Choose a destination → highlight trains that go there directly (boards and the trains themselves) | M | route-ahead | destination state | ✅ done |
-| 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
+| 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner (`src/core/journey.ts`) | ✅ done |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
 | 7d | Best exit at the destination | M | 6, 7a | – | – |
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
@@ -902,6 +902,43 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
 - **Stale entries:** entries for stations that no longer exist in the data are skipped when loading.
 - **Addresses (item 9):** an entry will also keep where the place itself is, so the app can later
   show the walk from the station.
+
+### Journeys with changes (7b, 2026-12-06)
+
+**Planner** (`src/core/journey.ts`, pure):
+- It's round-based like RAPTOR, over the next 2 hours of trips, with live delays where the feed
+  has them (`Engine.plannerTrips`). Round k gives the earliest arrival everywhere with at most k
+  rides, so there's a best journey for 0, 1 and 2 changes.
+- Stations are grouped by name, so Odeonsplatz's two platforms count as one station.
+- **Change time:** 3 minutes.
+- **Choosing a journey:** the fewest changes wins, unless that arrives more than 10 minutes or 30%
+  of the trip's length later than the fastest, whichever is larger (`pickJourney`). These are
+  assumptions, to tune.
+- **Where you start:** from your station if you're at one. Otherwise from any station within
+  1.5 km in a straight line, with walking at 4.5 km/h and a 1.3× detour factor. So a slightly
+  further station with a direct train can beat the nearest one.
+- **No doubling back:** the search changes wherever the timing first works. On the real timetable
+  that meant riding the U6 one stop past Münchner Freiheit to Giselastraße, then taking the U3 back
+  through Münchner Freiheit. `earlierChanges` moves each change to the earliest station both trains
+  share, with at least 90 s to change. It's the same trains and the same arrival time.
+- **Checks on the Monday 09:00 timetable:**
+  - Studentenstadt → Marienplatz: U6, direct.
+  - Studentenstadt → Olympiazentrum: U6 then U3.
+  - Kieferngarten → Hauptbahnhof: one change.
+
+**In the app:**
+- **Under the destination chip:** "🚶 5 min to Nordfriedhof · [U6] Münchner Freiheit ›
+  [U3] Olympiazentrum · 09:28", replanned every 20 s.
+- **Boards:** each station's board marks the ride the plan takes from there ("Münchner Freiheit ·
+  2 stops · change to U3"). Other stations say "Your route leaves from Nordfriedhof."
+- **"Your train"** is the train for the first ride.
+- **Map:** the stations where you start and change get a green outline, and their names win over
+  others.
+
+**Not yet:**
+- The route isn't drawn on the tunnels.
+- On the train, the plan only moves on once your position does: underground that's 7c (riding
+  mode).
 
 ## Open questions / next steps
 

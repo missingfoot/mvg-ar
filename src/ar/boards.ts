@@ -25,7 +25,14 @@ export interface BoardContent {
   /** anchor in the content frame; null = docked at the bottom (your own station) */
   pos: THREE.Vector3 | null;
   /** where the user is going: rows with trains that get there directly are marked */
-  dest?: { name: string; ids: Set<string> } | null;
+  dest?: {
+    name: string;
+    ids: Set<string>;
+    /** this station's ride is part of a journey: what comes next ("change to U3") */
+    then?: string;
+    /** the journey starts from another station: its name */
+    startAt?: string;
+  } | null;
 }
 
 /** marquee speed, px per second, and pause on the first stop before it starts moving */
@@ -129,11 +136,12 @@ class Board {
     this.more.hidden = !this.more.textContent;
     const notes = sharedPlatforms(c.groups).map((l) => `${joinLines(l)} leave from the same platform: check the line number on the train`);
     if (c.dest && c.dest.name === c.name) notes.unshift(`You're at ${c.name}.`);
+    else if (dest?.startAt && !c.groups.some(goes)) notes.unshift(`Your route leaves from ${dest.startAt}.`);
     else if (dest && c.groups.length && !c.groups.some(goes)) notes.unshift(`No direct train to ${dest.name} from here in the next 30 min.`);
     const nk = notes.join('|');
     if (this.notesEl.dataset.k !== nk) {
       this.notesEl.dataset.k = nk;
-      this.notesEl.replaceChildren(...notes.map((n) => el('div', n.startsWith('No direct') || n.startsWith("You're at") ? 'note dest' : 'note', n)));
+      this.notesEl.replaceChildren(...notes.map((n) => el('div', /^(No direct|You're at|Your route)/.test(n) ? 'note dest' : 'note', n)));
     }
   }
 
@@ -166,7 +174,7 @@ class Board {
     const mins = (ms: number) => `${Math.max(1, Math.ceil((ms - now) / 60_000))} min`;
     // your train: just where, how many stops and when you get there; its calling list is noise
     const togo = ma
-      ? `${dest!.name} · ${ma.stops} stop${ma.stops > 1 ? 's' : ''} · ETA ${mins(ma.arrMs)}`
+      ? `${dest!.name} · ${ma.stops} stop${ma.stops > 1 ? 's' : ''} · ${dest!.then ?? `ETA ${mins(ma.arrMs)}`}`
       : mb
         ? `Not this one: the train in ${countdown(b!, now)} goes to ${dest!.name}`
         : '';
