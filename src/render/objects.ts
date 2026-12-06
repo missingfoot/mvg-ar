@@ -103,6 +103,10 @@ export const AR_TUNNEL: TunnelStyle = {
 /** shared by all tunnel materials of one buildTunnels call; set `cam` every frame (content frame) */
 export interface TunnelFade {
   cam: THREE.Vector3;
+  /** shared by every tunnel material: (start, end, minScale, radius); change it to refade live */
+  params: THREE.Vector4;
+  /** tube thickness multiplier (the map view draws them thicker) */
+  widen: { value: number };
   /** chunks further than this are hidden (fully faded) */
   end: number;
 }
@@ -112,18 +116,18 @@ export interface TunnelFade {
  * fade.end metres (horizontal) from the viewer, so lines run off into the distance instead of
  * stopping. Tube vertices sit at centre + normal * radius, which gives the centre line back.
  */
-function addFade(mat: THREE.Material, style: TunnelStyle, cam: THREE.Vector3) {
-  const f = style.fade!;
+function addFade(mat: THREE.Material, fade: TunnelFade) {
   mat.onBeforeCompile = (shader) => {
     mat.userData.shader = shader; // for console debugging
-    shader.uniforms.uFadeCam = { value: cam };
-    shader.uniforms.uFade = { value: new THREE.Vector4(f.start, f.end, f.minScale, style.radius) };
+    shader.uniforms.uFadeCam = { value: fade.cam };
+    shader.uniforms.uFade = { value: fade.params };
+    shader.uniforms.uWiden = fade.widen;
     shader.vertexShader = shader.vertexShader
-      .replace('void main() {', 'uniform vec3 uFadeCam;\nuniform vec4 uFade;\nvarying float vFade;\nvoid main() {')
+      .replace('void main() {', 'uniform vec3 uFadeCam;\nuniform vec4 uFade;\nuniform float uWiden;\nvarying float vFade;\nvoid main() {')
       .replace(
         '#include <begin_vertex>',
         `float fadeT = smoothstep(uFade.x, uFade.y, length(position.xz - uFadeCam.xz));
-vec3 transformed = position - normal * uFade.w * (1.0 - mix(1.0, uFade.z, fadeT));
+vec3 transformed = position - normal * uFade.w * (1.0 - uWiden * mix(1.0, uFade.z, fadeT));
 vFade = 1.0 - fadeT;`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -146,7 +150,14 @@ export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.G
   const group = new THREE.Group();
   group.name = 'tunnels';
   const chunks: TunnelChunk[] = [];
-  const fade: TunnelFade | null = style.fade ? { cam: new THREE.Vector3(), end: style.fade.end } : null;
+  const fade: TunnelFade | null = style.fade
+    ? {
+        cam: new THREE.Vector3(),
+        end: style.fade.end,
+        params: new THREE.Vector4(style.fade.start, style.fade.end, style.fade.minScale, style.radius),
+        widen: { value: 1 },
+      }
+    : null;
   for (const g of net.lines.values()) {
     const colour = new THREE.Color(g.colour);
     const mat = style.glow
@@ -166,7 +177,7 @@ export function buildTunnels(net: Network, style: TunnelStyle): { group: THREE.G
           roughness: 0.6,
           side: THREE.DoubleSide,
         });
-    if (fade) addFade(mat, style, fade.cam);
+    if (fade) addFade(mat, fade);
     for (let s0 = 0; s0 < g.length; s0 += style.chunkLength) {
       // pieces meet end to end: an overlap would be drawn twice and, with additive glow, show as a bright ring
       const s1 = Math.min(g.length, s0 + style.chunkLength);

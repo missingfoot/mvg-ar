@@ -206,6 +206,20 @@ and reappeared further ahead.
 - Checked headless: adding a minute of lead slid a U3 about 300 m smoothly over about 5 s. Fix 1 can only
   be checked with live data on the phone.
 
+### Map view (2026-12-06)
+The Departures button is gone: boards and station arrows are always on. In its place, **Map**
+switches to a 3D overview (the button then reads "Camera" to go back):
+- a second camera about 55° above the horizon, north up, far enough that ±700 m fits across the
+  portrait screen. Being far away, the perspective is nearly isometric;
+- **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
+  the platform when you're underground);
+- a ground grid (100 m squares) for scale, station names (destination in green), trains within
+  1.5 km. Only your train and missed trains keep a label;
+- tunnels fade at the map's edge instead of 250 m out, and are drawn 2.5× thicker;
+- hidden in the map: the camera feed, floating boards, edge arrows and the docked board (it would
+  cover half the map).
+- **Not yet:** streets or buildings (the grid is the only ground reference), and pinch to zoom.
+
 ### Entrance icons: escalators and step-free (2026-12-06)
 Icons on the pole are simpler than tap-to-inspect and visible at a glance, so item 6 became this:
 - Under the U sign: an **escalator** icon (arrows: ↓ down into the station, ↑ up only, both, or

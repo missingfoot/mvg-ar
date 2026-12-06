@@ -112,3 +112,10 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 .togo { grid-column: 2 / 4; color: #2ecc71; font-size: 12.5px; font-weight: 600; }
 .togo.later { color: #f0b429; font-weight: 400; }
 .note.dest { background: rgba(255,255,255,.08); color: #c8d0e0; }
+
+/* map view: station names over the overview */
+#mapLabels { position: fixed; inset: 0; z-index: 1350; pointer-events: none; overflow: hidden; }
+#mapLabels .ml { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; font-weight: 700;
+  padding: 2px 6px; border-radius: 6px; background: rgba(16,20,28,.8); color: #fff; transform-origin: 0 0; }
+#mapLabels .ml.dest { background: #2ecc71; color: #08210f; }
+body.mapmode video { visibility: hidden; }

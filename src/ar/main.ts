@@ -27,6 +27,12 @@ import { DomBoards, type BoardContent } from './boards.ts';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
 const ENTRANCE_RANGE_M = 300;
+/** map view: trains and stations drawn this far from you, metres */
+const MAP_RANGE_M = 1500;
+/** map view: half of what fits across the screen, metres; the camera distance follows from it */
+const MAP_HALF_WIDTH_M = 700;
+/** map view: camera looks down at this angle */
+const MAP_TILT_DEG = 55;
 /** boards show for stations this close; the same as the arrows, so every arrow leads to a board */
 const BOARD_RANGE_M = 1500;
 /** stations within this angle of the view direction get a countdown board */
@@ -188,7 +194,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const nameOf = (id: string) => stationById.get(id)?.name ?? '';
   const boards = new DomBoards($('boards'), $('dock'), colourOf, (a, here) => describeArrival(a, routes, nameOf, here));
   /** Departures button: boards and station arrows on/off */
-  let boardsOn = true;
+  /** departure boards and station arrows: always on (the old Departures toggle is gone) */
+  const boardsOn = true;
+  /** map view: overview camera instead of the camera feed */
+  let mapOn = false;
   const stationInfo = (id: string) => {
     const st = stationById.get(id);
     return { name: st?.name ?? '', lines: st?.lines ?? [] };
@@ -223,6 +232,103 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** nearest station (other than the one you're at): green arrow, green distance on its board */
   let nearestName: string | null = null;
   content.add(tunnels.group, stations.group, trains.group, entrances.group);
+
+  // --- map view: a tilted overview, north up, with your position and view cone ------------------
+  // A second camera in the pivot frame (centred on you, axes = local east/up/south), so it follows
+  // you; it looks down at about 55°. The ground grid sits in the content frame so it stays put.
+  const mapCam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 5, 10000);
+  pivot.add(mapCam);
+  const youMat = new THREE.MeshBasicMaterial({ color: '#2f8cff', transparent: true, opacity: 0.35, depthTest: false, side: THREE.DoubleSide });
+  const coneGeom = new THREE.CircleGeometry(160, 24, Math.PI / 2 - THREE.MathUtils.degToRad(30), THREE.MathUtils.degToRad(60));
+  coneGeom.rotateX(-Math.PI / 2); // flat on the ground, the fan pointing north (-z)
+  const you = new THREE.Group();
+  const cone = new THREE.Mesh(coneGeom, youMat);
+  cone.renderOrder = 10;
+  const dotGeom = new THREE.CircleGeometry(16, 24).rotateX(-Math.PI / 2);
+  const dot = new THREE.Mesh(dotGeom, new THREE.MeshBasicMaterial({ color: '#2f8cff', depthTest: false }));
+  dot.renderOrder = 11;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(16, 22, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }));
+  ring.renderOrder = 11;
+  you.add(cone, dot, ring);
+  you.visible = false;
+  pivot.add(you);
+  const grid = new THREE.GridHelper(4000, 40, 0x56607a, 0x343b4d);
+  grid.visible = false;
+  content.add(grid);
+  const mapLabelEls = new Map<string, HTMLElement>();
+  const mapWorld = new THREE.Vector3();
+  /** each frame in map mode, before trains are placed: the overview camera follows you */
+  function placeMapCam() {
+    pivot.updateMatrixWorld(true);
+    mapCam.aspect = innerWidth / innerHeight;
+    // far enough that MAP_HALF_WIDTH_M fits either side on a narrow portrait screen
+    const dist = MAP_HALF_WIDTH_M / (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
+    const tilt = THREE.MathUtils.degToRad(MAP_TILT_DEG);
+    mapCam.position.set(0, dist * Math.sin(tilt), dist * Math.cos(tilt));
+    mapCam.far = dist * 3;
+    // the "you" marker keeps about the same size on screen
+    you.scale.setScalar(dist / 1000);
+    mapCam.lookAt(new THREE.Vector3(0, 0, 0).applyMatrix4(pivot.matrixWorld));
+    mapCam.updateProjectionMatrix();
+    mapCam.updateMatrixWorld();
+    mapCam.getWorldPosition(mapWorld);
+    trains.view!.vFov = mapCam.fov;
+  }
+  function setMap(on: boolean) {
+    mapOn = on;
+    $('mapBtn').classList.toggle('on', on);
+    $('mapBtn').textContent = on ? 'Camera' : 'Map';
+    document.body.classList.toggle('mapmode', on);
+    scene.background = on ? new THREE.Color('#141821') : null;
+    you.visible = grid.visible = on;
+    $('mapLabels').hidden = !on;
+    trains.view!.labelRange = on ? 0 : 400; // in the map only your (or missed) trains keep a label
+    trains.view!.cam = on ? mapWorld : camWorld; // labels are sized for the camera that draws them
+    // tunnels: fade out at the map's edge instead of a few hundred metres away, and drawn thicker
+    const f = tunnels.fade;
+    if (f) {
+      const base = AR_TUNNEL.fade!;
+      f.params.x = on ? MAP_RANGE_M * 0.8 : base.start;
+      f.params.y = f.end = on ? MAP_RANGE_M * 1.4 : base.end;
+      f.params.z = on ? 0.6 : base.minScale;
+      f.widen.value = on ? 2.5 : 1;
+    }
+    // your station's docked board would cover half the map
+    $('dockWrap').hidden = on;
+    trains.highlightLabelRange = on ? 4000 : 1500;
+  }
+  function updateMap() {
+    // you: at your height (street, or the platform underground); the cone turns with the phone
+    you.position.set(0, camera.position.y - EYE_HEIGHT + 0.5, 0);
+    cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
+    // grid on the ground around you, snapped to its spacing so it doesn't slide
+    grid.position.set(Math.round(camLocal.east / 100) * 100, groundAt.y, -Math.round(camLocal.north / 100) * 100);
+    // station names
+    const v = new THREE.Vector3();
+    const keep = new Set<string>();
+    for (const c of complexes) {
+      if (distTo(c) > MAP_RANGE_M) continue;
+      v.set(c.east, engine.groundY(c.east, c.north) + 2, -c.north);
+      content.localToWorld(v);
+      v.project(mapCam);
+      if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) continue;
+      keep.add(c.name);
+      let el = mapLabelEls.get(c.name);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'ml';
+        el.textContent = c.name;
+        $('mapLabels').append(el);
+        mapLabelEls.set(c.name, el);
+      }
+      el.classList.toggle('dest', !!dest && dest.name === c.name);
+      // centred over the station, but kept on screen
+      const w = el.offsetWidth;
+      const x = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, ((v.x + 1) / 2) * innerWidth));
+      el.style.transform = `translate(${x.toFixed(0)}px, ${(((1 - v.y) / 2) * innerHeight).toFixed(0)}px) translate(-50%, -120%)`;
+    }
+    for (const [name, el] of mapLabelEls) el.hidden = !keep.has(name);
+  }
 
   // --- your train / missed -------------------------------------------------------------------
   // Boarding station: the one you're at, else the nearest. A train to your destination that hasn't
@@ -408,6 +514,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     stations = buildStations(engine.net, { opacity: 0.6 });
     entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
     content.add(tunnels.group, stations.group, entrances.group);
+    if (mapOn) setMap(true); // new tunnels need the map's fade settings
     if (platform) {
       const g = localToGeo(platform.east, platform.north);
       platform = findPlatform(engine.net, g.lat, g.lon, 400) ?? platform;
@@ -519,12 +626,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('calBtn').classList.toggle('on', !$('cal').hidden);
     if (!$('cal').hidden) showDepthInfo();
   });
-  $('timesBtn').addEventListener('click', () => {
-    boardsOn = !boardsOn;
-    $('timesBtn').classList.toggle('on', boardsOn);
-    $('boards').hidden = !boardsOn;
-    $('dockWrap').hidden = !boardsOn;
-  });
+  $('mapBtn').addEventListener('click', () => setMap(!mapOn));
   // --- destination: "Where to?" -----------------------------------------------------------
   const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
   let dest: { name: string; label: string; ids: Set<string> } | null = null;
@@ -699,6 +801,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       boards.place(camera, content);
     }
 
+    if (mapOn) placeMapCam();
     // trains within range
     current = engine.update();
     inRange = 0;
@@ -706,7 +809,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const d = Math.hypot(pos.x - camLocal.east, -pos.z - camLocal.north);
       if (d < RANGE_M) inRange++;
       // your trains (to the destination) stay visible further out, so you can watch them coming
-      const ok = d < RANGE_M || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
+      const ok = d < (mapOn ? MAP_RANGE_M : RANGE_M) || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
       return ok;
     });
     // tunnels thin out and fade with distance (shader), hidden only once fully faded
@@ -715,17 +818,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       c.mesh.visible = Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) - c.radius < (tunnels.fade?.end ?? RANGE_M);
     }
     for (const m of stations.markers) {
-      m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < RANGE_M + 100;
+      m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < (mapOn ? MAP_RANGE_M : RANGE_M) + 100;
     }
 
     updatePointers();
+    if (mapOn) updateMap();
 
     const now = performance.now();
     if (now - lastSlow > 1000) {
       lastSlow = now;
       slowUpdate();
     }
-    renderer.render(scene, camera);
+    renderer.render(scene, mapOn ? mapCam : camera);
   });
 
   function slowUpdate() {
@@ -794,7 +898,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let nearby: { c: Complex; d: number }[] = [];
   let lastNearby = 0;
   function updatePointers() {
-    if (!boardsOn) {
+    if (!boardsOn || mapOn) {
       ptrRoot.hidden = true;
       return;
     }
@@ -921,6 +1025,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** every frame: which boards to show for the current view direction */
   function pickBoards() {
     boardNames.clear();
+    if (mapOn) {
+      // the map shows where stations are; only your own station's board stays (docked)
+      if (hereComplex) boardNames.add(hereComplex.name);
+      boards.show(boardNames);
+      return;
+    }
     if (hereComplex) {
       // your own station's board is docked at the bottom
       boardNames.add(hereComplex.name);
