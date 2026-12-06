@@ -30,7 +30,10 @@ export interface GpsThresholds {
   recoverCount: number;
 }
 
-export const DEFAULT_GPS: GpsThresholds = { goodAccuracy: 30, lostAfterMs: 20_000, recoverCount: 2 };
+// lost after 10 s without a good fix (was 20 s): losing GPS is how the app knows you've gone
+// down into a station, so it should switch about when you reach the bottom of the stairs. A
+// short dropout in the street (under a bridge) can trip it; two good fixes switch back.
+export const DEFAULT_GPS: GpsThresholds = { goodAccuracy: 30, lostAfterMs: 10_000, recoverCount: 2 };
 
 export class GpsMonitor {
   private last: RawFix | null = null;

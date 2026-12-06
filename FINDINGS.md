@@ -1206,6 +1206,28 @@ Otherwise losing GPS just pauses your position, as before ("frozen" mode).
   - 100 m east or north of the entrance, or 40 m to the side of the platform: no.
 - Tapping "I'm on a platform" still finds a station within 400 m (you're telling it).
 
+### Station mode starts on GPS loss itself (2026-12-06, replaces the 20 m rule above)
+
+Your call: base it on GPS loss alone. That's the one thing we can measure reliably: it drops
+when you go down the stairs. Above-ground stations keep GPS, so they keep the AR view. Only
+underground, where AR becomes useless, does the app switch.
+
+- **Lost:** no good fix (≤30 m accuracy) for 10 s. It was 20 s; shortened so the switch comes
+  about when you reach the bottom of the stairs.
+- **Which station:**
+  1. the one whose entrance (20 m) or platform you were at, from the rule above, which is the
+     most precise;
+  2. else the nearest underground station within 500 m of the last good fix.
+  With none in reach (you've lost GPS inside a building somewhere), the position is just held
+  as before.
+- **Back:** two good fixes in a row return to the normal view.
+- **Checked** in Chromium: GPS went to 300 m accuracy about 250 m from Münchner Freiheit's
+  entrances. The station view for Münchner Freiheit came up 5 s later (10 s after the last good
+  fix). With good fixes again, the AR view was back within a second.
+- **Trade-off:** a short dropout in the street (under a bridge, a deep street canyon) can now
+  bring up the timetable of the nearest underground station for a moment. That's harmless, and
+  GPS returning switches back.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass

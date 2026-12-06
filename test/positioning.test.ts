@@ -6,14 +6,14 @@ import { net } from './fixtures/network.ts';
 const fix = (acc: number, t: number) => ({ lat: 48.1, lon: 11.5, acc, t });
 
 describe('GpsMonitor', () => {
-  it('good, then weak when accuracy degrades, then lost after 20 s without a good fix', () => {
+  it('good, then weak when accuracy degrades, then lost after 10 s without a good fix', () => {
     const m = new GpsMonitor();
     m.add(fix(8, 0));
     expect(m.state(0)).toBe('good');
     m.add(fix(65, 5_000)); // Wi-Fi fallback on the stairs
     expect(m.state(5_000)).toBe('weak');
-    expect(m.state(19_999)).toBe('weak');
-    expect(m.state(20_000)).toBe('lost');
+    expect(m.state(9_999)).toBe('weak');
+    expect(m.state(10_000)).toBe('lost');
   });
 
   it('becomes lost when fixes stop arriving entirely', () => {

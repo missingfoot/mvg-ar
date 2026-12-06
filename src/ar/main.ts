@@ -61,6 +61,8 @@ const BOARD_RANGE_M = 1500;
 const PLAN_WALK_M = 1500;
 /** an address this close (straight line): just walk, no U-Bahn */
 const WALK_ONLY_M = 700;
+/** GPS lost: the nearest underground station within this of the last good fix is where you went down */
+const LOST_GPS_STATION_M = 500;
 /** your route's tube on the map: wide enough to read at a city-wide zoom */
 const ROUTE_MAP_RADIUS_M = 9;
 /** this close to an address destination counts as there (GPS is good to ~10-30 m in streets) */
@@ -1646,8 +1648,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!fake && !locked) {
       if (gpsState === 'lost' && posMode === 'gps' && monitor.lastGood) {
         const g = monitor.lastGood;
-        // only if you went down at an entrance or stood over the platform (not just nearby)
-        const p = platformEnteredAt(engine.net, data.entrances, g.lat, g.lon);
+        // Lost GPS = gone underground (above-ground stations keep GPS). Which station: the one
+        // whose entrance or platform you were at, else the nearest underground one; with none
+        // within reach (you're in a building somewhere), just hold the position.
+        const p = platformEnteredAt(engine.net, data.entrances, g.lat, g.lon) ?? findPlatform(engine.net, g.lat, g.lon, LOST_GPS_STATION_M);
         if (p) enterPlatform(p, false);
         else enterFrozen();
       } else if (gpsState === 'good' && posMode !== 'gps' && !manualPlatform) {
