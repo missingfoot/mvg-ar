@@ -48,7 +48,7 @@ its foundations.
 |---|---|---|---|---|
 | Q1 | "Leave in 5 min" in the journey summary when you walk to the first station | XS | 7b | ✅ done |
 | Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | ✅ done |
-| Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | – |
+| Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | ✅ done |
 | Q4 | Depth cues outdoors: a shaft line from each nearby station down to its platform (backlog 4) | S | – | – |
 | G1 | Track path between two stations (`routePath`); your route drawn along the tunnels, map and camera | M | 7b | – |
 | G2 | Track direction at your train's position (from G1), for a heading that ignores the compass | S | G1, 7c | – |
@@ -1076,6 +1076,20 @@ data.
 - **Arrived:** within 60 m of an address, or at the station for a station destination (not while
   riding), it says "You've arrived at …" with **Done**, which clears the destination. Nothing
   clears it by itself, in case you're only passing.
+
+### Step-free (Q3, 2026-12-06)
+
+- **Settings › Travel › Step-free** (off by default). With it on, the best exit (7d) is the lift or
+  wheelchair-accessible entrance (OSM `wheelchair=yes`) nearest the place. Lifts are named by
+  direction ("north lift").
+- **None mapped:** if the station has no step-free way out mapped, it falls back to the nearest
+  exit and says "(no step-free exit mapped)". OSM lift coverage in Munich is good but not
+  complete.
+- **Example:** at Giselastraße, step-free picks the one wheelchair entrance, the north exit, over
+  the nearer north-east stairs.
+- Lifts are also used without the switch when a station has nothing but lifts mapped.
+- **Not yet:** the planner doesn't avoid stations without lifts, and changes between platforms
+  aren't checked for step-free access.
 
 ## Open questions / next steps
 

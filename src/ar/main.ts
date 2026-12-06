@@ -15,6 +15,7 @@ import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/in
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
 import { LAYERS, loadLayers, saveLayers, type LayerKey } from './layers.ts';
+import { loadPrefs, PREFS, savePrefs } from './prefs.ts';
 import { addRecent, loadRecents, removeRecent, saveRecents, type Recent } from '../core/recents.ts';
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
 import { bestExit, type ExitAdvice } from '../core/exits.ts';
@@ -1126,6 +1127,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
   // best exit (7d): the entrance nearest the place, and which end of the train to ride in
   let exitAdv: ExitAdvice | null = null;
+  const prefs = loadPrefs();
   function exitFor(r: { to: string; toName: string; prevTo: string }, place: { east: number; north: number }) {
     const ids = idsOf(r.toName);
     const at = stationById.get(r.to);
@@ -1137,7 +1139,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       place,
       geoToLocal(at.lat, at.lon),
       prev ? geoToLocal(prev.lat, prev.lon) : null,
-      r.toName,
+      { stationName: r.toName, stepFree: prefs.stepFree },
     );
   }
   const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
@@ -1190,7 +1192,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const walkEnd = Math.round(plan.walkEndSec / 60);
     if (exitAdv) {
       const end = exitAdv.trainEnd && exitAdv.trainEnd !== 'middle' ? `, ${exitAdv.trainEnd} of train` : '';
-      parts.push(` · ${/exit$/.test(exitAdv.name) ? exitAdv.name : `exit ${exitAdv.name}`}${end}`);
+      const what = /(exit|lift)$/.test(exitAdv.name) ? exitAdv.name : `exit ${exitAdv.name}`;
+      const noStepFree = prefs.stepFree && !exitAdv.stepFree ? ' (no step-free exit mapped)' : '';
+      parts.push(` · ${what}${end}${noStepFree}`);
     }
     if (walkEnd >= 2) parts.push(` · 🚶 ${walkEnd} min`);
     const t = document.createElement('span');
@@ -1352,6 +1356,21 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   $('settings').addEventListener('click', (e) => {
     if (e.target === $('settings')) showSettings(false); // tap outside the card
   });
+  for (const pr of PREFS) {
+    const row = document.createElement('label');
+    row.className = 'layer';
+    row.innerHTML = '<div class="lt"><b></b><small></small></div><span class="switch"><input type="checkbox" /><span></span></span>';
+    row.querySelector('b')!.textContent = pr.title;
+    row.querySelector('small')!.textContent = pr.hint;
+    const input = row.querySelector('input')!;
+    input.checked = prefs[pr.key];
+    input.addEventListener('change', () => {
+      prefs[pr.key] = input.checked;
+      savePrefs(prefs);
+      planFor = ''; // re-plan (and pick the exit again)
+    });
+    $('prefList').append(row);
+  }
   for (const l of LAYERS) {
     const row = document.createElement('label');
     row.className = 'layer';

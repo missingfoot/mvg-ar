@@ -35,9 +35,18 @@ describe('best exit', () => {
     expect(bestExit([north], local, { east: 0, north: 300 }, station, { east: 0, north: 1000 })!.trainEnd).toBe('back');
   });
 
-  it('no direction: no train end; no entrances: nothing', () => {
+  it('no direction: no train end; only a lift: the lift', () => {
     expect(bestExit([north], local, { east: 0, north: 300 }, station, null)!.trainEnd).toBeNull();
-    expect(bestExit([lift], local, { east: 0, north: 300 }, station, south)).toBeNull();
+    expect(bestExit([lift], local, { east: 0, north: 300 }, station, south)).toMatchObject({ name: 'north lift', stepFree: true });
+    expect(bestExit([], local, { east: 0, north: 300 }, station, south)).toBeNull();
+  });
+
+  it('step-free: a lift or a wheelchair entrance, else any with stepFree false', () => {
+    const wc = ent('w', -40, 10, { wheelchair: true });
+    const opts = { stepFree: true };
+    expect(bestExit([north, southEnt, lift], local, { east: 0, north: 300 }, station, south, opts)).toMatchObject({ name: 'north lift', stepFree: true });
+    expect(bestExit([north, wc], local, { east: 0, north: 300 }, station, south, opts)).toMatchObject({ entrance: { id: 'w' }, stepFree: true });
+    expect(bestExit([north, southEnt], local, { east: 0, north: 300 }, station, south, opts)).toMatchObject({ entrance: { id: 'n' }, stepFree: false });
   });
 
   it('keeps only names that say where the exit leads', () => {

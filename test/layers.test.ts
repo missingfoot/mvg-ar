@@ -22,3 +22,15 @@ describe('layers', () => {
     expect(loadLayers(s).airport).toBe(true);
   });
 });
+
+import { loadPrefs, savePrefs } from '../src/ar/prefs.ts';
+describe('travel prefs', () => {
+  it('start off, round-trip, ignore junk', () => {
+    const s = mem();
+    expect(loadPrefs(s).stepFree).toBe(false);
+    savePrefs({ stepFree: true }, s);
+    expect(loadPrefs(s).stepFree).toBe(true);
+    s.setItem('mvg-ar.prefs', '{bad');
+    expect(loadPrefs(s).stepFree).toBe(false);
+  });
+});
