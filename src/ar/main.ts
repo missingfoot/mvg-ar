@@ -1083,7 +1083,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       planFor = '';
       return renderPlan();
     }
-    if (planFor === dest.label && Math.abs(now - planAt) < 20_000) return;
+    // (re-drawn every second: "leave in 3 min" counts down)
+    if (planFor === dest.label && Math.abs(now - planAt) < 20_000) return renderPlan();
     // on the train the plan stays as it was (your position doesn't move underground)
     if (ride && plan) return renderPlan();
     planFor = dest.label;
@@ -1156,7 +1157,14 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // 🚶 5 min · [U6] Münchner Freiheit › [U3] Olympiazentrum · 09:28
     const parts: (string | HTMLElement)[] = [];
     const walkMin = Math.round(plan.walkStartSec / 60);
-    if (walkMin >= 2) parts.push(`🚶 ${walkMin} min to ${plan.rides[0].fromName} · `);
+    if (walkMin >= 2) {
+      // when to set off: the walk plus the train's departure (glance, don't do the sum)
+      const leaveIn = Math.round((plan.leaveMs - (engine.clock.now() + engine.leadMs)) / 60_000);
+      const leave = document.createElement('b');
+      leave.className = leaveIn <= 1 ? 'pl now' : 'pl';
+      leave.textContent = leaveIn <= 0 ? 'Leave now' : `Leave in ${leaveIn} min`;
+      parts.push(leave, ` · 🚶 ${walkMin} min to ${plan.rides[0].fromName} · `);
+    }
     plan.rides.forEach((r, i) => {
       const badge = document.createElement('span');
       badge.className = 'pb';

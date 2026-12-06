@@ -42,6 +42,21 @@ its foundations.
 | 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | `src/core/pins.ts` | ✅ done |
 | 11 | Tap a station or train in the camera (or on the map) for a short card about it | M | – | `src/core/identify.ts` | ✅ done |
 
+**Next, in order (2026-12-06): quick wins first, then groundwork, then the big ones it leads to.**
+
+| # | What | Size | Needs | Status |
+|---|---|---|---|---|
+| Q1 | "Leave in 5 min" in the journey summary when you walk to the first station | XS | 7b | ✅ done |
+| Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | – |
+| Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | – |
+| Q4 | Depth cues outdoors: a shaft line from each nearby station down to its platform (backlog 4) | S | – | – |
+| G1 | Track path between two stations (`routePath`); your route drawn along the tunnels, map and camera | M | 7b | – |
+| G2 | Track direction at your train's position (from G1), for a heading that ignores the compass | S | G1, 7c | – |
+| B1 | In-train heading: track direction + gyro instead of the compass while riding (backlog 2) | M | G2 | – |
+| B2 | Ride view: the tunnel from inside as a tinted tube you travel through (backlog 1) | L | B1 | – |
+| B3 | Walking directions to and from stations (street routing) | L | – | – |
+| B4 | Following your train above ground too (GPS + timetable) | M | 7c | – |
+
 Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
 centre stations):
 - **Short trip:** another pattern of the same line and direction continues past this trip's last
