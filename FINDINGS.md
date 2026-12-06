@@ -215,6 +215,11 @@ switches to a 3D overview (the button then reads "Camera" to go back):
   convention). You stay at the centre with your cone pointing up the screen, and the world turns
   around you as you turn. The map heading follows the phone with a little extra smoothing. A
   compass (red needle and N) in the top right shows where north is;
+- **tilt follows the phone** (2026-12-06, your feedback: like standing over a real map). The map
+  camera looks down at the phone's own angle: point the phone at the ground for a top-down view,
+  raise it to look across towards the horizon. Limited to 15–88°, smoothed. The camera also comes
+  closer as you raise the phone (40 % of the distance at 15°), so the low view isn't a thin
+  far-away strip. It opens at whatever angle the phone is held;
 - **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
   the platform when you're underground);
 - a ground grid (100 m squares) for scale, station names (destination in green), trains within

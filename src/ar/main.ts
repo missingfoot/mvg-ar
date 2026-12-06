@@ -32,8 +32,11 @@ const ENTRANCE_RANGE_M = 300;
 const MAP_RANGE_M = 1500;
 /** map view: half of what fits across the screen, metres; the camera distance follows from it */
 const MAP_HALF_WIDTH_M = 700;
-/** map view: camera looks down at this angle */
+/** map view: camera looks down at this angle when it opens; then it follows the phone's tilt */
 const MAP_TILT_DEG = 55;
+/** ...within these limits (15° = looking across towards the horizon, 88° = straight down) */
+const MAP_TILT_MIN_DEG = 15;
+const MAP_TILT_MAX_DEG = 88;
 /** boards show for stations this close; the same as the arrows, so every arrow leads to a board */
 const BOARD_RANGE_M = 1500;
 /** stations within this angle of the view direction get a countdown board */
@@ -268,13 +271,24 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const mapWorld = new THREE.Vector3();
   /** heading the map is turned to (follows the phone, smoothed), degrees */
   let mapHeading = 0;
+  /** angle the map camera looks down at (follows the phone's tilt, smoothed), degrees */
+  let mapTilt = MAP_TILT_DEG;
+  const tmpDir = new THREE.Vector3();
   /** each frame in map mode, before trains are placed: the overview camera follows you */
   function placeMapCam() {
     pivot.updateMatrixWorld(true);
     mapCam.aspect = innerWidth / innerHeight;
     // far enough that MAP_HALF_WIDTH_M fits either side on a narrow portrait screen
-    const dist = MAP_HALF_WIDTH_M / (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
-    const tilt = THREE.MathUtils.degToRad(MAP_TILT_DEG);
+    let dist = MAP_HALF_WIDTH_M / (Math.tan(THREE.MathUtils.degToRad(mapCam.fov / 2)) * mapCam.aspect);
+    // tilt follows the phone, like looking at a map on a table: phone pointed at the ground = straight
+    // down, raised towards the horizon = looking across. Clamped so it never goes flat or flips.
+    camera.getWorldDirection(tmpDir);
+    const phoneDown = -THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(tmpDir.y, -1, 1)));
+    const want = THREE.MathUtils.clamp(phoneDown, MAP_TILT_MIN_DEG, MAP_TILT_MAX_DEG);
+    mapTilt += (want - mapTilt) * 0.2;
+    const tilt = THREE.MathUtils.degToRad(mapTilt);
+    // nearer when looking across, so the low view isn't a thin strip far away
+    dist *= 0.4 + 0.6 * (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG);
     // heading-up, like a car sat-nav: the camera stays behind you, so the world turns around you.
     // A little extra smoothing on top of the sensor's, so the map doesn't shiver.
     const diff = ((headingDeg - mapHeading + 540) % 360) - 180;
