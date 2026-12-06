@@ -35,6 +35,8 @@ const MARQUEE_PAUSE_S = 2;
 const FLOATING_ROWS = 5;
 /** keep floating boards below the status badges at the top, px */
 const TOP_MARGIN = 52;
+/** a board stacked behind another shows this much of itself (its header) above it, px */
+const PEEK = 34;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
   const e = document.createElement(tag);
@@ -80,6 +82,11 @@ class Board {
   pos: THREE.Vector3 | null = null;
   /** set by place(): some of the board is on screen */
   onScreen = false;
+  /** metres to the station (floating boards are layered nearest on top) */
+  distance = Infinity;
+  /** set by place(): screen box, for overlap */
+  box = { l: 0, t: 0, r: 0, b: 0 };
+  x = 0;
 
   constructor(
     readonly id: string,
@@ -96,6 +103,7 @@ class Board {
     setText(this.distEl, c.distance === undefined ? '' : formatDistance(c.distance));
     this.distEl.classList.toggle('near', !!c.nearest);
     this.pos = c.pos;
+    this.distance = c.distance ?? Infinity;
     const dest = c.dest && c.dest.name !== c.name ? c.dest : null;
     // with a destination, trains that go there come first
     const goes = (g: ArrivalGroup) => (dest ? g.arrivals.some((a) => reaches(a, dest.ids)) : false);
@@ -224,6 +232,8 @@ class Board {
 export class DomBoards {
   private boards = new Map<string, Board>();
   private shown = new Set<string>();
+  /** board tapped to the front (until it goes away or another is tapped) */
+  private front: string | null = null;
   private v = new THREE.Vector3();
 
   constructor(
@@ -247,6 +257,9 @@ export class DomBoards {
       if (!b) {
         b = new Board(w.id, this.colourOf, this.describe);
         this.boards.set(w.id, b);
+        const id = w.id;
+        // tap a board that's behind another to bring it forward
+        b.root.addEventListener('pointerdown', () => (this.front = id));
       }
       const docked = w.pos === null;
       const parent = docked ? this.dock : this.floatRoot;
@@ -301,9 +314,38 @@ export class DomBoards {
       const x = ((v.x + 1) / 2) * W;
       const bw = b.root.offsetWidth;
       b.onScreen = x + bw / 2 > 0 && x - bw / 2 < W;
+      const yb = Math.max(bh + TOP_MARGIN, ((1 - v.y) / 2) * H);
+      b.box = { l: x - bw / 2, r: x + bw / 2, t: yb - bh, b: yb };
+      b.x = x;
       const y = Math.max(bh + TOP_MARGIN, ((1 - v.y) / 2) * H);
       b.root.style.visibility = '';
       b.root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     }
+    this.layer();
+  }
+
+  /**
+   * Stacked like cards: the nearest station on top (or the one you tapped), and a board that's
+   * partly hidden behind another is see-through, so you can tell there's one there.
+   */
+  private layer() {
+    const vis = [...this.boards.values()].filter((b) => b.pos && !b.root.hidden && b.onScreen);
+    if (this.front && !vis.some((b) => b.id === this.front)) this.front = null;
+    vis.sort((a, b) => Number(b.id === this.front) - Number(a.id === this.front) || a.distance - b.distance);
+    const hit = (p: Board['box'], q: Board['box']) => p.l < q.r && q.l < p.r && p.t < q.b && q.t < p.b;
+    vis.forEach((b, i) => {
+      const z = String(vis.length - i);
+      if (b.root.style.zIndex !== z) b.root.style.zIndex = z;
+      const over = vis.slice(0, i).filter((f) => hit(f.box, b.box));
+      b.root.classList.toggle('behind', over.length > 0);
+      if (!over.length) return;
+      // lift it so its header peeks out above the boards in front, like stacked cards
+      const top = Math.max(TOP_MARGIN, Math.min(...over.map((f) => f.box.t)) - PEEK);
+      if (top < b.box.t) {
+        const h = b.box.b - b.box.t;
+        b.box = { ...b.box, t: top, b: top + h };
+        b.root.style.transform = `translate(${b.x.toFixed(1)}px, ${(top + h).toFixed(1)}px) translate(-50%, -100%)`;
+      }
+    });
   }
 }

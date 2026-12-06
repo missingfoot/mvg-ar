@@ -898,13 +898,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       if (Math.abs(angle) <= cone) cands.push({ name: c.name, angle, d });
     }
     cands.sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle) || a.d - b.d);
-    // up to MAX_BOARDS that don't overlap
-    const picked: typeof cands = [];
-    for (const c of cands) {
-      if (picked.length >= MAX_BOARDS) break;
-      if (picked.some((p) => Math.abs(p.angle - c.angle) < 15)) continue;
-      picked.push(c);
-    }
+    // up to MAX_BOARDS; overlapping ones stack (nearest on top, see DomBoards.layer)
+    const picked = cands.slice(0, MAX_BOARDS);
     for (const p of picked) boardNames.add(p.name);
     boards.show(boardNames);
   }

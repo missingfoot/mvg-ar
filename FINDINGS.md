@@ -57,7 +57,13 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
   move with their station and slide off the sides like a real sign. They're picked from stations
   within the visible width plus half a board plus 6°, so a board is placed just off screen before
   it slides in. Before, a board was clamped to the screen edge and then popped out. Boards are still
-  kept below the top badges. They show at most 5
+  kept below the top badges.
+- **Stacked boards** (2026-12-06, your idea): boards may overlap now; the old "at least 15° apart"
+  rule hid the second board when two stations were nearly in line. Overlapping boards stack like
+  cards:
+  - the nearest station is on top;
+  - a board behind another is see-through (45 %) and lifted so its header peeks out above;
+  - tap it to bring it to the front. It stays there until it goes out of view or you tap another. They show at most 5
   rows, then "+ N more".
 - **Your own station's board** (within 60 m, or in platform mode) is docked at the bottom like a
   departure screen, up to 42 % of the screen height, and scrolls at big interchanges. Before, it
