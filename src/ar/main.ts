@@ -158,11 +158,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let nearestName: string | null = null;
   content.add(tunnels.group, stations.group, trains.group, entrances.group, boards.group);
 
-  const grid = new THREE.GridHelper(200, 20, 0x88aaff, 0x88aaff);
-  (grid.material as THREE.Material).transparent = true;
-  (grid.material as THREE.Material).opacity = 0.18;
-  scene.add(grid);
-
   // --- GPS / fake GPS / underground ---------------------------------------------------------
   // We run our own watchPosition and forward accepted fixes to LocAR via fakeGps(), so we decide
   // which fixes move the camera. Underground, iOS degrades to Wi-Fi/cell fixes (50-1000 m) or
@@ -229,7 +224,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     manualPlatform = manual;
     placeAt(p.east, p.north);
     freezeHeading(monitor.lastGood?.t ?? Date.now());
-    grid.visible = false;
     showBanner();
   };
   const enterFrozen = () => {
@@ -242,7 +236,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     platform = null;
     manualPlatform = false;
     frozenAlpha = null;
-    grid.visible = true;
     showBanner();
     const g = monitor.lastGood;
     if (g && !fake && !locked) locar.fakeGps(g.lon, g.lat, null, g.acc);
@@ -434,8 +427,6 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     pivot.position.set(camera.position.x, 0, camera.position.z);
     pivot.rotation.y = THREE.MathUtils.degToRad(-cal.heading);
     content.position.set(originWorld[0] - camera.position.x, cal.vertical, originWorld[1] - camera.position.z);
-    grid.position.y = 0;
-    grid.position.set(Math.round(camera.position.x / 10) * 10, 0, Math.round(camera.position.z / 10) * 10);
 
     // compass heading of the view direction (for HUD and interest cone)
     camera.getWorldDirection(tmp);

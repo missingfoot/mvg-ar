@@ -215,7 +215,7 @@ a real iPhone.** The first real-device test should check heading accuracy, FOV a
   sensor side (26 mm-equivalent, 4:3), and LocAR then corrects for `object-fit: cover` cropping. There's a FOV slider
   (35–80°) because this varies by model and isn't verified yet.
 - **Range:** tunnels are built in 150 m chunks; only chunks and trains within 500 m are shown.
-- **Depth lines** run from each train up to ground level. There's also a faint ground grid that follows the user.
+- **Depth lines** run from each train up to ground level. (The faint ground grid that followed the user was removed on 2026-12-06: distracting, and the camera image already shows the ground.)
 - **Live polling in AR** uses the grid/cone area of interest: 5 stations, plus up to 3 sticky. In tests it picked
   Marienplatz, Odeonsplatz, Karlsplatz, Lehel and similar when standing at Marienplatz.
 - **Fake GPS:** Marienplatz, Odeonsplatz, Sendlinger Tor, Münchner Freiheit (coordinates from the OSM station nodes),
