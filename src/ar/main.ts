@@ -19,7 +19,8 @@ import type { Train } from '../core/trains.ts';
 import { describeArrival, RouteIndex } from '../core/route.ts';
 import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
-import { BoardLayer, EntranceLayer } from '../render/entrances.ts';
+import { EntranceLayer } from '../render/entrances.ts';
+import { DomBoards, type BoardContent } from './boards.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
@@ -166,7 +167,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   // next stop, "via Marienplatz", short trips: what a visitor needs to pick the right train
   const routes = new RouteIndex(data.schedule.patterns);
   const nameOf = (id: string) => stationById.get(id)?.name ?? '';
-  const boards = new BoardLayer(colourOf, (a, here) => describeArrival(a, routes, nameOf, here));
+  const boards = new DomBoards($('boards'), $('dock'), colourOf, (a, here) => describeArrival(a, routes, nameOf, here));
+  /** Departures button: boards and station arrows on/off */
+  let boardsOn = true;
   const stationInfo = (id: string) => {
     const st = stationById.get(id);
     return { name: st?.name ?? '', lines: st?.lines ?? [] };
@@ -200,7 +203,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const boardNames = new Set<string>();
   /** nearest station (other than the one you're at): green arrow, green distance on its board */
   let nearestName: string | null = null;
-  content.add(tunnels.group, stations.group, trains.group, entrances.group, boards.group);
+  content.add(tunnels.group, stations.group, trains.group, entrances.group);
 
   // --- GPS / fake GPS / underground ---------------------------------------------------------
   // We run our own watchPosition and forward accepted fixes to LocAR via fakeGps(), so we decide
@@ -467,8 +470,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!$('cal').hidden) showDepthInfo();
   });
   $('timesBtn').addEventListener('click', () => {
-    boards.group.visible = !boards.group.visible;
-    $('timesBtn').classList.toggle('on', boards.group.visible);
+    boardsOn = !boardsOn;
+    $('timesBtn').classList.toggle('on', boardsOn);
+    $('boards').hidden = !boardsOn;
+    $('dockWrap').hidden = !boardsOn;
   });
   // developer tools (HUD, GPS lock, calibration, depth log) live behind "Advanced"
   $('advBtn').addEventListener('click', () => {
@@ -566,8 +571,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     content.updateMatrixWorld(true);
     content.worldToLocal(camContent.copy(camWorld));
     entrances.update(camContent, ENTRANCE_RANGE_M, camera.fov, stationInfo);
-    if (boards.group.visible) pickBoards();
-    boards.rescale(camContent, camera.fov);
+    if (boardsOn) {
+      pickBoards();
+      camera.updateMatrixWorld();
+      boards.place(camera, content);
+    }
 
     // trains within range
     current = engine.update();
@@ -617,7 +625,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const sel = selectStations(idx, { ...camLocal, headingDeg }, Date.now(), memory, { ...DEFAULT_INTEREST, budget: 5 });
     engine.live.setStations(sel.selection.map((s) => s.globalId));
 
-    if (boards.group.visible) updateBoards();
+    if (boardsOn) updateBoards();
 
     const dataMode = engine.mode;
     $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;
@@ -663,7 +671,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let nearby: { c: Complex; d: number }[] = [];
   let lastNearby = 0;
   function updatePointers() {
-    if (!boards.group.visible) {
+    if (!boardsOn) {
       ptrRoot.hidden = true;
       return;
     }
@@ -709,13 +717,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   }
 
   /**
-   * Countdown boards. Once a second every station within BOARD_RANGE_M gets its board drawn (up to
-   * BOARD_POOL); which of them are shown is decided every frame from where you're looking
-   * (pickBoards), so a board is there the moment you pan to it.
+   * Departure boards (HTML, see boards.ts). Once a second every station within BOARD_RANGE_M gets
+   * its board filled in (up to BOARD_POOL); which are shown is decided every frame from where
+   * you're looking (pickBoards), so a board is there the moment you pan to it.
    */
   const boardPool: { c: Complex; d: number }[] = [];
   function updateBoards() {
-    const wanted: Parameters<BoardLayer['update']>[0] = [];
+    const wanted: BoardContent[] = [];
     const now = engine.clock.now();
     const arrivalsAt = (c: Complex) =>
       c.ids.flatMap((id) => engine.arrivals(id)).sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
@@ -729,7 +737,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
     }
     hereComplex = here;
-    if (here) wanted.push({ id: here.name, name: here.name, pos: inFront(), groups: arrivalsAt(here), distance: distTo(here), nearest: false });
+    // your own station: docked at the bottom of the screen, like a departure screen
+    if (here) wanted.push({ id: here.name, name: here.name, pos: null, groups: arrivalsAt(here) });
     boardPool.length = 0;
     if (!here) {
       const near = complexes
@@ -750,29 +759,26 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         });
       }
     }
-    boards.update(wanted, camContent, camera.fov, now);
+    boards.update(wanted, now);
     pickBoards();
-  }
-  /** 15 m in front of you, bottom edge ~15° below eye level so the board is centred when you hold the phone level (your own station) */
-  function inFront() {
-    const h = THREE.MathUtils.degToRad(headingDeg);
-    return new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 2.5, camContent.z - Math.cos(h) * 15);
   }
   /** every frame: which boards to show for the current view direction */
   function pickBoards() {
     boardNames.clear();
     if (hereComplex) {
-      // your own station's board stays in front of you as you turn
-      boards.show(new Set([hereComplex.name]));
-      boards.place(hereComplex.name, inFront());
+      // your own station's board is docked at the bottom
       boardNames.add(hereComplex.name);
+      boards.show(boardNames);
       return;
     }
+    // stations within the visible width (plus a margin, so a board is ready as it comes into view)
+    const hFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+    const cone = Math.min(BOARD_CONE_DEG, hFov / 2 + 6);
     const cands: { name: string; angle: number; d: number }[] = [];
     for (const { c, d } of boardPool) {
       const bearing = (THREE.MathUtils.radToDeg(Math.atan2(c.east - camLocal.east, c.north - camLocal.north)) + 360) % 360;
       const angle = angleDiff(bearing, headingDeg);
-      if (Math.abs(angle) <= BOARD_CONE_DEG) cands.push({ name: c.name, angle, d });
+      if (Math.abs(angle) <= cone) cands.push({ name: c.name, angle, d });
     }
     cands.sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle) || a.d - b.d);
     // up to MAX_BOARDS that don't overlap

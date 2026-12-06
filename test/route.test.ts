@@ -46,11 +46,13 @@ describe('route ahead', () => {
       nextStop: 'Marienplatz',
       centre: '',
       shortOf: 'Garching',
+      calling: ['Marienplatz', 'Studentenstadt', 'Fröttmaning'],
     });
     expect(describeArrival(arr('U6', 1, ['b', 'a']), routes, nameOf, 'Studentenstadt')).toEqual({
       nextStop: 'Fröttmaning',
       centre: 'away from centre',
       shortOf: null,
+      calling: ['Fröttmaning', 'Garching'],
     });
     // at Marienplatz itself, Marienplatz isn't "via"; and a central next stop needs no hint
     expect(describeArrival(arr('U6', 0, ['c', 'm', 'k']), routes, nameOf, 'Garching').centre).toBe('via Marienplatz');

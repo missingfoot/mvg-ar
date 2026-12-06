@@ -44,6 +44,8 @@ export interface ArrivalInfo {
   centre: string;
   /** full end of the line (name) if this train stops short of it */
   shortOf: string | null;
+  /** names of the stops after this station, in order (last = where the train ends) */
+  calling: string[];
 }
 
 export function describeArrival(a: Arrival, routes: RouteIndex, nameOf: (id: string) => string, hereName: string): ArrivalInfo {
@@ -56,6 +58,7 @@ export function describeArrival(a: Arrival, routes: RouteIndex, nameOf: (id: str
     nextStop: names[0] ?? '',
     centre: via ? (via === names[0] ? '' : `via ${via}`) : names.length ? 'away from centre' : '',
     shortOf: full ? nameOf(full) : null,
+    calling: names,
   };
 }
 

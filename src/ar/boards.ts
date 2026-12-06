@@ -1,0 +1,256 @@
+/**
+ * Departure boards as HTML over the camera view (not textures in the 3D scene): Safari draws the
+ * text, so it is sharp at any size, the "Calling at" marquee is a CSS animation (no work per
+ * frame), and the boards can be tapped later.
+ *
+ * - Floating boards hang over stations you look towards; their screen position follows the
+ *   station's 3D anchor every frame (projected through the camera).
+ * - Your own station's board (when you're at or under one) is docked at the bottom of the screen,
+ *   like a departure screen, and scrolls when a big interchange has many rows.
+ *
+ * Rows are updated in place (keyed by line and direction), so marquees don't restart every second.
+ */
+import * as THREE from 'three';
+import { joinLines, sharedPlatforms, type ArrivalInfo } from '../core/route.ts';
+import { countdown, type Arrival, type ArrivalGroup } from '../core/trains.ts';
+import { formatDistance } from '../render/labels.ts';
+
+export interface BoardContent {
+  id: string;
+  name: string;
+  groups: ArrivalGroup[];
+  distance?: number;
+  nearest?: boolean;
+  /** anchor in the content frame; null = docked at the bottom (your own station) */
+  pos: THREE.Vector3 | null;
+}
+
+/** marquee speed, px per second, and pause on the first stop before it starts moving */
+const MARQUEE_PX_S = 45;
+const MARQUEE_PAUSE_S = 2;
+/** floating boards show at most this many rows (the docked one shows all) */
+const FLOATING_ROWS = 5;
+/** keep floating boards below the status badges at the top, px */
+const TOP_MARGIN = 52;
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const setText = (e: HTMLElement, t: string) => {
+  if (e.textContent !== t) e.textContent = t;
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "Calling at A, B, C and D", led by the centre hint ("Via Marienplatz · …") */
+export function callingText(info: ArrivalInfo): string {
+  const c = info.calling;
+  if (!c.length) return '';
+  const list = c.length === 1 ? c[0] : `${c.slice(0, -1).join(', ')} and ${c[c.length - 1]}`;
+  return `${info.centre ? `${cap(info.centre)} · ` : ''}Calling at ${list}`;
+}
+
+interface Row {
+  root: HTMLElement;
+  badge: HTMLElement;
+  head: HTMLElement;
+  cd: HTMLElement;
+  box: HTMLElement;
+  track: HTMLElement;
+  then: HTMLElement;
+  short: HTMLElement;
+  calling: string;
+  anim: Animation | null;
+}
+
+class Board {
+  readonly root = el('div', 'board');
+  private nameEl = el('span', 'bn');
+  private distEl = el('span', 'bd');
+  private rowsEl = el('div', 'rows');
+  private notesEl = el('div', 'notes');
+  private more = el('div', 'more');
+  private rows = new Map<string, Row>();
+  pos: THREE.Vector3 | null = null;
+
+  constructor(
+    readonly id: string,
+    private colourOf: (line: string) => string,
+    private describe: (a: Arrival, hereName: string) => ArrivalInfo,
+  ) {
+    const head = el('div', 'bh');
+    head.append(el('span', 'u', 'U'), this.nameEl, this.distEl);
+    this.root.append(head, this.rowsEl, this.more, this.notesEl);
+  }
+
+  set(c: BoardContent, now: number, maxRows: number) {
+    setText(this.nameEl, c.name);
+    setText(this.distEl, c.distance === undefined ? '' : formatDistance(c.distance));
+    this.distEl.classList.toggle('near', !!c.nearest);
+    this.pos = c.pos;
+    const groups = c.groups.slice(0, maxRows);
+    const keys = new Set<string>();
+    groups.forEach((g, i) => {
+      const key = `${g.line}|${g.dir}`;
+      keys.add(key);
+      let r = this.rows.get(key);
+      if (!r) this.rows.set(key, (r = this.makeRow()));
+      if (this.rowsEl.children[i] !== r.root) this.rowsEl.insertBefore(r.root, this.rowsEl.children[i] ?? null);
+      this.fillRow(r, g, c.name, now);
+    });
+    for (const [key, r] of this.rows) {
+      if (!keys.has(key)) {
+        r.root.remove();
+        this.rows.delete(key);
+      }
+    }
+    if (!groups.length) setText(this.more, 'No trains in the next 30 min');
+    else setText(this.more, c.groups.length > groups.length ? `+ ${c.groups.length - groups.length} more` : '');
+    this.more.hidden = !this.more.textContent;
+    const notes = sharedPlatforms(c.groups).map((l) => `${joinLines(l)} leave from the same platform: check the line number on the train`);
+    const nk = notes.join('|');
+    if (this.notesEl.dataset.k !== nk) {
+      this.notesEl.dataset.k = nk;
+      this.notesEl.replaceChildren(...notes.map((n) => el('div', 'note', n)));
+    }
+  }
+
+  private makeRow(): Row {
+    const root = el('div', 'row-dep');
+    const badge = el('span', 'lb');
+    const main = el('div', 'rm');
+    const head = el('div', 'hs');
+    const box = el('div', 'calling');
+    const track = el('div', 'mq');
+    box.append(track);
+    main.append(head, box);
+    const right = el('div', 'rr');
+    const cd = el('div', 'cd');
+    const then = el('div', 'then');
+    right.append(cd, then);
+    const short = el('div', 'short');
+    root.append(badge, main, right, short);
+    return { root, badge, head, cd, box, track, then, short, calling: '', anim: null };
+  }
+
+  private fillRow(r: Row, g: ArrivalGroup, hereName: string, now: number) {
+    const [a, b] = g.arrivals;
+    setText(r.badge, g.line);
+    r.badge.style.background = this.colourOf(g.line);
+    setText(r.head, a ? `→ ${a.headsign}` : '');
+    const first = a ? countdown(a, now) : '–';
+    setText(r.cd, first);
+    r.cd.className = `cd${first === 'now' ? ' now' : a?.isLive ? ' live' : ''}`;
+    setText(r.then, [a?.isLive && 'live', b && `then ${countdown(b, now)}`].filter(Boolean).join(' · '));
+    r.then.classList.toggle('live', !!a?.isLive);
+    const info = a ? this.describe(a, hereName) : null;
+    setText(r.short, info?.shortOf ? `Ends here, not at ${info.shortOf}` : '');
+    r.short.hidden = !r.short.textContent;
+    const text = info ? callingText(info) : '';
+    if (text !== r.calling) {
+      r.calling = text;
+      this.setMarquee(r, text);
+    }
+  }
+
+  /** two copies side by side, sliding left by one copy: a seamless loop; static if it fits */
+  private setMarquee(r: Row, text: string) {
+    r.anim?.cancel();
+    r.anim = null;
+    r.track.replaceChildren(el('span', '', text));
+    requestAnimationFrame(() => {
+      if (r.calling !== text) return;
+      if (!r.box.clientWidth) {
+        r.calling = ''; // not laid out yet (board hidden): measure again on the next update
+        return;
+      }
+      if (r.track.scrollWidth <= r.box.clientWidth + 1) return;
+      r.track.append(el('span', '', text));
+      const travel = r.track.scrollWidth / 2; // one copy incl. its trailing gap
+      const move = travel / MARQUEE_PX_S;
+      const total = move + MARQUEE_PAUSE_S;
+      // Web Animations: runs on the compositor, nothing to do per frame
+      r.anim = r.track.animate(
+        [
+          { transform: 'translateX(0)', offset: 0 },
+          { transform: 'translateX(0)', offset: MARQUEE_PAUSE_S / total },
+          { transform: 'translateX(-50%)', offset: 1 },
+        ],
+        { duration: total * 1000, iterations: Infinity },
+      );
+    });
+  }
+}
+
+export class DomBoards {
+  private boards = new Map<string, Board>();
+  private shown = new Set<string>();
+  private v = new THREE.Vector3();
+
+  constructor(
+    private floatRoot: HTMLElement,
+    private dock: HTMLElement,
+    private colourOf: (line: string) => string,
+    private describe: (a: Arrival, hereName: string) => ArrivalInfo,
+  ) {}
+
+  /** once a second: the boards to keep ready (drawn but maybe hidden) and their content */
+  update(wanted: BoardContent[], now: number) {
+    const keep = new Set(wanted.map((w) => w.id));
+    for (const [id, b] of this.boards) {
+      if (!keep.has(id)) {
+        b.root.remove();
+        this.boards.delete(id);
+      }
+    }
+    for (const w of wanted) {
+      let b = this.boards.get(w.id);
+      if (!b) {
+        b = new Board(w.id, this.colourOf, this.describe);
+        this.boards.set(w.id, b);
+      }
+      const docked = w.pos === null;
+      const parent = docked ? this.dock : this.floatRoot;
+      if (b.root.parentElement !== parent) {
+        parent.append(b.root);
+        b.root.classList.toggle('docked', docked);
+        b.root.style.transform = '';
+      }
+      b.set(w, now, docked ? 99 : FLOATING_ROWS);
+      b.root.hidden = !this.shown.has(w.id);
+    }
+    this.dock.hidden = ![...this.boards.values()].some((b) => b.pos === null && !b.root.hidden);
+  }
+
+  /** every frame: which boards are visible */
+  show(ids: Set<string>) {
+    this.shown = ids;
+    for (const [id, b] of this.boards) b.root.hidden = !ids.has(id);
+    this.dock.hidden = ![...this.boards.values()].some((b) => b.pos === null && !b.root.hidden);
+  }
+
+  /** every frame: move floating boards to their station on screen (bottom centre at the anchor) */
+  place(camera: THREE.Camera, content: THREE.Object3D) {
+    const W = this.floatRoot.clientWidth;
+    const H = this.floatRoot.clientHeight;
+    for (const b of this.boards.values()) {
+      if (!b.pos || b.root.hidden) continue;
+      const v = content.localToWorld(this.v.copy(b.pos));
+      v.applyMatrix4(camera.matrixWorldInverse);
+      if (v.z > -1) {
+        b.root.style.visibility = 'hidden'; // behind you
+        continue;
+      }
+      v.applyMatrix4(camera.projectionMatrix);
+      // bottom centre at the station, but kept fully on screen (below the top badges)
+      const bw = b.root.offsetWidth;
+      const bh = b.root.offsetHeight;
+      const x = Math.min(W - bw / 2 - 6, Math.max(bw / 2 + 6, ((v.x + 1) / 2) * W));
+      const y = Math.max(bh + TOP_MARGIN, ((1 - v.y) / 2) * H);
+      b.root.style.visibility = '';
+      b.root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+  }
+}

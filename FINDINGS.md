@@ -21,7 +21,7 @@ its foundations.
 | # | Item | Size | Needs | Lays groundwork for | Status |
 |---|---|---|---|---|---|
 | 1 | Plain language: "5 min" not "5:06", "scheduled" not "timetable"/"simulated", friendlier banner, developer tools behind "Advanced" | XS | – | – | ✅ done |
-| 2 | Boards: where the train goes from here (next stop, "via Marienplatz" / "away from centre"; calling-at marquee in progress) | S | – | **route-ahead helper** (`src/core/route.ts`) | ✅ first version |
+| 2 | Boards: where the train goes from here (scrolling "Calling at …" list led by "Via Marienplatz" / "Away from centre") | S | – | **route-ahead helper** (`src/core/route.ts`) | ✅ done |
 | 3 | Shared-platform warning (U1/U2, U3/U6, U4/U5) | S | route-ahead | – | ✅ done |
 | 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
 | 5 | Ticket tip on first entry (validate before the platform; no gates) | S code, M fact-checking | – | "seen it" tips | – |
@@ -38,6 +38,30 @@ centre stations):
 - **Shared platform:** two lines whose next stop from this station is the same station.
 - **Centre stations** (assumption, picked by hand): Marienplatz, Hauptbahnhof, Odeonsplatz,
   Karlsplatz (Stachus), Sendlinger Tor. No hint is shown when the next stop is itself central.
+
+### Departure boards are HTML now (2026-12-06)
+The boards used to be canvas pictures on sprites in the 3D scene. That's cheap for text that
+changes once a second, but a scrolling line would mean re-sending the whole image to the GPU every
+frame, and the text was blurry up close. Boards are now HTML elements over the camera view
+(`src/ar/boards.ts`):
+- **Floating boards** hang over stations you look towards. Each frame their station anchor is
+  projected through the camera, and the board is kept fully on screen, below the top badges.
+  Up to 2 show at once, picked from stations within the visible width + 6°. They show at most 5
+  rows, then "+ N more".
+- **Your own station's board** (within 60 m, or in platform mode) is docked at the bottom like a
+  departure screen, up to 42 % of the screen height, and scrolls at big interchanges. Before, it
+  hung in the air in front of you.
+- **Rows:**
+  - line badge, destination and countdown;
+  - a scrolling **"Calling at …"** line (the UK station-board idea), led by "Via Marienplatz" or
+    "Away from centre". It pauses 2 s on the next stop, then scrolls at 45 px/s and loops, using
+    the Web Animations API on the compositor: no work per frame;
+  - "then N min" and "live";
+  - a short-trip warning when it applies.
+- Shared-platform warnings sit at the bottom of the board.
+- Rows are updated in place, so marquees don't restart every second. Safari draws the text, so
+  it's sharp and handles ß/ö/ü.
+- **Groundwork:** HTML boards can be tapped, which item 6 and later "tap a station" can build on.
 
 ## Summary so far
 

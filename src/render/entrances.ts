@@ -1,23 +1,14 @@
 /**
  * Station entrances (U sign on a pole) and lifts, each with a dashed link down to the nearest
- * point of its station's platform, plus floating countdown boards above stations.
+ * point of its station's platform. (Departure boards are HTML: src/ar/boards.ts.)
  * All in the local content frame (x = east, y = up, z = south; street level y = 0).
  */
 import * as THREE from 'three';
 import { pointAt, type Network } from '../core/network.ts';
 import { geoToLocal } from '../core/geo.ts';
 import type { EntranceData } from '../core/types.ts';
-import type { Arrival, ArrivalGroup } from '../core/trains.ts';
-import { keepScreenSize, liftSign, StationBoard, textPlate, uSign } from './labels.ts';
-import type { ArrivalInfo } from '../core/route.ts';
+import { keepScreenSize, liftSign, textPlate, uSign } from './labels.ts';
 
-/** board canvas height on screen (fraction of view height) and minimum world height, metres;
- * the canvas is 960 px tall, so this keeps text the same size as the earlier 640 px board at 0.45 / 3.5 */
-const BOARD_FRACTION = 0.675;
-const BOARD_MIN_H = 5.25;
-/** boards taller than this (px) are shrunk, so a big interchange's board stays on screen */
-const BOARD_MAX_DRAWN = 600;
-const shrink = (b: StationBoard) => Math.min(1, BOARD_MAX_DRAWN / Math.max(1, b.drawnHeight));
 
 const POLE_HEIGHT = 2.6;
 /** platform floor above rail (Siemens C2 floor height) */
@@ -137,60 +128,3 @@ export class EntranceLayer {
   }
 }
 
-/** Countdown boards above stations; the caller picks which stations get one. */
-export class BoardLayer {
-  readonly group = new THREE.Group();
-  private boards = new Map<string, StationBoard>();
-
-  constructor(
-    private colourOf: (line: string) => string,
-    private describe?: (a: Arrival, hereName: string) => ArrivalInfo,
-  ) {
-    this.group.name = 'boards';
-  }
-
-  /**
-   * Show boards for `wanted` stations at the given positions (content frame), redrawn with the given
-   * arrivals; others are removed.
-   */
-  update(
-    wanted: { id: string; name: string; pos: THREE.Vector3; groups: ArrivalGroup[]; distance?: number; nearest?: boolean }[],
-    cam: THREE.Vector3,
-    vFov: number,
-    now: number,
-  ) {
-    const keep = new Set(wanted.map((w) => w.id));
-    for (const [id, b] of this.boards) {
-      if (!keep.has(id)) {
-        this.group.remove(b.sprite);
-        b.dispose();
-        this.boards.delete(id);
-      }
-    }
-    for (const w of wanted) {
-      let b = this.boards.get(w.id);
-      if (!b) {
-        b = new StationBoard(w.id, w.name, this.colourOf, this.describe);
-        this.boards.set(w.id, b);
-        this.group.add(b.sprite);
-      }
-      b.draw(w.groups, now, w.distance, w.nearest);
-      b.sprite.position.copy(w.pos);
-      keepScreenSize(b.sprite, b.aspect, Math.max(1, w.pos.distanceTo(cam)), vFov, BOARD_FRACTION * shrink(b), BOARD_MIN_H * shrink(b));
-    }
-  }
-
-  /** show only these boards (by id); the rest stay drawn but hidden */
-  show(ids: Set<string>) {
-    for (const [id, b] of this.boards) b.sprite.visible = ids.has(id);
-  }
-
-  place(id: string, pos: THREE.Vector3) {
-    this.boards.get(id)?.sprite.position.copy(pos);
-  }
-
-  /** keep sizes right every frame (positions/text change once a second) */
-  rescale(cam: THREE.Vector3, vFov: number) {
-    for (const b of this.boards.values()) if (b.sprite.visible) keepScreenSize(b.sprite, b.aspect, Math.max(1, b.sprite.position.distanceTo(cam)), vFov, BOARD_FRACTION * shrink(b), BOARD_MIN_H * shrink(b));
-  }
-}
