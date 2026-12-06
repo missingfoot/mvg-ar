@@ -226,8 +226,10 @@ switches to a 3D overview (the button then reads "Camera" to go back):
   far edge into the horizon. Streets are built once, out to 4.3 km, when the map first needs
   them; that avoids rebuilding while you tilt. Names over 2 km away are dimmer, and names never sit
   under the top badges;
-- **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
-  the platform when you're underground);
+- **you**: a small blue ball with a soft glow that gently breathes (it replaced a flat dot and white
+  ring on 2026-12-06, which read as a big unwieldy circle), plus a 60° view cone that turns with the
+  phone. It sits at your height (on the platform when you're underground) and keeps about the same
+  size on screen;
 - ~~a ground grid~~ (removed 2026-12-06: the streets give place and scale), station names (destination in green), trains within
   1.5 km. Only your train and missed trains keep a label;
 - tunnels fade at the map's edge instead of 250 m out, and are drawn 2.5× thicker;
@@ -800,6 +802,8 @@ and in the map:
 - **Close by:** a pin is hidden within 150 m of the spot.
 - **Layering:** pins are drawn above station names and arrows, but below the top badges and the
   bottom sheet.
+- **The idea:** like a stargazing app, but for a city. Point the phone and it names what's there
+  (stations, trains, the centre, the airport), even through buildings or behind you.
 - **Not handled:** Earth's curvature (about 60 m of drop at 28 km, about 0.1° in view).
 
 ## Open questions / next steps

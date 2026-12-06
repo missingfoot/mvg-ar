@@ -252,12 +252,33 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const you = new THREE.Group();
   const cone = new THREE.Mesh(coneGeom, youMat);
   cone.renderOrder = 10;
-  const dotGeom = new THREE.CircleGeometry(16, 24).rotateX(-Math.PI / 2);
-  const dot = new THREE.Mesh(dotGeom, new THREE.MeshBasicMaterial({ color: '#2f8cff', depthTest: false }));
-  dot.renderOrder = 11;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(16, 22, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }));
-  ring.renderOrder = 11;
-  you.add(cone, dot, ring);
+  // you: a small glowing blue ball (like the "you are here" dot of a sat-nav, but round), standing
+  // on the ground at the tip of the view cone
+  const YOU_R = 9;
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(YOU_R, 24, 16),
+    new THREE.MeshPhongMaterial({ color: '#2f8cff', emissive: '#0b3d91', specular: '#ffffff', shininess: 60, depthTest: false }),
+  );
+  ball.position.y = YOU_R;
+  ball.renderOrder = 12;
+  const glowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!;
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(80,160,255,0.9)');
+    r.addColorStop(0.35, 'rgba(47,140,255,0.45)');
+    r.addColorStop(1, 'rgba(47,140,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthTest: false, depthWrite: false }),
+  );
+  glow.position.y = YOU_R;
+  glow.renderOrder = 11;
+  you.add(cone, glow, ball);
   you.visible = false;
   pivot.add(you);
   // faint streets (OSM), under everything else
@@ -349,6 +370,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     streets.update(camLocal.east, camLocal.north);
     // you: at your height (street, or the platform underground); the cone turns with the phone
     you.position.set(0, camera.position.y - EYE_HEIGHT + 0.5, 0);
+    // the glow breathes gently, so you spot yourself at a glance
+    glow.scale.setScalar(YOU_R * (5.5 + 0.8 * Math.sin(performance.now() / 450)));
     cone.rotation.y = -THREE.MathUtils.degToRad(headingDeg);
     // compass: N points to north on the turned map
     $('mapNorth').style.transform = `rotate(${(-mapHeading).toFixed(1)}deg)`;
