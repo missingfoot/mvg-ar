@@ -179,3 +179,37 @@ export function depthBelowGround(net: Network, line: string, s: number): number 
   const hasGround = g.ground.some((v) => v !== 0);
   return interpolateAt(g.cum, g.ground, s) - (y + (hasGround ? ELEVATION_DATUM : 0));
 }
+
+/**
+ * The track a train takes through `stationIds` (in order), as points every `stepM` metres on the
+ * side of the track it runs on. Each hop between two stations uses a line that has both, preferring
+ * `prefer` (a line can run on another's track, e.g. the U8 on U2 track). Hops no line has are
+ * skipped. Groundwork for drawing your route and for the heading on the train.
+ */
+export function pathAlong(net: Network, stationIds: string[], prefer: string, stepM = 10): TrackPoint[] {
+  const out: TrackPoint[] = [];
+  for (let i = 0; i + 1 < stationIds.length; i++) {
+    const a = stationIds[i];
+    const b = stationIds[i + 1];
+    const lines = [net.lines.get(prefer), ...net.lines.values()].filter((g): g is LineGeom => !!g && g.stationS.has(a) && g.stationS.has(b));
+    const g = lines[0];
+    if (!g) continue;
+    const sa = g.stationS.get(a)!;
+    const sb = g.stationS.get(b)!;
+    const dir: 0 | 1 = sb >= sa ? 0 : 1;
+    const n = Math.max(1, Math.ceil(Math.abs(sb - sa) / stepM));
+    // (each hop's first point is the previous hop's last: skip it after the first hop)
+    for (let k = out.length ? 1 : 0; k <= n; k++) out.push(pointAt(net, g.id, dir, sa + ((sb - sa) * k) / n));
+  }
+  return out;
+}
+
+/** Index of the point on `path` nearest a local (east, north) position, and how far away. */
+export function nearestOnPath(path: TrackPoint[], east: number, north: number): { i: number; d: number } {
+  let best = { i: -1, d: Infinity };
+  path.forEach((p, i) => {
+    const d = Math.hypot(p.x - east, -p.z - north);
+    if (d < best.d) best = { i, d };
+  });
+  return best;
+}

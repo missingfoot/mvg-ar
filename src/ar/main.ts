@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { Engine, loadData, type AppData, TRAIN_DIMENSIONS } from '../app/engine.ts';
 import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts';
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
-import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
+import { ELEVATION_DATUM, nearestTrack, pathAlong, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
 import { LAYERS, loadLayers, saveLayers, type LayerKey } from './layers.ts';
 import { loadPrefs, PREFS, savePrefs } from './prefs.ts';
@@ -29,6 +29,7 @@ import { describeArrival, RouteIndex } from '../core/route.ts';
 import { search } from '../core/destination.ts';
 import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
+import { RouteLayer } from '../render/route.ts';
 import { StreetLayer } from '../render/streets.ts';
 import { EntranceLayer } from '../render/entrances.ts';
 import { DomBoards, type BoardContent } from './boards.ts';
@@ -58,6 +59,8 @@ const BOARD_RANGE_M = 1500;
 const PLAN_WALK_M = 1500;
 /** an address this close (straight line): just walk, no U-Bahn */
 const WALK_ONLY_M = 700;
+/** your route's tube on the map: wide enough to read at a city-wide zoom */
+const ROUTE_MAP_RADIUS_M = 9;
 /** this close to an address destination counts as there (GPS is good to ~10-30 m in streets) */
 const ARRIVED_M = 60;
 /** stations within this angle of the view direction get a countdown board */
@@ -277,7 +280,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const boardNames = new Set<string>();
   /** nearest station (other than the one you're at): green arrow, green distance on its board */
   let nearestName: string | null = null;
-  content.add(tunnels.group, stations.group, trains.group, entrances.group);
+  const route = new RouteLayer();
+  content.add(tunnels.group, stations.group, trains.group, entrances.group, route.group);
 
   // --- map view: a tilted overview, north up, with your position and view cone ------------------
   // A second camera in the pivot frame (centred on you, axes = local east/up/south), so it follows
@@ -448,6 +452,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   /** what Settings' switches change outside the per-frame code */
   function applyLayers() {
     streets.group.visible = mapOn && layers.streets;
+    route.group.visible = layers.route;
+    route.setRadius(mapOn ? ROUTE_MAP_RADIUS_M : 1.1);
     $('mapLabels').hidden = !mapOn || !layers.mapNames;
     // in the map only your (or missed) trains keep a label; same in the camera with labels off
     trains.view!.labelRange = mapOn || !layers.trainLabels ? 0 : 400;
@@ -702,6 +708,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     stations = buildStations(engine.net, { opacity: 0.6, groundY: (e, n) => engine.groundY(e, n) });
     entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
     content.add(tunnels.group, stations.group, entrances.group);
+    route.invalidate();
+    planFor = ''; // redraw the route on the new track profile
     if (mapOn) setMap(true); // new tunnels need the map's fade settings
     if (platform) {
       const g = localToGeo(platform.east, platform.north);
@@ -1084,6 +1092,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!dest) {
       plan = null;
       planFor = '';
+      route.set('', []);
       return renderPlan();
     }
     // (re-drawn every second: "leave in 3 min" counts down)
@@ -1098,6 +1107,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (place) {
       if (Math.hypot(place.east - camLocal.east, place.north - camLocal.north) < WALK_ONLY_M) {
         plan = null;
+        route.set('', []);
         return renderPlan();
       }
       for (const c of complexes) {
@@ -1115,7 +1125,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
       if (!walk.size && nearestName) walk.set(nearestName, walkSec(distTo(complexes.find((c) => c.name === nearestName)!)));
     }
-    plan = !place && walk.has(dest.name) ? null : pickJourney(planJourneys(engine.plannerTrips(), nameOf, { walk }, { walk: end }, now), now);
+    const trips = engine.plannerTrips();
+    plan = !place && walk.has(dest.name) ? null : pickJourney(planJourneys(trips, nameOf, { walk }, { walk: end }, now), now);
+    drawRoute(trips);
     // an address: the trip ends at the station the plan picked
     const last = plan?.rides[plan.rides.length - 1];
     if (place && last && last.toName !== dest.name) {
@@ -1124,6 +1136,17 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
     exitAdv = place && last ? exitFor(last, place) : null;
     renderPlan();
+  }
+  /** the plan's rides along the tracks (G1); cleared without a plan */
+  function drawRoute(trips: { key: string; stations: string[] }[]) {
+    if (!plan) return route.set('', []);
+    const legs = plan.rides.map((r) => {
+      const t = trips.find((x) => x.key === r.tripKey);
+      const a = t ? t.stations.indexOf(r.from) : -1;
+      const b = t ? t.stations.indexOf(r.to, a + 1) : -1;
+      return { colour: colourOf(r.line), path: a >= 0 && b > a ? pathAlong(engine.net, t!.stations.slice(a, b + 1), r.line) : [] };
+    });
+    route.set(plan.rides.map((r) => `${r.line}:${r.from}>${r.to}`).join('|'), legs);
   }
   // best exit (7d): the entrance nearest the place, and which end of the train to ride in
   let exitAdv: ExitAdvice | null = null;
@@ -1484,7 +1507,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       boards.place(camera, content);
     }
 
-    if (mapOn) placeMapCam();
+    if (mapOn) {
+      placeMapCam();
+      // route width follows the zoom, in doubling steps (a rebuild per pinch frame would stutter)
+      route.setRadius(ROUTE_MAP_RADIUS_M * 2 ** Math.max(0, Math.round(Math.log2(mapZoom))));
+    }
     // trains within range
     current = engine.update();
     inRange = 0;

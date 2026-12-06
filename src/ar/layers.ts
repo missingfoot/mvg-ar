@@ -6,6 +6,7 @@ export const LAYERS = [
   { key: 'centre', title: 'City centre', hint: 'Pin at the main station (Hauptbahnhof)' },
   { key: 'airport', title: 'Airport', hint: 'Pin at Munich Airport' },
   { key: 'pins', title: 'Your pins', hint: 'Places you pinned with 📌 in “Where to?”' },
+  { key: 'route', title: 'Your route', hint: 'Your journey drawn along the tunnels' },
   { key: 'arrows', title: 'Station arrows', hint: 'Edge arrows to stations off screen (camera)' },
   { key: 'boards', title: 'Other stations’ boards', hint: 'Floating boards; your own station’s stays (camera)' },
   { key: 'trainLabels', title: 'Train labels', hint: 'Line and destination over trains; your train always keeps its label (camera)' },

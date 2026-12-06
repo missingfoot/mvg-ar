@@ -50,7 +50,7 @@ its foundations.
 | Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | ✅ done |
 | Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | ✅ done |
 | Q4 | Depth cues outdoors: a shaft from each underground station up to street level (backlog 4) | S | – | ✅ done |
-| G1 | Track path between two stations (`routePath`); your route drawn along the tunnels, map and camera | M | 7b | – |
+| G1 | Track path between stations (`pathAlong`); your route drawn along the tunnels, map and camera | M | 7b | ✅ done |
 | G2 | Track direction at your train's position (from G1), for a heading that ignores the compass | S | G1, 7c | – |
 | B1 | In-train heading: track direction + gyro instead of the compass while riding (backlog 2) | M | G2 | – |
 | B2 | Ride view: the tunnel from inside as a tinted tube you travel through (backlog 1) | L | B1 | – |
@@ -951,7 +951,7 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
   others.
 
 **Not yet:**
-- The route isn't drawn on the tunnels.
+- ~~The route isn't drawn on the tunnels.~~ Done, see G1.
 - On the train, the plan only moves on once your position does: see 7c below.
 
 ### Address search (item 9, 2026-12-06)
@@ -1105,6 +1105,23 @@ hangs below the shafts.
   - A ground plane that hides the tube behind the street surface (the grid you removed was a
     version of that).
   - Fogging the tunnel by depth.
+
+### Your route along the tracks (G1, 2026-12-06)
+
+- **Groundwork:** `pathAlong(net, stationIds, line)` in `src/core/network.ts` gives the track a
+  train takes through a list of stations, as points every 10 m on its running side. Each hop uses
+  a line that has both stations, preferring the train's own, so the U8 finds the U2 track.
+  `nearestOnPath` finds where on it you are. The heading on the train (G2/B1) and the ride view
+  (B2) build on this.
+- **Drawn:** each ride of the plan is a bright tube in its line colour along the tunnel, at train
+  height. It's drawn first and without depth, so it shows through the ground but trains and the
+  see-through tunnels draw over it. It runs from where you get on to where you get off.
+- **Width:** thin in the camera (2.2 m, inside the tunnel). On the map it's 18 m, doubling with
+  each zoom-out step, so it reads at city scale.
+- **Settings:** "Your route" switches it off. It's redrawn when the plan changes (every 20 s at
+  most), and not at all while you ride.
+- Real-data tests check that the path runs Münchner Freiheit → Giselastraße → Universität on the
+  U6, heading south, with no gaps over 15 m, and north for the reverse trip.
 
 ## Open questions / next steps
 
