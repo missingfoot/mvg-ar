@@ -173,4 +173,16 @@ export const TRAIN_DIMENSIONS = {
   width: 2.9,
   /** ASSUMPTION: not in the datasheet (floor 1.1 m above rail + ~2.4 m body) */
   height: 3.5,
+  /** Siemens C2 datasheet: six-car trains */
+  cars: 6,
+  /** Siemens C2 datasheet: floor height above top of rail 1,100 mm */
+  floor: 1.1,
+  /** Siemens C2 datasheet: three doors per side per car ("6 passenger doors per car"), opening width 1,400 mm */
+  doorsPerSide: 3,
+  doorWidth: 1.4,
+  /** ASSUMPTION: door opening height, not in the datasheet */
+  doorHeight: 1.95,
+  /** Siemens C2 datasheet: open gangways, clear width approx. 1,600 mm. Gap length between car bodies is an ASSUMPTION. */
+  gangwayWidth: 1.6,
+  gangwayGap: 0.8,
 };

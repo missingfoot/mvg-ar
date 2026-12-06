@@ -293,7 +293,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   addEventListener('deviceorientation', countOrientation);
   addEventListener('deviceorientationabsolute', countOrientation as EventListener);
   const look = { yaw: 0, pitch: -0.6, dragging: false, x: 0, y: 0 };
-  Object.assign(window, { look, engine, camera }); // console debugging
+  Object.assign(window, { look, engine, camera, scene }); // console debugging
   setTimeout(() => {
     if (orientationEvents > 0) return;
     document.body.classList.add('desktop');

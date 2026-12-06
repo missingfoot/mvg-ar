@@ -6,7 +6,46 @@ import * as THREE from 'three';
 import { pointAt, type Network } from '../core/network.ts';
 import type { Train } from '../core/trains.ts';
 import { TRAIN_DIMENSIONS } from '../app/engine.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { keepScreenSize, trainLabel } from './labels.ts';
+
+/**
+ * Six-car C2 train in its own frame (length along z, centred; y = 0 at mid-height).
+ * Car lengths are not in the datasheet: the 115.06 m are split into six equal cars (ASSUMPTION),
+ * joined by narrower walk-through gangways. Doors are evenly spaced (ASSUMPTION about positions).
+ */
+function trainGeometries() {
+  const D = TRAIN_DIMENSIONS;
+  const carLen = (D.length - (D.cars - 1) * D.gangwayGap) / D.cars;
+  const carZ = (i: number) => -D.length / 2 + carLen / 2 + i * (carLen + D.gangwayGap);
+  const cars: THREE.BufferGeometry[] = [];
+  const edges: THREE.BufferGeometry[] = [];
+  const doors: THREE.BufferGeometry[] = [];
+  const joins: THREE.BufferGeometry[] = [];
+  const doorY = -D.height / 2 + D.floor + D.doorHeight / 2;
+  for (let i = 0; i < D.cars; i++) {
+    const car = new THREE.BoxGeometry(D.width, D.height, carLen).translate(0, 0, carZ(i));
+    cars.push(car);
+    edges.push(new THREE.EdgesGeometry(car));
+    for (let k = 0; k < D.doorsPerSide; k++) {
+      const z = carZ(i) - carLen / 2 + ((k + 0.5) * carLen) / D.doorsPerSide;
+      for (const side of [-1, 1]) {
+        doors.push(new THREE.BoxGeometry(0.06, D.doorHeight, D.doorWidth).translate((side * (D.width + 0.04)) / 2, doorY, z));
+      }
+    }
+    if (i < D.cars - 1) {
+      joins.push(
+        new THREE.BoxGeometry(D.gangwayWidth, D.height * 0.75, D.gangwayGap + 0.2).translate(0, -D.height * 0.05, carZ(i) + carLen / 2 + D.gangwayGap / 2),
+      );
+    }
+  }
+  return {
+    body: mergeGeometries(cars)!,
+    edges: mergeGeometries(edges)!,
+    doors: mergeGeometries(doors)!,
+    gangways: mergeGeometries(joins)!,
+  };
+}
 
 /**
  * Train body colour: signal yellow. No U-Bahn line uses yellow (lines are green, red, orange, teal,
@@ -125,9 +164,10 @@ export function buildStations(net: Network, opts: { opacity?: number } = {}): { 
 export class TrainLayer {
   readonly group = new THREE.Group();
   private meshes = new Map<string, THREE.Group>();
-  private geom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width, TRAIN_DIMENSIONS.height, TRAIN_DIMENSIONS.length);
-  private edges = new THREE.EdgesGeometry(this.geom);
+  private geo = trainGeometries();
   private capGeom = new THREE.BoxGeometry(TRAIN_DIMENSIONS.width + 0.15, TRAIN_DIMENSIONS.height + 0.15, 1.2);
+  private doorMat = new THREE.MeshBasicMaterial({ color: '#2a2f38' });
+  private gangwayMat = new THREE.MeshBasicMaterial({ color: '#1a1d22' });
   private bodyLive = new THREE.MeshStandardMaterial({ color: TRAIN_COLOUR, emissive: TRAIN_COLOUR, emissiveIntensity: 0.55, roughness: 0.5 });
   private bodySim = new THREE.MeshStandardMaterial({
     color: TRAIN_COLOUR,
@@ -231,13 +271,19 @@ export class TrainLayer {
     g.userData.live = live;
     g.userData.headsign = t.headsign;
     g.userData.kind = 'train';
-    const body = new THREE.Mesh(this.geom, live ? this.bodyLive : this.bodySim);
+    const body = new THREE.Mesh(this.geo.body, live ? this.bodyLive : this.bodySim);
     body.userData.kind = 'train';
     body.renderOrder = 2;
     g.add(body);
-    const edges = new THREE.LineSegments(this.edges, this.edgeMat);
+    const edges = new THREE.LineSegments(this.geo.edges, this.edgeMat);
     edges.renderOrder = 3;
     g.add(edges);
+    const doors = new THREE.Mesh(this.geo.doors, this.doorMat);
+    doors.renderOrder = 3;
+    g.add(doors);
+    const gangways = new THREE.Mesh(this.geo.gangways, this.gangwayMat);
+    gangways.renderOrder = 2;
+    g.add(gangways);
     // line-coloured ends
     for (const sign of [-1, 1]) {
       const cap = new THREE.Mesh(this.capGeom, this.capMaterial(colour));

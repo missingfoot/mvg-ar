@@ -364,6 +364,21 @@ Source: OSM `railway=subway_entrance` nodes and `highway=elevator` nodes in stat
   station.
 - The **Times** button hides both the boards and the arrows.
 
+### Trains as six cars (2026-12-06)
+
+- **Datasheet figures:** six cars, 115,060 mm over couplers, 2,900 mm wide, floor 1,100 mm above the rail,
+  6 passenger doors per car (3 per side, 1,400 mm opening), open gangways about 1,600 mm clear width.
+- **Each train is now drawn as six cars,** joined by narrower dark gangways, with 3 dark doors per side per car and
+  the line colour on both cab ends.
+  - Each train is merged into a few meshes, so it costs little more to draw than the old single box.
+- **ASSUMPTIONS (not in the datasheet):**
+  - Individual car lengths: the length is split equally into six cars of about 19.0 m.
+  - Gap between car bodies: 0.8 m.
+  - Door height (1.95 m) and even door spacing.
+  - Total height of 3.5 m, as before.
+- **Not known per train:** neither GTFS nor the MVG departures API says which vehicle type runs a trip, or whether
+  it's a short 4-car train. Older A/B (2-car units) and C1 stock still run too. Every train is drawn as a six-car C2.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
