@@ -856,6 +856,20 @@ It's now an HTML pin in the same layer as the landmark pins, drawn above station
   time, use the aA button in the address bar, then Website Settings, then set Camera and Location to
   Allow. Or set them for all sites in the Settings app, under Safari.
 
+### Map: pinch to zoom (2026-12-06)
+
+- **Pinch:** two fingers anywhere on the map zoom it, from 0.2× (close in) to 3× (far out). A mouse
+  wheel does the same on a computer. Safari's own page zoom is blocked while the map is shown.
+- **Range:** zoomed out, the map draws further (more trains, tunnels and names), up to the streets'
+  extent (4.3 km).
+- **Your train's pin:** in the map it's no longer limited by the camera's distance. Zoomed out, the
+  camera is several km up, so the pin would have vanished.
+- **Station names don't overlap:** your destination wins, then the nearer station, and the rest are
+  hidden until there's room. Zoomed out, central stations crowd together.
+- **Note:** commit b592f70 had run prettier over `src/ar/main.ts` with default settings (double
+  quotes, different wrapping). The next commit restores the file's own style; there is no formatter
+  config in the repo.
+
 ## Open questions / next steps
 
 1. **Re-test on the iPhone:** go down to a platform and check the banner, the snap, Align, and whether the held compass
