@@ -121,6 +121,8 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #whereResults { margin-top: 8px; }
 .wr { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; }
 .wrHead { color: #9aa4b8; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 10px 2px 2px; }
+.wrWait { color: #9aa4b8; font-size: 13px; margin: 8px 2px; }
+.wrSrc { color: #6f7a90; font-size: 11px; margin: 4px 2px 0; }
 .wrRow { display: flex; align-items: center; gap: 6px; } .wrRow .wr { flex: 1; min-width: 0; }
 .wrDel { flex: none; width: 44px; height: 44px; padding: 0; font-size: 16px; color: #9aa4b8; background: transparent; border: none; }
 .wr small { display: block; color: #9aa4b8; font-size: 12px; } .wr.note { opacity: .85; cursor: default; }

@@ -38,7 +38,7 @@ its foundations.
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
 | 7d | Best exit at the destination | M | 6, 7a | – | – |
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
-| 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | – |
+| 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | ✅ done |
 | 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | – | – |
 | 11 | Tap a station or train in the camera for a short card about it | M | – | – | – |
 
@@ -939,6 +939,30 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
 - The route isn't drawn on the tunnels.
 - On the train, the plan only moves on once your position does: underground that's 7c (riding
   mode).
+
+### Address search (item 9, 2026-12-06)
+
+- **Search:** "Where to?" now also finds addresses and places (shops, hotels, restaurants) with
+  **Photon** (photon.komoot.io), komoot's free geocoder built on OpenStreetMap data.
+  - It allows search-as-you-type. OSM's own Nominatim forbids autocomplete on its public server.
+  - Search runs 350 ms after typing stops, and an older search is cancelled.
+  - Results are limited to the Munich area (bbox 11.36–11.79 E, 48.06–48.25 N) and biased towards
+    Marienplatz.
+  - Each result shows its nearest U-Bahn station and the distance.
+  - Credited under the results: "Search by Photon (komoot) · © OpenStreetMap contributors".
+- **Privacy:** the typed text goes to komoot's server. That's in the nature of address search;
+  station and landmark search stays on the phone.
+- **Planning to an address:**
+  - **Last station:** any station within 1.5 km of the address can end the trip, counting the walk
+    from it. The planner picks the station (fewest changes first, as for 7b), so the trip can end
+    at a station a bit further away if that saves a change.
+  - **The destination station** becomes the one the plan picked, and boards mark trains to it.
+  - **Summary:** it shows the walk at the end: "… [U6] Giselastraße · 🚶 3 min · 09:20".
+  - **Close by:** within 700 m of the address it just says "It's a 9 min walk from here."
+- **Recent list:** addresses are saved there with their coordinates and show as "Address or
+  place".
+- **Not yet:** walking directions themselves (street routing). Times use a straight line × 1.3 at
+  4.5 km/h.
 
 ## Open questions / next steps
 

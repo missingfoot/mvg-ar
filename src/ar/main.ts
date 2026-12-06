@@ -28,6 +28,7 @@ import { StreetLayer } from '../render/streets.ts';
 import { EntranceLayer } from '../render/entrances.ts';
 import { DomBoards, type BoardContent } from './boards.ts';
 import { pickJourney, planJourneys, walkSec, type Journey } from '../core/journey.ts';
+import { searchPlaces, type Place } from '../core/geocode.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
@@ -50,6 +51,8 @@ const MAP_TILT_MAX_DEG = 88;
 const BOARD_RANGE_M = 1500;
 /** journey planning: stations you could walk to as a start, straight-line metres */
 const PLAN_WALK_M = 1500;
+/** an address this close (straight line): just walk, no U-Bahn */
+const WALK_ONLY_M = 700;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 50;
 const MAX_BOARDS = 2;
@@ -812,18 +815,24 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   $('mapBtn').addEventListener('click', () => setMap(!mapOn));
   // --- destination: "Where to?" -----------------------------------------------------------
   const stationNames = [...new Set(data.stations.map((st) => st.name))].sort((a, b) => a.localeCompare(b, 'de'));
-  let dest: { name: string; label: string; ids: Set<string> } | null = null;
+  /**
+   * Where you're going. `name` is the station the trip ends at; for an address (`place`) that's
+   * the nearby station the journey plan picks, so it can change as you move.
+   */
+  let dest: { name: string; label: string; ids: Set<string>; place?: { lat: number; lon: number; east: number; north: number } } | null = null;
   /** journey to it (see updatePlan) */
   let plan: Journey | null = null;
   let planFor = '';
   let planAt = 0;
   /** destinations picked before, newest first: one tap away when the search box is empty */
   let recents: Recent[] = loadRecents().filter((r) => stationNames.includes(r.name));
-  const setDest = (name: string | null, label?: string, refresh = true) => {
+  const setDest = (name: string | null, label?: string, refresh = true, place?: { lat: number; lon: number }) => {
     dest = name ? { name, label: label ?? name, ids: new Set(data.stations.filter((st) => st.name === name).map((st) => st.id)) } : null;
+    if (dest && place) dest.place = { ...place, ...geoToLocal(place.lat, place.lon) };
     if (dest) {
-      localStorage.setItem(DEST, JSON.stringify({ name: dest.name, label: dest.label }));
-      recents = addRecent(recents, { name: dest.name, label: dest.label });
+      const saved: Recent = { name: dest.name, label: dest.label, ...(place ? { lat: place.lat, lon: place.lon } : {}) };
+      localStorage.setItem(DEST, JSON.stringify(saved));
+      recents = addRecent(recents, saved);
       saveRecents(recents);
     } else localStorage.removeItem(DEST);
     $('destChip').hidden = !dest;
@@ -836,10 +845,23 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     }
   };
   try {
-    const saved = JSON.parse(localStorage.getItem(DEST) ?? 'null') as { name: string; label: string } | null;
-    if (saved && stationNames.includes(saved.name)) setDest(saved.name, saved.label, false); // boards fill in on their first update
+    const saved = JSON.parse(localStorage.getItem(DEST) ?? 'null') as Recent | null;
+    // (boards fill in on their first update)
+    if (saved && stationNames.includes(saved.name)) setDest(saved.name, saved.label, false, placeOf(saved));
   } catch {
     localStorage.removeItem(DEST);
+  }
+  function placeOf(r: Recent) {
+    return typeof r.lat === 'number' && typeof r.lon === 'number' ? { lat: r.lat, lon: r.lon } : undefined;
+  }
+  /** nearest station to a point and how far, straight line */
+  function nearestStationTo(east: number, north: number) {
+    let best: { c: Complex; d: number } | null = null;
+    for (const c of complexes) {
+      const d = Math.min(...c.parts.map((p) => Math.hypot(p.east - east, p.north - north)));
+      if (!best || d < best.d) best = { c, d };
+    }
+    return best!;
   }
   const showWhere = (on: boolean) => {
     $('where').hidden = !on;
@@ -869,7 +891,60 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         return b;
       }),
     );
-    if (q.trim() && !results.length) box.textContent = 'No U-Bahn station or place found.';
+    const addr = document.createElement('div');
+    addr.className = 'wrAddr';
+    box.append(addr);
+    searchAddresses(q, addr, results.length);
+  }
+  // addresses and places (Photon, OSM data): a moment after typing stops, newest query only
+  let addrTimer = 0;
+  let addrAbort: AbortController | null = null;
+  function searchAddresses(q: string, box: HTMLElement, localCount: number) {
+    clearTimeout(addrTimer);
+    addrAbort?.abort();
+    if (q.trim().length < 3) {
+      if (!localCount) box.textContent = 'No U-Bahn station or place found.';
+      return;
+    }
+    box.innerHTML = '<div class="wrHead">Addresses and places</div><div class="wrWait">Searching…</div>';
+    addrTimer = window.setTimeout(() => {
+      const ac = (addrAbort = new AbortController());
+      searchPlaces(q, ac.signal)
+        .then((places) => {
+          if (ac.signal.aborted) return;
+          box.replaceChildren();
+          if (!places.length) {
+            box.innerHTML = localCount ? '' : '<div class="wrWait">No U-Bahn station, place or address found.</div>';
+            return;
+          }
+          const head = document.createElement('div');
+          head.className = 'wrHead';
+          head.textContent = 'Addresses and places';
+          box.append(head, ...places.map(placeButton));
+          const src = document.createElement('div');
+          src.className = 'wrSrc';
+          src.textContent = 'Search by Photon (komoot) · © OpenStreetMap contributors';
+          box.append(src);
+        })
+        .catch((e) => {
+          if (!ac.signal.aborted) box.innerHTML = `<div class="wrWait">Address search isn’t available right now.</div>`;
+          console.warn(e);
+        });
+    }, 350);
+  }
+  function placeButton(pl: Place) {
+    const l = geoToLocal(pl.lat, pl.lon);
+    const near = nearestStationTo(l.east, l.north);
+    const b = document.createElement('button');
+    b.className = 'wr';
+    b.innerHTML = '<span></span><small></small>';
+    b.firstElementChild!.textContent = pl.label;
+    b.lastElementChild!.textContent = `${pl.detail ? `${pl.detail} · ` : ''}U-Bahn ${near.c.name}, ${formatDistance(near.d)}`;
+    b.addEventListener('click', () => {
+      setDest(near.c.name, pl.label, true, { lat: pl.lat, lon: pl.lon });
+      showWhere(false);
+    });
+    return b;
   }
   function renderRecents(box: HTMLElement) {
     if (!recents.length) {
@@ -888,9 +963,9 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         b.className = 'wr';
         b.innerHTML = '<span></span><small></small>';
         b.firstElementChild!.textContent = r.label;
-        b.lastElementChild!.textContent = r.label === r.name ? 'U-Bahn station' : `U-Bahn: ${r.name}`;
+        b.lastElementChild!.textContent = placeOf(r) ? 'Address or place' : r.label === r.name ? 'U-Bahn station' : `U-Bahn: ${r.name}`;
         b.addEventListener('click', () => {
-          setDest(r.name, r.label);
+          setDest(r.name, r.label, true, placeOf(r));
           showWhere(false);
         });
         const x = document.createElement('button');
@@ -933,9 +1008,23 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       planFor = '';
       return renderPlan();
     }
-    if (planFor === dest.name && Math.abs(now - planAt) < 20_000) return;
-    planFor = dest.name;
+    if (planFor === dest.label && Math.abs(now - planAt) < 20_000) return;
+    planFor = dest.label;
     planAt = now;
+    const place = dest.place;
+    // an address: stations within a walk of it, with that walk counted; else the station itself
+    const end = new Map<string, number>();
+    if (place) {
+      if (Math.hypot(place.east - camLocal.east, place.north - camLocal.north) < WALK_ONLY_M) {
+        plan = null;
+        return renderPlan();
+      }
+      for (const c of complexes) {
+        const d = Math.min(...c.parts.map((p) => Math.hypot(p.east - place.east, p.north - place.north)));
+        if (d < PLAN_WALK_M) end.set(c.name, Math.min(end.get(c.name) ?? Infinity, walkSec(d)));
+      }
+      if (!end.size) end.set(dest.name, walkSec(nearestStationTo(place.east, place.north).d));
+    } else end.set(dest.name, 0);
     const walk = new Map<string, number>();
     if (hereComplex) walk.set(hereComplex.name, 0);
     else {
@@ -945,7 +1034,13 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       }
       if (!walk.size && nearestName) walk.set(nearestName, walkSec(distTo(complexes.find((c) => c.name === nearestName)!)));
     }
-    plan = walk.has(dest.name) ? null : pickJourney(planJourneys(engine.plannerTrips(), nameOf, { walk }, { walk: new Map([[dest.name, 0]]) }, now), now);
+    plan = !place && walk.has(dest.name) ? null : pickJourney(planJourneys(engine.plannerTrips(), nameOf, { walk }, { walk: end }, now), now);
+    // an address: the trip ends at the station the plan picked
+    const last = plan?.rides[plan.rides.length - 1];
+    if (place && last && last.toName !== dest.name) {
+      dest.name = last.toName;
+      dest.ids = idsOf(last.toName);
+    }
     renderPlan();
   }
   const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
@@ -954,7 +1049,14 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     el.hidden = !dest;
     if (!dest) return;
     if (!plan) {
-      el.textContent = hereComplex?.name === dest.name ? 'You’re there.' : 'No U-Bahn route in the next 2 hours.';
+      const p = dest.place;
+      const walkHere = p ? Math.hypot(p.east - camLocal.east, p.north - camLocal.north) : Infinity;
+      el.textContent =
+        walkHere < WALK_ONLY_M
+          ? `It’s a ${Math.max(1, Math.round(walkSec(walkHere) / 60))} min walk from here.`
+          : hereComplex?.name === dest.name
+            ? 'You’re there.'
+            : 'No U-Bahn route in the next 2 hours.';
       return;
     }
     // 🚶 5 min · [U6] Münchner Freiheit › [U3] Olympiazentrum · 09:28
@@ -968,6 +1070,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       badge.style.background = colourOf(r.line);
       parts.push(...(i ? [' › '] : []), badge, ` ${r.toName}`);
     });
+    const walkEnd = Math.round(plan.walkEndSec / 60);
+    if (walkEnd >= 2) parts.push(` · 🚶 ${walkEnd} min`);
     const t = document.createElement('span');
     t.className = 'pt';
     t.textContent = ` · ${clock(plan.arriveMs)}`;
