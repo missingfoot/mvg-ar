@@ -220,6 +220,12 @@ switches to a 3D overview (the button then reads "Camera" to go back):
   raise it to look across towards the horizon. Limited to 15–88°, smoothed. The camera also comes
   closer as you raise the phone (40 % of the distance at 15°), so the low view isn't a thin
   far-away strip. It opens at whatever angle the phone is held;
+- **range follows the tilt** (2026-12-06): looking straight down it draws 1.5 km (all that fits the
+  screen); raised to the horizon, up to 4 km. Trains, station names and tunnel fade all follow it.
+  A distance haze in the background colour (`THREE.Fog`, measured from the map camera) melts the
+  far edge into the horizon. Streets are built once, out to 4.3 km, when the map first needs
+  them; that avoids rebuilding while you tilt. Names over 2 km away are dimmer, and names never sit
+  under the top badges;
 - **you**: a blue dot with a 60° view cone that turns with the phone; it sits at your height (on
   the platform when you're underground);
 - a ground grid (100 m squares) for scale, station names (destination in green), trains within

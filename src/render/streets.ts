@@ -21,7 +21,7 @@ export class StreetLayer {
     private data: Int16Array | null,
     private groundY: (east: number, north: number) => number,
     /** build streets this far around you, metres */
-    private radius = 2200,
+    private radius = 1800,
     /** rebuild after moving this far, metres */
     private rebuildAfter = 600,
   ) {

@@ -28,8 +28,11 @@ import { DomBoards, type BoardContent } from './boards.ts';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const RANGE_M = 500;
 const ENTRANCE_RANGE_M = 300;
-/** map view: trains and stations drawn this far from you, metres */
+/** map view: trains, stations, tunnels and streets drawn this far from you, metres: looking straight
+ * down (all of it fits the screen anyway) ... */
 const MAP_RANGE_M = 1500;
+/** ...up to this far when looking across towards the horizon */
+const MAP_RANGE_HORIZON_M = 4000;
 /** map view: half of what fits across the screen, metres; the camera distance follows from it */
 const MAP_HALF_WIDTH_M = 700;
 /** map view: camera looks down at this angle when it opens; then it follows the phone's tilt */
@@ -260,7 +263,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const grid = new THREE.GridHelper(4000, 40, 0x2c3242, 0x232835);
   grid.visible = false;
   // faint streets (OSM), just above the grid and under everything else
-  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north));
+  // built once out to the horizon range (cheap to draw, avoids rebuilding while you tilt)
+  const streets = new StreetLayer(data.streets, (east, north) => engine.groundY(east, north), MAP_RANGE_HORIZON_M + 300, 800);
   streets.group.visible = false;
   content.add(streets.group);
   // the very bottom layer: drawn first and never hides anything (tunnels below the ground included)
@@ -273,6 +277,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   let mapHeading = 0;
   /** angle the map camera looks down at (follows the phone's tilt, smoothed), degrees */
   let mapTilt = MAP_TILT_DEG;
+  /** how far the map draws, metres: further when looking towards the horizon */
+  let mapRange = MAP_RANGE_M;
+  /** distance haze in the map, so the far edge melts into the background */
+  const mapFog = new THREE.Fog('#141821', 1000, 3000);
   const tmpDir = new THREE.Vector3();
   /** each frame in map mode, before trains are placed: the overview camera follows you */
   function placeMapCam() {
@@ -287,8 +295,18 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const want = THREE.MathUtils.clamp(phoneDown, MAP_TILT_MIN_DEG, MAP_TILT_MAX_DEG);
     mapTilt += (want - mapTilt) * 0.2;
     const tilt = THREE.MathUtils.degToRad(mapTilt);
-    // nearer when looking across, so the low view isn't a thin strip far away
-    dist *= 0.4 + 0.6 * (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG);
+    // nearer when looking across, so the low view isn't a thin strip far away; and draw further
+    const down = (mapTilt - MAP_TILT_MIN_DEG) / (MAP_TILT_MAX_DEG - MAP_TILT_MIN_DEG); // 0 horizon .. 1 down
+    dist *= 0.4 + 0.6 * down;
+    mapRange = MAP_RANGE_HORIZON_M + (MAP_RANGE_M - MAP_RANGE_HORIZON_M) * down;
+    const f = tunnels.fade;
+    if (f) {
+      f.params.x = mapRange * 0.75;
+      f.params.y = f.end = mapRange * 1.2;
+    }
+    // haze measured from the camera: clear around you, gone by the edge of the range
+    mapFog.near = dist + mapRange * 0.45;
+    mapFog.far = dist + mapRange * 1.1;
     // heading-up, like a car sat-nav: the camera stays behind you, so the world turns around you.
     // A little extra smoothing on top of the sensor's, so the map doesn't shiver.
     const diff = ((headingDeg - mapHeading + 540) % 360) - 180;
@@ -296,7 +314,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const h = THREE.MathUtils.degToRad(mapHeading);
     const back = dist * Math.cos(tilt);
     mapCam.position.set(-Math.sin(h) * back, dist * Math.sin(tilt), Math.cos(h) * back);
-    mapCam.far = dist * 3;
+    mapCam.far = dist + mapRange * 1.5;
     // the "you" marker keeps about the same size on screen
     you.scale.setScalar(dist / 1000);
     mapCam.lookAt(new THREE.Vector3(0, 0, 0).applyMatrix4(pivot.matrixWorld));
@@ -311,6 +329,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     $('mapBtn').textContent = on ? 'Camera' : 'Map';
     document.body.classList.toggle('mapmode', on);
     scene.background = on ? new THREE.Color('#141821') : null;
+    scene.fog = on ? mapFog : null;
     you.visible = grid.visible = streets.group.visible = on;
     $('mapLabels').hidden = !on;
     $('mapNorth').hidden = !on;
@@ -321,9 +340,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     const f = tunnels.fade;
     if (f) {
       const base = AR_TUNNEL.fade!;
-      f.params.x = on ? MAP_RANGE_M * 0.8 : base.start;
-      f.params.y = f.end = on ? MAP_RANGE_M * 1.4 : base.end;
-      f.params.z = on ? 0.6 : base.minScale;
+      // (in the map, start/end follow the view range every frame: see placeMapCam)
+      f.params.x = base.start;
+      f.params.y = f.end = base.end;
+      f.params.z = on ? 0.8 : base.minScale;
       f.widen.value = on ? 2.5 : 1;
     }
     // your station's docked board would cover half the map
@@ -342,12 +362,16 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     // station names
     const v = new THREE.Vector3();
     const keep = new Set<string>();
+    // keep names clear of the badges and destination chip at the top
+    const topLimit = $('stack').getBoundingClientRect().bottom + 24;
     for (const c of complexes) {
-      if (distTo(c) > MAP_RANGE_M) continue;
+      const dc = distTo(c);
+      if (dc > mapRange) continue;
       v.set(c.east, engine.groundY(c.east, c.north) + 2, -c.north);
       content.localToWorld(v);
       v.project(mapCam);
       if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) continue;
+      if (((1 - v.y) / 2) * innerHeight < topLimit) continue;
       keep.add(c.name);
       let el = mapLabelEls.get(c.name);
       if (!el) {
@@ -358,6 +382,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
         mapLabelEls.set(c.name, el);
       }
       el.classList.toggle('dest', !!dest && dest.name === c.name);
+      el.style.opacity = dc > 2000 ? '0.6' : ''; // far away: dimmer, so near names stand out
       // centred over the station, but kept on screen
       const w = el.offsetWidth;
       const x = Math.min(innerWidth - 4 - w / 2, Math.max(4 + w / 2, ((v.x + 1) / 2) * innerWidth));
@@ -845,7 +870,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       const d = Math.hypot(pos.x - camLocal.east, -pos.z - camLocal.north);
       if (d < RANGE_M) inRange++;
       // your trains (to the destination) stay visible further out, so you can watch them coming
-      const ok = d < (mapOn ? MAP_RANGE_M : RANGE_M) || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
+      const ok = d < (mapOn ? mapRange : RANGE_M) || (d < YOUR_TRAIN_RANGE_M && !!trains.highlight(t));
       return ok;
     });
     // tunnels thin out and fade with distance (shader), hidden only once fully faded
@@ -854,7 +879,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       c.mesh.visible = Math.hypot(c.centre.x - camLocal.east, -c.centre.z - camLocal.north) - c.radius < (tunnels.fade?.end ?? RANGE_M);
     }
     for (const m of stations.markers) {
-      m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < (mapOn ? MAP_RANGE_M : RANGE_M) + 100;
+      m.mesh.visible = Math.hypot(m.position.x - camLocal.east, -m.position.z - camLocal.north) < (mapOn ? mapRange : RANGE_M) + 100;
     }
 
     updatePointers();
