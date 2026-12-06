@@ -300,8 +300,9 @@ describe('station countdowns', () => {
   it('formats countdowns', () => {
     const c = (sec: number) => countdown({ arrMs: now + sec * 1000, depMs: now + sec * 1000 + 30_000 }, now);
     expect(c(0)).toBe('now');
-    expect(c(75)).toBe('1:15');
-    expect(c(599)).toBe('9:59');
+    expect(c(20)).toBe('1 min');
+    expect(c(75)).toBe('2 min');
+    expect(c(599)).toBe('10 min');
     expect(c(900)).toBe('15 min');
   });
 });

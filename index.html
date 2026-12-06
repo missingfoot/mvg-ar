@@ -25,16 +25,16 @@
     </div>
 
     <div id="top">
-      <span id="badge" class="badge sim">simulated</span>
+      <span id="badge" class="badge sim">scheduled times</span>
       <span id="inrange" class="pill">–</span>
     </div>
     <div id="stack">
       <div id="banner" hidden>
         <div id="bannerText"></div>
         <div class="row">
-          <button id="bannerAlign">Align to track</button>
-          <button id="bannerSnap">Snap to platform</button>
-          <button id="bannerExit">Exit</button>
+          <button id="bannerAlign">Line up</button>
+          <button id="bannerSnap">I'm on a platform</button>
+          <button id="bannerExit">Use GPS again</button>
         </div>
       </div>
       <pre id="hud" hidden></pre>
@@ -44,9 +44,12 @@
 
     <div id="sheet" hidden>
       <div class="bar">
+        <button id="timesBtn" class="on">Departures</button>
+        <button id="advBtn">Advanced</button>
+      </div>
+      <div id="adv" class="bar" hidden>
         <button id="hudBtn">HUD</button>
         <button id="lockBtn">Lock</button>
-        <button id="timesBtn" class="on">Times</button>
         <button id="calBtn">Calibrate</button>
       </div>
       <div id="cal" hidden>
@@ -55,8 +58,8 @@
         <label>FOV <input id="fov" type="range" min="35" max="80" step="0.5" value="53" /><output id="fovOut">53°</output></label>
         <label>Location <select id="locSelect2"></select></label>
         <div class="row">
-          <button id="alignBtn">Align to track</button>
-          <button id="snapBtn">Snap to platform</button>
+          <button id="alignBtn">Line up with tracks</button>
+          <button id="snapBtn">I'm on a platform</button>
         </div>
         <button id="resetCal">Reset calibration</button>
         <div id="depthBox">

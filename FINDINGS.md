@@ -14,6 +14,31 @@ local knowledge, such as:
 When in doubt, say it in plain words or show it, the way the line badges replaced the colour-only
 caps.
 
+## Visitor roadmap (agreed 2026-12-06)
+Ranked by size. Groundwork that later items reuse is built first, so nothing hard comes before
+its foundations.
+
+| # | Item | Size | Needs | Lays groundwork for | Status |
+|---|---|---|---|---|---|
+| 1 | Plain language: "5 min" not "5:06", "scheduled" not "timetable"/"simulated", friendlier banner, developer tools behind "Advanced" | XS | – | – | ✅ done |
+| 2 | Boards: where the train goes from here (next stop, "via Marienplatz" / "away from centre"; calling-at marquee in progress) | S | – | **route-ahead helper** (`src/core/route.ts`) | ✅ first version |
+| 3 | Shared-platform warning (U1/U2, U3/U6, U4/U5) | S | route-ahead | – | ✅ done |
+| 4 | Short-trip warning ("ends here, not at Garching…"), from timetable patterns | S | route-ahead | – | ✅ done |
+| 5 | Ticket tip on first entry (validate before the platform; no gates) | S code, M fact-checking | – | "seen it" tips | – |
+| 6 | Entrance details on tap (lift, escalator, exit only) | M | – | **tap-to-inspect** | – |
+| 7a | Choose a destination → highlight trains that go there directly | M | route-ahead | destination state | – |
+| 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner | – |
+| 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
+| 7d | Best exit at the destination | M | 6, 7a | – | – |
+
+Rules used by items 2–4 (all from the GTFS timetable patterns, nothing hand-listed except the
+centre stations):
+- **Short trip:** another pattern of the same line and direction continues past this trip's last
+  stop. Its furthest terminus is "the end of the line".
+- **Shared platform:** two lines whose next stop from this station is the same station.
+- **Centre stations** (assumption, picked by hand): Marienplatz, Hauptbahnhof, Odeonsplatz,
+  Karlsplatz (Stachus), Sendlinger Tor. No hint is shown when the next stop is itself central.
+
 ## Summary so far
 
 | Area | Status | Notes |

@@ -10,7 +10,8 @@
  * with a floor so near objects keep their real size).
  */
 import * as THREE from 'three';
-import { countdown, type ArrivalGroup } from '../core/trains.ts';
+import { countdown, type Arrival, type ArrivalGroup } from '../core/trains.ts';
+import { joinLines, sharedPlatforms, type ArrivalInfo } from '../core/route.ts';
 
 /** U-Bahn blue used on Munich U-Bahn signs (approximate sRGB). */
 export const UBAHN_BLUE = '#0065ae';
@@ -134,7 +135,7 @@ export function textPlate(lines: { text: string; colour?: string; bold?: boolean
   return { sprite, aspect: c.width / c.height };
 }
 
-/** Train label: line badge + destination, with "live" or "timetable". Anchored bottom centre. */
+/** Train label: line badge + destination, with "live" or "scheduled". Anchored bottom centre. */
 export function trainLabel(line: string, colour: string, headsign: string, live: boolean): { sprite: THREE.Sprite; aspect: number } {
   const W = 512;
   const H = 72;
@@ -151,7 +152,7 @@ export function trainLabel(line: string, colour: string, headsign: string, live:
   ctx.textBaseline = 'middle';
   ctx.fillText(line, 50, H / 2 + 1);
   ctx.textAlign = 'left';
-  const tag = live ? 'live' : 'timetable';
+  const tag = live ? 'live' : 'scheduled';
   ctx.font = `bold 22px ${FONT}`;
   const tagW = ctx.measureText(tag).width + 18;
   ctx.font = `bold 32px ${FONT}`;
@@ -203,13 +204,16 @@ export class StationBoard {
   private ctx: CanvasRenderingContext2D;
   private tex: THREE.CanvasTexture;
   private last = '';
+  /** height of the drawn part of the canvas, px */
+  drawnHeight = 0;
   static readonly W = 512;
-  static readonly H = 640;
+  static readonly H = 960;
 
   constructor(
     readonly stationId: string,
     readonly name: string,
     private colourOf: (line: string) => string,
+    private describe?: (a: Arrival, hereName: string) => ArrivalInfo,
   ) {
     const { c, ctx } = canvas(StationBoard.W, StationBoard.H);
     this.ctx = ctx;
@@ -222,27 +226,48 @@ export class StationBoard {
   draw(groups: ArrivalGroup[], now: number, distanceM?: number, nearest = false) {
     const rows = groups.slice(0, 8).map((g) => {
       const [a, b] = g.arrivals;
+      const info = a && this.describe ? this.describe(a, this.name) : null;
       return {
         line: g.line,
         headsign: a?.headsign ?? '',
         first: a ? countdown(a, now) : '–',
         second: b ? countdown(b, now) : '',
         live: !!a?.isLive,
+        sub: info ? [info.nextStop && `next: ${info.nextStop}`, info.centre].filter(Boolean).join(' · ') : '',
+        short: info?.shortOf ? `ends here, not at ${info.shortOf}` : '',
       };
     });
+    const shared = sharedPlatforms(groups);
     const dist = distanceM === undefined ? '' : formatDistance(distanceM);
-    const key = `${this.name}|${dist}|${nearest}|${JSON.stringify(rows)}`;
+    const key = `${this.name}|${dist}|${nearest}|${JSON.stringify(rows)}|${JSON.stringify(shared)}`;
     if (key === this.last) return;
     this.last = key;
 
     const { ctx } = this;
     const W = StationBoard.W;
     const HEAD = 64;
-    const ROW = 70;
-    const FOOT = rows.length ? 0 : 50;
-    const h = HEAD + rows.length * ROW + FOOT + 12;
+    const ROW = 72; // two lines; a short-trip warning adds a third
+    const EXTRA = 26;
+    const NOTE = 62;
+    // the then-time sits next to the next-stop line if both fit, else on a third line with the
+    // short-trip warning
+    const tailOf = (r: (typeof rows)[number]) => [r.live && 'live', r.second && `then ${r.second}`].filter(Boolean).join(' · ');
+    ctx.font = `20px ${FONT}`;
+    const tailDown = rows.map((r) => {
+      const t = tailOf(r);
+      return !!t && !!r.sub && ctx.measureText(r.sub).width + ctx.measureText(t).width + 14 > W - 110;
+    });
+    const rowY: number[] = [];
+    let yy = HEAD;
+    rows.forEach((r, i) => {
+      rowY.push(yy);
+      yy += ROW + (r.short || tailDown[i] ? EXTRA : 0);
+    });
+    const FOOT = (rows.length ? 0 : 50) + shared.length * NOTE;
+    const h = Math.min(StationBoard.H, yy + FOOT + 12);
+    this.drawnHeight = h;
     const y0 = 0; // drawn from the top; the sprite is anchored at the bottom of the drawn part
-    this.sprite.center.set(0.5, 1 - Math.min(h, StationBoard.H) / StationBoard.H);
+    this.sprite.center.set(0.5, 1 - h / StationBoard.H);
     ctx.clearRect(0, 0, W, StationBoard.H);
     ctx.fillStyle = 'rgba(16,20,28,0.9)';
     roundRect(ctx, 2, y0 + 2, W - 4, h - 4, 18);
@@ -257,7 +282,6 @@ export class StationBoard {
     ctx.textBaseline = 'middle';
     ctx.fillText('U', 34, y0 + 34);
     ctx.textAlign = 'left';
-    ctx.font = `bold 32px ${FONT}`;
     ctx.font = `bold 28px ${FONT}`;
     const distW = dist ? ctx.measureText(dist).width + 24 : 0;
     ctx.font = `bold 32px ${FONT}`;
@@ -269,41 +293,60 @@ export class StationBoard {
       ctx.fillText(dist, W - 20, y0 + 34);
       ctx.textAlign = 'left';
     }
-    // rows
+    // rows: destination + countdown / next stop + direction hint, then-time / short-trip warning.
+    // Times are scheduled unless marked live (the corner badge says which mode the app is in).
     rows.forEach((r, i) => {
-      const y = y0 + HEAD + i * ROW;
+      const y = y0 + rowY[i];
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       ctx.fillRect(12, y, W - 24, 1);
       ctx.fillStyle = this.colourOf(r.line);
-      roundRect(ctx, 14, y + 14, 64, 42, 7);
+      roundRect(ctx, 14, y + 12, 64, 42, 7);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold 28px ${FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText(r.line, 46, y + 36);
+      ctx.fillText(r.line, 46, y + 34);
       // countdown, right-aligned
       ctx.textAlign = 'right';
-      ctx.font = `bold 38px ${FONT}`;
+      ctx.font = `bold 36px ${FONT}`;
       ctx.fillStyle = r.first === 'now' ? '#ffd500' : r.live ? '#2ecc71' : '#ffffff';
-      ctx.fillText(r.first, W - 20, y + 30);
+      ctx.fillText(r.first, W - 20, y + 28);
       const firstW = ctx.measureText(r.first).width;
-      ctx.font = `22px ${FONT}`;
-      ctx.fillStyle = '#9aa4b8';
-      if (r.second) ctx.fillText(`then ${r.second}`, W - 20, y + 58);
+      const tail = tailOf(r);
+      ctx.font = `20px ${FONT}`;
+      ctx.fillStyle = r.live ? '#2ecc71' : '#8a94a8';
+      ctx.fillText(tail, W - 20, y + (tailDown[i] ? 84 : 58));
+      const tailW = tail ? ctx.measureText(tail).width + 14 : 0;
       // destination
       ctx.textAlign = 'left';
       ctx.font = `28px ${FONT}`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(fit(ctx, `→ ${r.headsign}`, W - 110 - Math.max(firstW, 120) - 16), 90, y + 30);
+      ctx.fillText(fit(ctx, `→ ${r.headsign}`, W - 110 - firstW - 16), 90, y + 28);
       ctx.font = `20px ${FONT}`;
-      ctx.fillStyle = r.live ? '#2ecc71' : '#8a94a8';
-      ctx.fillText(r.live ? 'live' : 'timetable', 90, y + 58);
+      ctx.fillStyle = '#c8d0e0';
+      if (r.sub) ctx.fillText(fit(ctx, r.sub, W - 110 - (tailDown[i] ? 0 : tailW)), 90, y + 58);
+      if (r.short) {
+        ctx.fillStyle = '#f0b429';
+        ctx.fillText(fit(ctx, r.short, W - 110 - (tailDown[i] ? tailW : 0)), 90, y + 84);
+      }
     });
     if (!rows.length) {
       ctx.font = `26px ${FONT}`;
       ctx.fillStyle = '#9aa4b8';
       ctx.fillText('No trains in the next 30 min', 20, y0 + HEAD + 24);
     }
+    // lines sharing a platform edge: the next train on your side may be the other line
+    shared.forEach((lines, i) => {
+      const y = y0 + yy + i * NOTE;
+      ctx.fillStyle = 'rgba(240,180,41,0.16)';
+      roundRect(ctx, 12, y + 6, W - 24, NOTE - 8, 10);
+      ctx.fill();
+      ctx.fillStyle = '#f0b429';
+      ctx.font = `bold 20px ${FONT}`;
+      ctx.fillText(fit(ctx, `${joinLines(lines)} leave from the same platform:`, W - 48), 24, y + 24);
+      ctx.font = `20px ${FONT}`;
+      ctx.fillText(fit(ctx, 'check the line number on the train', W - 48), 24, y + 48);
+    });
     this.tex.needsUpdate = true;
   }
 

@@ -368,6 +368,8 @@ export interface Arrival {
   delaySec: number;
   isLive: boolean;
   tripKey: string;
+  /** station ids this train calls at after this station, in order (last = where it ends) */
+  ahead: string[];
 }
 
 export interface ArrivalGroup {
@@ -418,6 +420,7 @@ export function nextArrivals(
       delaySec: t.delay[i],
       isLive: corr.some((c) => c.realtime),
       tripKey: trip.key,
+      ahead: p.stations.slice(i + 1),
     });
   }
   const out = [...groups.values()];
@@ -428,10 +431,11 @@ export function nextArrivals(
   return out.sort((a, b) => a.line.localeCompare(b.line, 'en', { numeric: true }) || a.dir - b.dir);
 }
 
-/** Countdown text: "now" while in the station, "m:ss" under 10 minutes, "N min" beyond. */
+/**
+ * Countdown text: "now" while in the station, else whole minutes rounded up ("1 min" .. "N min").
+ * Not "m:ss": a visitor reads "5:06" as a clock time.
+ */
 export function countdown(a: Pick<Arrival, 'arrMs' | 'depMs'>, nowMs: number): string {
   if (nowMs >= a.arrMs) return 'now';
-  const s = Math.ceil((a.arrMs - nowMs) / 1000);
-  if (s < 600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  return `${Math.round(s / 60)} min`;
+  return `${Math.max(1, Math.ceil((a.arrMs - nowMs) / 60_000))} min`;
 }

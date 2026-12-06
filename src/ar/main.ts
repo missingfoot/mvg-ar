@@ -16,6 +16,7 @@ import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
+import { describeArrival, RouteIndex } from '../core/route.ts';
 import { applyLog, observation, PLATFORM_ABOVE_RAIL, type DepthMethod, type DepthObservation } from '../core/depthlog.ts';
 import { AR_TUNNEL, buildStations, buildTunnels, TrainLayer } from '../render/objects.ts';
 import { BoardLayer, EntranceLayer } from '../render/entrances.ts';
@@ -161,8 +162,11 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   trains.view = { cam: camWorld, vFov: camera.fov, labelRange: 400 };
   let entrances = new EntranceLayer(engine.net, data.entrances, (east, north) => engine.groundY(east, north));
   const colourOf = (line: string) => engine.net.lines.get(line)?.colour ?? '#888888';
-  const boards = new BoardLayer(colourOf);
   const stationById = new Map(data.stations.map((st) => [st.id, st]));
+  // next stop, "via Marienplatz", short trips: what a visitor needs to pick the right train
+  const routes = new RouteIndex(data.schedule.patterns);
+  const nameOf = (id: string) => stationById.get(id)?.name ?? '';
+  const boards = new BoardLayer(colourOf, (a, here) => describeArrival(a, routes, nameOf, here));
   const stationInfo = (id: string) => {
     const st = stationById.get(id);
     return { name: st?.name ?? '', lines: st?.lines ?? [] };
@@ -296,7 +300,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     else {
       const near = nearestTrack(engine.net, camLocal.east, camLocal.north);
       if (!near || near.horizontal > 60) {
-        message('Stand within 60 m of a track (or on a platform) to align.', 3000);
+        message('Stand within 60 m of a U-Bahn line (or on a platform) to line up.', 3000);
         return;
       }
       const tp = pointAt(engine.net, near.line, 0, near.s, 0);
@@ -305,7 +309,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     camera.getWorldDirection(tmp);
     const raw = (THREE.MathUtils.radToDeg(Math.atan2(tmp.x, -tmp.z)) + 360) % 360;
     setHeadingCal(Math.round(alignToTrack(raw, bearing) * 2) / 2);
-    message('Aligned: the tunnel now runs where you are pointing.', 2500);
+    message('Lined up: the tunnel now runs the way you are pointing.', 2500);
   };
   /** where a station's depth comes from, in a few words */
   function depthKind(stationId: string) {
@@ -323,8 +327,8 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     b.hidden = false;
     $('bannerText').textContent =
       posMode === 'platform'
-        ? `Platform mode: ${platform!.name} (${platform!.line}), ${platform!.depth.toFixed(0)} m deep (${depthKind(platform!.stationId)}). Point the phone along the track and tap Align.`
-        : 'GPS lost: position frozen. Compass held at its last outdoor value.';
+        ? `You're on the ${platform!.line} platform at ${platform!.name}, about ${platform!.depth.toFixed(0)} m underground (${depthKind(platform!.stationId)}). If the picture looks turned, point the phone along the tracks and tap "Line up".`
+        : "No GPS down here, so your position is paused where you last had a signal. On a platform? Tap \"I'm on a platform\".";
     $('bannerAlign').hidden = posMode !== 'platform';
     $('bannerSnap').hidden = posMode !== 'frozen';
   }
@@ -466,6 +470,17 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     boards.group.visible = !boards.group.visible;
     $('timesBtn').classList.toggle('on', boards.group.visible);
   });
+  // developer tools (HUD, GPS lock, calibration, depth log) live behind "Advanced"
+  $('advBtn').addEventListener('click', () => {
+    const show = $('adv').hidden === true;
+    $('adv').hidden = !show;
+    $('advBtn').classList.toggle('on', show === true);
+    if (!show) {
+      $('hud').hidden = $('cal').hidden = true;
+      $('hudBtn').classList.remove('on');
+      $('calBtn').classList.remove('on');
+    }
+  });
   $('hudBtn').addEventListener('click', () => {
     $('hud').hidden = !$('hud').hidden;
     $('hudBtn').classList.toggle('on', !$('hud').hidden);
@@ -606,7 +621,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
 
     const dataMode = engine.mode;
     $('badge').className = `badge ${dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'partial' : 'sim'}`;
-    $('badge').textContent = dataMode === 'live' ? 'live' : dataMode === 'partial' ? 'live · no realtime' : 'simulated';
+    $('badge').textContent = dataMode === 'live' ? 'live' : 'scheduled times';
     const liveIn = current.filter((t) => t.isLive).length;
     $('inrange').textContent = `${inRange} train${inRange === 1 ? '' : 's'} in ${RANGE_M} m`;
 
@@ -738,10 +753,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     boards.update(wanted, camContent, camera.fov, now);
     pickBoards();
   }
-  /** 15 m in front of you, bottom edge a little below eye level (your own station) */
+  /** 15 m in front of you, bottom edge ~15° below eye level so the board is centred when you hold the phone level (your own station) */
   function inFront() {
     const h = THREE.MathUtils.degToRad(headingDeg);
-    return new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 1.2, camContent.z - Math.cos(h) * 15);
+    return new THREE.Vector3(camContent.x + Math.sin(h) * 15, camContent.y - 2.5, camContent.z - Math.cos(h) * 15);
   }
   /** every frame: which boards to show for the current view direction */
   function pickBoards() {

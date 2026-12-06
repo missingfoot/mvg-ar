@@ -41,3 +41,4 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 #depthBox { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.2); }
 #depthInfo { font-size: 13px; line-height: 1.35; }
 #depthIn { width: 80px; flex: none; padding: 8px; font-size: 16px; } #depthMethod { flex: 1; padding: 8px; }
+#adv { margin-top: 8px; }
