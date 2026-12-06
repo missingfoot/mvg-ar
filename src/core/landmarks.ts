@@ -10,13 +10,18 @@
 import { geoToLocal } from './geo.ts';
 
 export interface Landmark {
-  key: 'centre' | 'airport';
+  /** 'centre', 'airport', or one that isn't a Settings layer (e.g. 'exit') */
+  key: string;
   /** big text */
   title: string;
   /** small text before the distance */
   sub: string;
   east: number;
   north: number;
+  /** pin colour; amber by default */
+  colour?: string;
+  /** shown only within this distance, metres */
+  maxM?: number;
 }
 
 export const AIRPORT = { lat: 48.3539, lon: 11.7861 } as const;

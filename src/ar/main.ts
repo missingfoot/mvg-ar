@@ -14,9 +14,10 @@ import { geoToLocal, localProjection, localToGeo, ORIGIN } from '../core/geo.ts'
 import { buildInterestIndex, DEFAULT_INTEREST, selectStations } from '../core/interest.ts';
 import { ELEVATION_DATUM, nearestTrack, pointAt } from '../core/network.ts';
 import { formatDistance } from '../render/labels.ts';
-import { LAYERS, loadLayers, saveLayers } from './layers.ts';
+import { LAYERS, loadLayers, saveLayers, type LayerKey } from './layers.ts';
 import { addRecent, loadRecents, removeRecent, saveRecents, type Recent } from '../core/recents.ts';
 import { airportLandmark, centreLandmark, type Landmark } from '../core/landmarks.ts';
+import { bestExit, type ExitAdvice } from '../core/exits.ts';
 import { edgeOf, placePointer, pointerStyle, spreadOnEdges, type Viewport } from '../core/pointers.ts';
 import { alignToTrack, angleDiff, bearingOf, findPlatform, GpsMonitor, HeadingGuard, type GpsState, type Platform } from '../core/positioning.ts';
 import type { Train } from '../core/trains.ts';
@@ -1041,7 +1042,24 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       dest.name = last.toName;
       dest.ids = idsOf(last.toName);
     }
+    exitAdv = place && last ? exitFor(last, place) : null;
     renderPlan();
+  }
+  // best exit (7d): the entrance nearest the place, and which end of the train to ride in
+  let exitAdv: ExitAdvice | null = null;
+  function exitFor(r: { to: string; toName: string; prevTo: string }, place: { east: number; north: number }) {
+    const ids = idsOf(r.toName);
+    const at = stationById.get(r.to);
+    const prev = stationById.get(r.prevTo);
+    if (!at) return null;
+    return bestExit(
+      data.entrances.filter((e) => ids.has(e.stationId)),
+      (e) => geoToLocal(e.lat, e.lon),
+      place,
+      geoToLocal(at.lat, at.lon),
+      prev ? geoToLocal(prev.lat, prev.lon) : null,
+      r.toName,
+    );
   }
   const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
   function renderPlan() {
@@ -1071,6 +1089,10 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
       parts.push(...(i ? [' › '] : []), badge, ` ${r.toName}`);
     });
     const walkEnd = Math.round(plan.walkEndSec / 60);
+    if (exitAdv) {
+      const end = exitAdv.trainEnd && exitAdv.trainEnd !== 'middle' ? `, ${exitAdv.trainEnd} of train` : '';
+      parts.push(` · ${/exit$/.test(exitAdv.name) ? exitAdv.name : `exit ${exitAdv.name}`}${end}`);
+    }
     if (walkEnd >= 2) parts.push(` · 🚶 ${walkEnd} min`);
     const t = document.createElement('span');
     t.className = 'pt';
@@ -1329,15 +1351,25 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
   const landmarks: Landmark[] = [airportLandmark(), ...(hbf ? [centreLandmark(hbf.east, hbf.north)] : [])];
   const lmRoot = $('landmarks');
   const lmEls = new Map<string, HTMLElement>();
-  for (const l of landmarks) {
-    const el = document.createElement('div');
-    el.className = 'lm';
-    el.innerHTML = '<div class="lmL"><b></b><small></small></div><div class="lmLine"></div><div class="lmDot"></div>';
-    el.querySelector('b')!.textContent = l.title;
-    el.hidden = true;
-    lmRoot.append(el);
-    lmEls.set(l.key, el);
+  function lmEl(l: Landmark) {
+    let el = lmEls.get(l.key);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'lm';
+      el.innerHTML = '<div class="lmL"><b></b><small></small></div><div class="lmLine"></div><div class="lmDot"></div>';
+      el.hidden = true;
+      lmRoot.append(el);
+      lmEls.set(l.key, el);
+    }
+    const b = el.querySelector('b')!;
+    if (b.textContent !== l.title) b.textContent = l.title;
+    el.style.setProperty('--lm', l.colour ?? '');
+    return el;
   }
+  // your exit at the destination: a green pin once you're close (from the platform, say)
+  const EXIT_PIN_M = 1500;
+  const exitLandmark = (): Landmark | null =>
+    exitAdv && dest ? { key: 'exit', title: 'Your exit', sub: exitAdv.name, east: exitAdv.at.east, north: exitAdv.at.north, colour: '#3ddc84', maxM: EXIT_PIN_M } : null;
   // Your train (and a missed one): a label on a stick down to the train, drawn over station names
   // and everything else, so you can see where it is even when the 3D train is small or hidden.
   const tpEls = new Map<string, HTMLElement>();
@@ -1406,18 +1438,21 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     cam.updateMatrixWorld();
     const withBoard = boards.onScreen();
     const off: { x: number; y: number; angle: number; colour: string; opacity: number; scale: number; label: string }[] = [];
-    for (const l of landmarks) {
-      const el = lmEls.get(l.key)!;
+    const ex = exitLandmark();
+    if (!ex && lmEls.has('exit')) lmEls.get('exit')!.hidden = true;
+    for (const l of ex ? [...landmarks, ex] : landmarks) {
+      const el = lmEl(l);
       const d = Math.hypot(l.east - camLocal.east, l.north - camLocal.north);
       el.hidden = true;
-      if (d < LANDMARK_MIN_M || !layers[l.key]) continue;
+      // (the exit pin is still useful right next to it: which side of the street)
+      if ((d < LANDMARK_MIN_M && !l.maxM) || d > (l.maxM ?? Infinity) || !(layers[l.key as LayerKey] ?? true)) continue;
       ptrTmp.set(l.east, engine.groundY(l.east, l.north), -l.north);
       content.localToWorld(ptrTmp);
       cam.worldToLocal(ptrTmp);
       const pl = placePointer(ptrTmp.x, ptrTmp.y, ptrTmp.z, cam.fov, vp);
       const label = `${l.title} · ${formatDistance(d)}`;
       if (!pl.onScreen) {
-        off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: 1.2, label, colour: '#f5b041', opacity: 1 });
+        off.push({ x: pl.x, y: pl.y, angle: pl.angle, scale: 1.2, label, colour: l.colour ?? '#f5b041', opacity: 1 });
         continue;
       }
       el.hidden = false;

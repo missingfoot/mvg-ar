@@ -4,7 +4,7 @@ import { parsePhoton } from '../src/core/geocode.ts';
 
 describe('place search (Photon)', () => {
   it('turns a real answer into labelled places', () => {
-    const places = parsePhoton(fixture as Parameters<typeof parsePhoton>[0]);
+    const places = parsePhoton(fixture as unknown as Parameters<typeof parsePhoton>[0]);
     expect(places[0]).toMatchObject({ label: 'Leopoldstraße 50', detail: 'Schwabing, 80802 München' });
     expect(places[0].lat).toBeCloseTo(48.1578, 3);
     // a named place keeps its street in the detail

@@ -36,7 +36,7 @@ its foundations.
 | 7a | Choose a destination → highlight trains that go there directly (boards and the trains themselves) | M | route-ahead | destination state | ✅ done |
 | 7b | Journeys with changes (e.g. U3 then U2) | L | 7a | timetable journey planner (`src/core/journey.ts`) | ✅ done |
 | 7c | On the train: "get off in 3 stops" | L | 7b, ride-mode backlog | – | – |
-| 7d | Best exit at the destination | M | 6, 7a | – | – |
+| 7d | Best exit at the destination (addresses): which exit, which end of the train, a green pin | M | 6, 7a | `src/core/exits.ts` | ✅ done |
 | 8 | Recent destinations: one tap to pick again, ✕ to remove (added 2026-12-06) | S | 7a | saved places | ✅ done |
 | 9 | Search any address → the nearby station with the fewest changes (OSM geocoding) | M | 7b | – | ✅ done |
 | 10 | Personal pins (e.g. your hotel), like the city-centre pin | S | 8 | – | – |
@@ -963,6 +963,28 @@ ahead was squeezed into the top half, and the bottom half showed the ground behi
   place".
 - **Not yet:** walking directions themselves (street routing). Times use a straight line × 1.3 at
   4.5 km/h.
+
+### Best exit (7d, 2026-12-06)
+
+When the destination is an address or place, the plan now says which exit to take and which end
+of the train to ride in: "… [U6] Giselastraße · north-east exit, back of train · 🚶 3 min".
+
+- **Which exit:** the OSM entrance (not a lift) nearest the place, straight line. Lifts are left
+  out because stairs or escalators are the usual way up; step-free routing isn't done.
+- **Name:** OSM entrance names are mostly useless: 231 of 292 are just the station's own name
+  ("U-Bahnhof Giselastraße"), and many others describe a lift ("Verbindet Oberfläche mit
+  Zwischengeschoss"). Those are dropped. "Ausgang Richtung Domagkstraße" becomes "Domagkstraße".
+  Otherwise it's a compass direction from the station node ("north-east exit"). The letters in OSM
+  `ref` (A, B…) aren't shown: I don't know that they're on the signs.
+- **Which end of the train (heuristic, unverified):** the exit's position along the direction
+  the train comes in (previous station → this one), measured from the station node, taken as the
+  platform's middle. More than 20 m ahead = front, 20 m behind = back, otherwise middle (not
+  shown). Assumes the stairs to an exit rise near that end of the platform, which is usual but not
+  always true, and that the OSM station node sits mid-platform.
+- **Pin:** a green "Your exit" pin (same kind as the city-centre pin, green edge arrow when off
+  screen), in the camera and on the map, once you're within 1.5 km of it. It stays shown right
+  next to the exit, unlike the landmarks.
+- **Not for station destinations:** with no place to aim for there's no "best" exit.
 
 ## Open questions / next steps
 

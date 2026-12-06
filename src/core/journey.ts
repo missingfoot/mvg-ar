@@ -32,6 +32,8 @@ export interface Ride {
   arrMs: number;
   /** stops ridden (1 = the next stop) */
   stops: number;
+  /** the stop before `to` (which way the train comes in) */
+  prevTo: string;
 }
 
 export interface Journey {
@@ -140,22 +142,11 @@ export function planJourneys(
       if (!p) continue; // reached in an earlier round: look there
       const { trip, board, alight } = p;
       legs.unshift({ trip, board, alight });
-      rides.unshift({
-        tripKey: trip.key,
-        line: trip.line,
-        headsign: trip.headsign,
-        from: trip.stations[board],
-        to: trip.stations[alight],
-        fromName: nameOf(trip.stations[board]),
-        toName: nameOf(trip.stations[alight]),
-        depMs: trip.dep[board],
-        arrMs: trip.arr[alight],
-        stops: alight - board,
-      });
+      rides.unshift(rideOf(trip, board, alight, nameOf));
       name = p.prev;
     }
     earlierChanges(legs, (opts.minChangeSec ?? 90) * 1000);
-    legs.forEach((l, i) => Object.assign(rides[i], rideOf(l.trip, l.board, l.alight, nameOf)));
+    legs.forEach((l, i) => (rides[i] = rideOf(l.trip, l.board, l.alight, nameOf)));
     const walkStartSec = origin.walk.get(rides[0].fromName) ?? 0;
     const walkEndSec = dest.walk.get(bestName) ?? 0;
     out.push({
@@ -182,6 +173,7 @@ function rideOf(trip: PlannerTrip, board: number, alight: number, nameOf: (id: s
     depMs: trip.dep[board],
     arrMs: trip.arr[alight],
     stops: alight - board,
+    prevTo: trip.stations[alight - 1],
   };
 }
 
