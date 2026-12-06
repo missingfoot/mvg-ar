@@ -114,6 +114,7 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
   border-radius: 10px; padding: 5px 10px; font-size: 13px; font-weight: 600; line-height: 1.3; }
 #destPlan .pb { display: inline-block; color: #fff; font-weight: 800; font-size: 12px; padding: 0 5px; border-radius: 4px; }
 #destPlan .pt { color: #9aa4b8; }
+#destPlan .pdone { pointer-events: auto; margin-left: 4px; padding: 2px 10px; font-size: 13px; border-radius: 8px; background: #1f9d55; color: #fff; border: none; }
 #destPlan .pl { color: #8fe3b0; } #destPlan .pl.now { color: #f5b041; }
 /* on the train (7c): when to get off */
 #ride { pointer-events: auto; align-self: stretch; margin-top: 4px; background: rgba(16,20,28,.92); color: #e6ebf5;

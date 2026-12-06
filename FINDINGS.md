@@ -47,7 +47,7 @@ its foundations.
 | # | What | Size | Needs | Status |
 |---|---|---|---|---|
 | Q1 | "Leave in 5 min" in the journey summary when you walk to the first station | XS | 7b | ✅ done |
-| Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | – |
+| Q2 | Arrived: say so when you reach the destination, one tap to clear it | XS | 7b | ✅ done |
 | Q3 | Step-free switch (Settings): the best exit uses a lift or step-free entrance | S | 7d | – |
 | Q4 | Depth cues outdoors: a shaft line from each nearby station down to its platform (backlog 4) | S | – | – |
 | G1 | Track path between two stations (`routePath`); your route drawn along the tunnels, map and camera | M | 7b | – |
@@ -1066,6 +1066,16 @@ data.
   - The view from inside the tunnel is the normal tube, seen from within (backlog "Ride mode" 1).
   - Above ground, the GPS position is used and the train isn't followed.
   - No vibration or sound at "next stop" (Safari doesn't support vibration).
+
+### Leave in N min, arrived (Q1, Q2, 2026-12-06)
+
+- **Leave:** when the journey starts with a walk of 2 min or more, the summary leads with
+  "Leave in 5 min" (amber at 1 min: "Leave now"). That's the train's departure minus the walk, so
+  it runs late if you walk slower than 4.5 km/h, or if the streets wind more than ×1.3. It counts
+  down every second; the plan itself is still recalculated every 20 s.
+- **Arrived:** within 60 m of an address, or at the station for a station destination (not while
+  riding), it says "You've arrived at …" with **Done**, which clears the destination. Nothing
+  clears it by itself, in case you're only passing.
 
 ## Open questions / next steps
 

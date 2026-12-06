@@ -57,6 +57,8 @@ const BOARD_RANGE_M = 1500;
 const PLAN_WALK_M = 1500;
 /** an address this close (straight line): just walk, no U-Bahn */
 const WALK_ONLY_M = 700;
+/** this close to an address destination counts as there (GPS is good to ~10-30 m in streets) */
+const ARRIVED_M = 60;
 /** stations within this angle of the view direction get a countdown board */
 const BOARD_CONE_DEG = 50;
 const MAX_BOARDS = 2;
@@ -1139,6 +1141,12 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     );
   }
   const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  /** redrawn every second: only touch the DOM on a change (so a tap on "Done" isn't lost) */
+  function setPlanEl(el: HTMLElement, parts: (string | HTMLElement)[]) {
+    const sig = parts.map((p) => (typeof p === 'string' ? p : `${p.className}:${p.textContent}`)).join('');
+    if (el.dataset.sig !== sig) el.replaceChildren(...parts);
+    el.dataset.sig = sig;
+  }
   function renderPlan() {
     const el = $('destPlan');
     el.hidden = !dest;
@@ -1146,13 +1154,20 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     if (!plan) {
       const p = dest.place;
       const walkHere = p ? Math.hypot(p.east - camLocal.east, p.north - camLocal.north) : Infinity;
-      el.textContent =
+      // arrived: at the address, or at the station (for a station destination); one tap to clear
+      const arrived = p ? walkHere < ARRIVED_M : hereComplex?.name === dest.name && !ride;
+      if (arrived) {
+        const done = document.createElement('button');
+        done.className = 'pdone';
+        done.textContent = 'Done';
+        done.addEventListener('click', () => setDest(null));
+        return setPlanEl(el, [`You’ve arrived at ${dest.label}. `, done]);
+      }
+      return setPlanEl(el, [
         walkHere < WALK_ONLY_M
           ? `It’s a ${Math.max(1, Math.round(walkSec(walkHere) / 60))} min walk from here.`
-          : hereComplex?.name === dest.name
-            ? 'You’re there.'
-            : 'No U-Bahn route in the next 2 hours.';
-      return;
+          : 'No U-Bahn route in the next 2 hours.',
+      ]);
     }
     // 🚶 5 min · [U6] Münchner Freiheit › [U3] Olympiazentrum · 09:28
     const parts: (string | HTMLElement)[] = [];
@@ -1182,7 +1197,7 @@ async function start(data: AppData, spots: ReturnType<typeof spotsFrom>, loc: st
     t.className = 'pt';
     t.textContent = ` · ${clock(plan.arriveMs)}`;
     parts.push(t);
-    el.replaceChildren(...parts);
+    setPlanEl(el, parts);
   }
   /** what a station's board should mark: the ride the plan takes from there, else the destination */
   function boardTarget(c: Complex): BoardContent['dest'] {
