@@ -248,7 +248,7 @@ export function trainLabel(
   ctx.font = `bold 22px ${FONT}`;
   const tagW = ctx.measureText(tag).width + 18;
   ctx.font = `bold 32px ${FONT}`;
-  ctx.fillText(fit(ctx, `→ ${headsign}`, W - 120 - tagW), 104, H / 2 + 1);
+  ctx.fillText(fit(ctx, headsign, W - 120 - tagW), 104, H / 2 + 1);
   ctx.fillStyle = yours || live ? '#2ecc71' : '#8a94a8';
   ctx.font = `bold 22px ${FONT}`;
   ctx.textAlign = 'right';

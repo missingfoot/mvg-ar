@@ -163,7 +163,7 @@ class Board {
     r.togo.hidden = !togo;
     setText(r.badge, g.line);
     r.badge.style.background = this.colourOf(g.line);
-    setText(r.head, a ? `→ ${a.headsign}` : '');
+    setText(r.head, a ? a.headsign : '');
     const first = a ? countdown(a, now) : '–';
     setText(r.cd, first);
     r.cd.className = `cd${first === 'now' ? ' now' : a?.isLive ? ' live' : ''}`;

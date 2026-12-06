@@ -66,6 +66,9 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
   - (2026-12-06, your feedback) the marquee is smaller (11 px) and has its own line across the
     whole row; "then N min" under the countdown was dropped to make room. A live countdown is
     still shown in green;
+  - top row: smaller line badge; the end station and countdown are the same size (15 px); the "→"
+    before the end station was dropped (it meant "towards" but read as a direction on screen),
+    also on the 3D train labels;
   - a short-trip warning when it applies.
 - Shared-platform warnings sit at the bottom of the board.
 - Rows are updated in place, so marquees don't restart every second. Safari draws the text, so
