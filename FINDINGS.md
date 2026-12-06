@@ -2,6 +2,12 @@
 
 Running notes, updated after each step. Newest facts win; dates are when they were checked.
 
+## Status: paused (2026-12-06)
+
+Development is paused: the user has left Munich. Everything up to the sign detector is built and
+pushed; the next step was wiring the detector into the camera view (see "Seeing U signs in the
+camera"). Write-up: jamessparkes.com, side projects, "U-Bahn X-ray".
+
 ## Design principle: built for a visitor, not a local (2026-12-06)
 The user is a **traveller who doesn't know the Munich U-Bahn**. Nothing on screen may depend on
 local knowledge, such as:
