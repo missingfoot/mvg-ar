@@ -63,7 +63,9 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
   - a scrolling **"Calling at …"** line (the UK station-board idea), led by "Via Marienplatz" or
     "Away from centre". It pauses 2 s on the next stop, then scrolls at 45 px/s and loops, using
     the Web Animations API on the compositor: no work per frame;
-  - "then N min" and "live";
+  - (2026-12-06, your feedback) the marquee is smaller (11 px) and has its own line across the
+    whole row; "then N min" under the countdown was dropped to make room. A live countdown is
+    still shown in green;
   - a short-trip warning when it applies.
 - Shared-platform warnings sit at the bottom of the board.
 - Rows are updated in place, so marquees don't restart every second. Safari draws the text, so

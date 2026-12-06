@@ -62,7 +62,6 @@ interface Row {
   cd: HTMLElement;
   box: HTMLElement;
   track: HTMLElement;
-  then: HTMLElement;
   short: HTMLElement;
   togo: HTMLElement;
   calling: string;
@@ -135,15 +134,15 @@ class Board {
     const box = el('div', 'calling');
     const track = el('div', 'mq');
     box.append(track);
-    main.append(head, box);
+    main.append(head);
     const right = el('div', 'rr');
     const cd = el('div', 'cd');
-    const then = el('div', 'then');
-    right.append(cd, then);
+    right.append(cd);
     const short = el('div', 'short');
     const togo = el('div', 'togo');
-    root.append(badge, main, right, togo, short);
-    return { root, badge, head, cd, box, track, then, short, togo, calling: '', anim: null };
+    // the marquee gets its own line across the whole row
+    root.append(badge, main, right, box, togo, short);
+    return { root, badge, head, cd, box, track, short, togo, calling: '', anim: null };
   }
 
   private fillRow(r: Row, g: ArrivalGroup, hereName: string, now: number, dest: BoardContent['dest']) {
@@ -168,8 +167,6 @@ class Board {
     const first = a ? countdown(a, now) : '–';
     setText(r.cd, first);
     r.cd.className = `cd${first === 'now' ? ' now' : a?.isLive ? ' live' : ''}`;
-    setText(r.then, [a?.isLive && 'live', b && `then ${countdown(b, now)}`].filter(Boolean).join(' · '));
-    r.then.classList.toggle('live', !!a?.isLive);
     const info = a ? this.describe(a, hereName) : null;
     setText(r.short, info?.shortOf ? `Ends here, not at ${info.shortOf}` : '');
     r.short.hidden = !r.short.textContent;

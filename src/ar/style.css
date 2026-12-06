@@ -59,14 +59,13 @@ select, button { font: inherit; color: #fff; background: #1f2737; border: 1px so
 .lb { grid-row: 1; width: 38px; border-radius: 4px; color: #fff; font-weight: 700; font-size: 15px; text-align: center; line-height: 24px; margin-top: 1px; }
 .rm { min-width: 0; }
 .hs { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.calling { overflow: hidden; white-space: nowrap; color: #c8d0e0; font-size: 12.5px; margin-top: 1px;
+.calling { grid-column: 1 / 4; overflow: hidden; white-space: nowrap; color: #c8d0e0; font-size: 11px; margin-top: 2px;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6px, #000 calc(100% - 14px), transparent 100%);
           mask-image: linear-gradient(to right, transparent 0, #000 6px, #000 calc(100% - 14px), transparent 100%); }
 .mq { display: inline-flex; padding-left: 4px; }
 .mq > span { padding-right: 48px; }
 .rr { text-align: right; white-space: nowrap; }
 .cd { font-weight: 700; font-size: 18px; line-height: 22px; } .cd.live { color: #2ecc71; } .cd.now { color: #ffd500; }
-.then { color: #8a94a8; font-size: 11.5px; } .then.live { color: #2ecc71; }
 .short { grid-column: 2 / 4; color: #f0b429; font-size: 12px; }
 .more { color: #9aa4b8; font-size: 12px; padding: 3px 2px 0; }
 .note { margin-top: 5px; background: rgba(240,180,41,.16); color: #f0b429; border-radius: 8px; padding: 4px 7px; font-size: 12px; }
