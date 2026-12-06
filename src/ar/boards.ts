@@ -65,7 +65,8 @@ interface Row {
   short: HTMLElement;
   togo: HTMLElement;
   calling: string;
-  anim: Animation | null;
+  /** scrolling state, null when the text fits (or isn't measured yet) */
+  mq: { start: number; travel: number; total: number; x: number } | null;
 }
 
 class Board {
@@ -142,7 +143,7 @@ class Board {
     const togo = el('div', 'togo');
     // the marquee gets its own line across the whole row
     root.append(badge, main, right, box, togo, short);
-    return { root, badge, head, cd, box, track, short, togo, calling: '', anim: null };
+    return { root, badge, head, cd, box, track, short, togo, calling: '', mq: null };
   }
 
   private fillRow(r: Row, g: ArrivalGroup, hereName: string, now: number, dest: BoardContent['dest']) {
@@ -177,10 +178,16 @@ class Board {
     }
   }
 
-  /** two copies side by side, sliding left by one copy: a seamless loop; static if it fits */
+  /**
+   * Two copies side by side, sliding left by one copy: a seamless loop; static if it fits.
+   * Moved from JS each frame (tick) rather than with a compositor animation: on the iPhone, Safari
+   * put the several-thousand-pixel strip on its own animated layer and, after a while, stopped
+   * drawing it (the text froze, then went blank). A plain transform set per frame is just a
+   * repaint of the small visible box.
+   */
   private setMarquee(r: Row, text: string) {
-    r.anim?.cancel();
-    r.anim = null;
+    r.mq = null;
+    r.track.style.transform = '';
     r.track.replaceChildren(el('span', '', text));
     requestAnimationFrame(() => {
       if (r.calling !== text) return;
@@ -191,18 +198,21 @@ class Board {
       if (r.track.scrollWidth <= r.box.clientWidth + 1) return;
       r.track.append(el('span', '', text));
       const travel = r.track.scrollWidth / 2; // one copy incl. its trailing gap
-      const move = travel / MARQUEE_PX_S;
-      const total = move + MARQUEE_PAUSE_S;
-      // Web Animations: runs on the compositor, nothing to do per frame
-      r.anim = r.track.animate(
-        [
-          { transform: 'translateX(0)', offset: 0 },
-          { transform: 'translateX(0)', offset: MARQUEE_PAUSE_S / total },
-          { transform: 'translateX(-50%)', offset: 1 },
-        ],
-        { duration: total * 1000, iterations: Infinity },
-      );
+      r.mq = { start: performance.now(), travel, total: travel / MARQUEE_PX_S + MARQUEE_PAUSE_S, x: 0 };
     });
+  }
+
+  /** every frame while visible: move the marquees */
+  tick(now: number) {
+    for (const r of this.rows.values()) {
+      const m = r.mq;
+      if (!m) continue;
+      const t = ((now - m.start) / 1000) % m.total;
+      const x = t < MARQUEE_PAUSE_S ? 0 : Math.min(m.travel, (t - MARQUEE_PAUSE_S) * MARQUEE_PX_S);
+      if (Math.abs(x - m.x) < 0.25) continue;
+      m.x = x;
+      r.track.style.transform = `translateX(${(-x).toFixed(1)}px)`;
+    }
   }
 }
 
@@ -257,8 +267,11 @@ export class DomBoards {
   place(camera: THREE.Camera, content: THREE.Object3D) {
     const W = this.floatRoot.clientWidth;
     const H = this.floatRoot.clientHeight;
+    const now = performance.now();
     for (const b of this.boards.values()) {
-      if (!b.pos || b.root.hidden) continue;
+      if (b.root.hidden) continue;
+      b.tick(now);
+      if (!b.pos) continue;
       const v = content.localToWorld(this.v.copy(b.pos));
       v.applyMatrix4(camera.matrixWorldInverse);
       if (v.z > -1) {

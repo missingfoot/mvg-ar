@@ -77,6 +77,11 @@ frame, and the text was blurry up close. Boards are now HTML elements over the c
     enlarges long runs of text, and the marquee is one very long line. Turned off with
     `-webkit-text-size-adjust: 100%` (headless Chromium doesn't autosize, so screenshots here
     didn't show it);
+  - on the iPhone the marquee froze after a while and then went blank. It didn't happen in
+    Chromium (2 min test). Likely cause (not confirmed): Safari ran the Web Animation on the
+    compositor with the whole several-thousand-pixel strip as one layer, and stopped drawing it.
+    The marquee is now moved from JS each frame (a plain transform, only while the board is
+    visible), so there's no animated layer. Needs re-checking on the phone;
   - a short-trip warning when it applies.
 - Shared-platform warnings sit at the bottom of the board.
 - Rows are updated in place, so marquees don't restart every second. Safari draws the text, so
